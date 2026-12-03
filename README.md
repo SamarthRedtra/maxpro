@@ -69,3 +69,23 @@ Next.js remains the frontend. A future custom Frappe application owns database, 
 Use **Demo sign-in** to select an agency and its independent fictional properties, connector setup, jobs, CRM, campaigns and assignment settings. The organization/persona testing selectors are now isolated under Settings → Advanced settings → Demo/testing utilities (see the agency-first redesign). New organizations start empty; Pearl Gate retains its original canonical IDs. Simulated roles and editable local storage provide no authentication or secure tenant isolation. Never enter personal data or credentials.
 
 See [final audit](docs/23-final-prototype-audit.md), [acceptance matrix](docs/24-prototype-acceptance-matrix.md), [Frappe handoff](docs/25-frappe-integration-readiness.md) and [OpenSpec 0010](openspec/changes/0010-final-prototype-acceptance/proposal.md). Exact commands, limitations and screenshot evidence live in `artifacts/phase6/`. Final independent review and Arabic native-speaker signoff remain explicit prerequisites; no production or independent quality approval is implied.
+
+
+## Frappe backend mode
+
+The workspace can run against the AqarPro Frappe app instead of browser-local data.
+
+1. Start the bench (`bench start` in `/Users/…/aqarpro`; the web server listens on port 8009), then run `bench --site aqarpro.local migrate`.
+2. In `apps/web/.env.local` set:
+   - `NEXT_PUBLIC_MAXPRO_DATA_MODE=frappe`
+   - `FRAPPE_URL=http://127.0.0.1:8009`
+   - optionally `AQARPRO_WEBHOOK_SECRET=<same value as aqarpro_webhook_secret in site_config.json>`
+3. Run `pnpm dev`, open `http://localhost:3000/en/register` and create an organization.
+
+Use `localhost`, not `127.0.0.1`: Next 16 dev mode blocks dev assets for other hostnames.
+
+**API reference:** `../apps/aqarpro/docs/api-client.md`.
+
+**Tests**
+- Backend: `bench --site aqarpro.local run-tests --app aqarpro`.
+- End-to-end journey: `MAXPRO_E2E_FRAPPE=1 PLAYWRIGHT_PORT=3000 PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm --dir apps/web exec playwright test frappe-integration --project=chromium`.

@@ -4,7 +4,9 @@ import {initialCanonicalDraft,samplePropertyFacts,type CanonicalDraft,type Conne
 
 export const demoOrganizationId='ORG-DEMO-PEARL';
 export const roomCategories=['Living room','Bedroom','Bathroom','Kitchen','Exterior','Floor plan','Other'] as const;
-export type MediaAsset={id:string;name:string;room:typeof roomCategories[number];order:number;kind:'image'|'floor-plan';availability:'sample'|'metadata-only'|'unavailable';sampleKey:string|null};
+export type MediaAsset={id:string;name:string;room:typeof roomCategories[number];order:number;kind:'image'|'floor-plan';availability:'sample'|'uploaded'|'metadata-only'|'unavailable';sampleKey:string|null;url?:string|null;processing?:'pending'|'clean'|'failed'};
+/** Media that can be published: fictional samples (local mode) or uploaded, processed files (Frappe mode). */
+export const usableMedia=(a:MediaAsset)=>(a.availability==='sample'&&!!a.sampleKey)||(a.availability==='uploaded'&&!!a.url&&a.processing!=='failed');
 export type PropertyEvent={revision:number;at:string;action:string};
 export type PublicationReference={jobId:string;destination:ConnectorId;propertyRevision:number;externalReference:null};
 export type CanonicalProperty={
@@ -15,8 +17,11 @@ export type CanonicalProperty={
  sharing?:{revision:number;messageEn:string;messageAr:string;history:{at:string;kind:'link'|'message';propertyRevision:number}[]};
  media:MediaAsset[];watermark:boolean;studioStage:number;history:PropertyEvent[];publications:PublicationReference[];
 };
-export type JobAttempt={at:string;action:'simulate'|'retry'|'cancel';propertyRevision:number;mappingVersion:string;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[]};
-export type DemoJob={id:string;listingId:string;organizationId:string;propertyRevision:number;destination:ConnectorId;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];at:string;mappingVersion:string;attempts:JobAttempt[]};
+export type JobAttempt={at:string;action:'simulate'|'retry'|'cancel';propertyRevision:number;mappingVersion:string;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];serverStatus?:string;serverAction?:string;message?:string};
+export type ServerJobStatus='queued'|'in-feed'|'accepted'|'rejected'|'blocked'|'retry-wait'|'cancelled'|'withdrawn';
+export type DemoJob={id:string;listingId:string;organizationId:string;propertyRevision:number;destination:ConnectorId;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];at:string;mappingVersion:string;attempts:JobAttempt[];
+ /** Present in Frappe mode: the authoritative server state and partner evidence. */
+ serverStatus?:ServerJobStatus;externalReference?:string|null;firstFetchedAt?:string|null;acknowledgedAt?:string|null};
 export const blankFacts:CanonicalDraft={titleEn:'',titleAr:'',descriptionEn:'',descriptionAr:'',propertyType:'Apartment',purpose:'rent',priceQar:0,depositQar:0,cheques:1,areaSqm:0,beds:0,baths:0,city:'',district:'',latitude:'',longitude:'',permit:'',ownerApproved:false,amenities:[],rentalFrequency:'month',furnishing:'Unspecified'};
 export function newProperty(id:string,at=new Date().toISOString(),organizationId:string=demoOrganizationId):CanonicalProperty{
  return {id,organizationId,revision:1,status:'draft',createdAt:at,updatedAt:at,facts:{...blankFacts,amenities:[]},source:{kind:'manual',notes:'',factsReviewed:false,copyReviewed:false,reviewedAt:null},proposal:{descriptionEn:'',descriptionAr:''},media:[],watermark:false,studioStage:0,history:[{revision:1,at,action:'Draft created'}],publications:[]};
@@ -64,7 +69,7 @@ export function canonicalPreflight(p:CanonicalProperty|undefined,connectorId:Con
  if(!f.latitude.trim()||!f.longitude.trim()||!Number.isFinite(Number(f.latitude))||!Number.isFinite(Number(f.longitude))||Math.abs(Number(f.latitude))>90||Math.abs(Number(f.longitude))>180)errors.push('Location coordinates');
  if(!f.permit.trim()||!f.ownerApproved)errors.push('Verified permit and advertiser approval');
  if(!p.source.factsReviewed||!p.source.copyReviewed)errors.push('Human factual and bilingual review');
- const available=p.media.filter(a=>a.availability==='sample'&&a.sampleKey&&a.room!=='Other');
+ const available=p.media.filter(a=>usableMedia(a)&&a.room!=='Other');
  if(available.filter(a=>a.kind==='image'&&a.room!=='Floor plan').length<3)errors.push('At least three categorized media assets (demo policy)');
  const floorPlan=available.some(a=>a.kind==='floor-plan'&&a.room==='Floor plan');
  if(connectorId==='property-finder'&&!floorPlan)errors.push('Floor plan (example destination rule)');
@@ -75,8 +80,8 @@ export function canonicalPreflight(p:CanonicalProperty|undefined,connectorId:Con
 }
 /** Compatibility projection for existing visual primitives; never a second editable store. */
 export function propertyListing(p:CanonicalProperty,ar=false):Listing{
- const seed=listings.find(l=>l.id===p.id);const f=p.facts;const hero=p.media.find(a=>a.kind==='image'&&a.availability==='sample'&&a.sampleKey);
- return {id:p.id,title:(ar?f.titleAr:f.titleEn)||(ar?'مسودة بلا عنوان':'Untitled draft'),arTitle:f.titleAr,locality:f.district||'—',city:f.city||'—',price:f.priceQar,unit:f.purpose==='sale'?'sale':'month',beds:f.beds,baths:f.baths,area:f.areaSqm,category:f.propertyType,status:p.status==='reviewed'?'Reviewed':p.status==='archived'?'Archived':'Draft',portals:0,views:seed?.views??0,enquiries:seed?.enquiries??0,owner:seed?.owner??'Demo agency',updated:`Revision ${p.revision}`,image:sampleMedia.find(a=>a.key===hero?.sampleKey)?.url??'',permit:f.permit||'—'};
+ const seed=listings.find(l=>l.id===p.id);const f=p.facts;const hero=p.media.find(a=>a.kind==='image'&&usableMedia(a));
+ return {id:p.id,title:(ar?f.titleAr:f.titleEn)||(ar?'مسودة بلا عنوان':'Untitled draft'),arTitle:f.titleAr,locality:f.district||'—',city:f.city||'—',price:f.priceQar,unit:f.purpose==='sale'?'sale':'month',beds:f.beds,baths:f.baths,area:f.areaSqm,category:f.propertyType,status:p.status==='reviewed'?'Reviewed':p.status==='archived'?'Archived':'Draft',portals:0,views:seed?.views??0,enquiries:seed?.enquiries??0,owner:seed?.owner??'Demo agency',updated:`Revision ${p.revision}`,image:hero?.url?(hero.url.startsWith('/files/')?`/frappe${hero.url}`:hero.url):sampleMedia.find(a=>a.key===hero?.sampleKey)?.url??'',permit:f.permit||'—'};
 }
 
 export function findProperty(properties:Record<string,CanonicalProperty>,id:string){return Object.hasOwn(properties,id)?properties[id]:undefined;}

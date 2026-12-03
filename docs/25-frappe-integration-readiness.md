@@ -1,5 +1,7 @@
 # Frontend to Frappe integration readiness
 
+> **2026-11-28 status:** implemented in `apps/aqarpro` (OpenSpec `0011-frappe-backend-integration`). The tenant stays on `CRM Organization` / `CRM Lead`, extended with `Aqar Membership` and the other DocTypes listed in `apps/aqarpro/docs/api-client.md`. The sections below are the original design record.
+
 Phase 6, 13 November 2026. Design contract only. The next implementation is a **custom Frappe Framework application**, with the existing Next.js frontend. No backend, authentication, network repository, provider SDK, database connection or credential has been added. Exact Frappe/database/deployment versions remain unresolved; this phase does not pin unverified versions. This supersedes the historical instruction in document 22 to pin versions in Phase 6.
 
 ## Frontend boundary

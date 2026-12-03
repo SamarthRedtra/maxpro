@@ -28,8 +28,11 @@ export function destinationReadiness(s:PublishingState,p:CanonicalProperty,id:Co
  const missing=[...new Set([...mapping.errors,...setup,...moderation])];
  return {...mapping,missing,configured:s.preparedConnectors.includes(id),status:setup.length?'setup-blocked':missing.length?'validation-blocked':'ready-local',canQueue:missing.length===0};
 }
-export function jobDisplayStatus(j:DemoJob,p:CanonicalProperty|undefined){return j.status==='cancelled-demo'?'cancelled-demo':p&&p.revision!==j.propertyRevision?'revision-changed':j.status;}
-export const jobStatusLabel=(status:string)=>({'queued-demo':'Queued locally','blocked-demo':'Blocked locally','cancelled-demo':'Cancelled locally','revision-changed':'Revision changed / revalidation required'}[status]??status);
+export function jobDisplayStatus(j:DemoJob,p:CanonicalProperty|undefined){
+ if(j.serverStatus)return ['cancelled','withdrawn','rejected'].includes(j.serverStatus)?j.serverStatus:p&&p.revision!==j.propertyRevision&&j.serverStatus!=='accepted'?'revision-changed':j.serverStatus;
+ return j.status==='cancelled-demo'?'cancelled-demo':p&&p.revision!==j.propertyRevision?'revision-changed':j.status;
+}
+export const jobStatusLabel=(status:string)=>({'queued-demo':'Queued locally','blocked-demo':'Blocked locally','cancelled-demo':'Cancelled locally','revision-changed':'Revision changed / revalidation required',queued:'Approved · waiting for partner fetch','in-feed':'In partner feed · awaiting acknowledgement',accepted:'Accepted by partner',rejected:'Rejected by partner',blocked:'Blocked by preflight','retry-wait':'Not fetched in 7 days · check with partner',cancelled:'Cancelled · removed from feed',withdrawn:'Withdrawn'}[status]??status);
 export const validDestinations=(ids:ConnectorId[])=>ids.length>0&&new Set(ids).size===ids.length&&ids.every(id=>portalDestinationIds.includes(id));
 /** Shared command guard, used again at mutation time; UI controls are not authority. */
 export function publicationCommandError(s:PublishingState,id:string,revision:number,selected:ConnectorId[],approved:boolean,context:string,excludeJob?:string):string|null{

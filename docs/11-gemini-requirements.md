@@ -65,3 +65,26 @@ See [final frontend review](27-final-frontend-ui-review.md) for the 83-screen au
 ## Product experience milestone — OpenSpec 0021
 
 GEM-01/02/03/05/06/08/10/11/13/14/16/18/19/21/22/24 retain their existing demo engines and production gaps. [Phase 17](38-complete-product-experience.md) adds public-only grounded product assistance, a persistent organization/persona-scoped in-memory workspace Copilot session, a logical-corner launcher, five-stage public product preview and compact daily enquiry/property navigation. QAR examples remain illustrative pending approval. No production row changes status. Browser evidence, scope boundaries and command results are linked from that document.
+
+## Frappe backend implementation (OpenSpec 0011, 2026-11-28)
+
+The custom Frappe app `aqarpro` (Frappe 16, MariaDB) now implements the backend behind `NEXT_PUBLIC_MAXPRO_DATA_MODE=frappe`. The browser-local prototype remains the default mode. Each item below records what is now implemented, then what is still outstanding.
+
+| ID | Implemented now | Still outstanding |
+|---|---|---|
+| GEM-01 | Authenticated signup, invitations, organization memberships, role matrix and desk isolation | Admin MFA |
+| GEM-02/03 | Server revisions and review rules | — |
+| GEM-04 | Media upload with EXIF stripping | S3/CDN storage and malware scanning |
+| GEM-05…09 | Server preflight, per-destination jobs with immutable snapshots, tokenized PF XML / Meta `home_listing` / universal feeds, rotation, fetch logs | Partner schema confirmation per account |
+| GEM-10/11/21 | Campaign approvals enforced server-side; AI gateway (template, or an OpenAI-compatible model) with credit reservation | Ad-platform APIs and spend |
+| GEM-13…16 | Signed webhooks, dedupe, locked round-robin, viewings with conflict checks, consent-gated WhatsApp replies | Official partner webhook mappings |
+| GEM-17 | Public listings from approved snapshots and branding | DNS/TLS verification for custom domains |
+| GEM-18/19 | Transactional entitlements, downgrade blocking, Stripe signature verification | Checkout and gateway selection |
+| GEM-20/24 | Admin moderation, audit, connector health counts, channel analytics | — |
+
+Production go-live still requires all of the following:
+- partner contracts;
+- a payment gateway;
+- deployment secrets;
+- independent security review;
+- native-speaker Arabic review.

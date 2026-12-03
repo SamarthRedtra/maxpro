@@ -1,3 +1,4 @@
+import { usableMedia } from "./canonical-property";
 import { qatarDate } from "./lead-crm";
 import {
   type MarketingAIService,
@@ -52,7 +53,7 @@ export const localMarketingAI: MarketingAIService = {
       assetIds = p.media
         .filter(
           (a) =>
-            a.kind === "image" && a.availability === "sample" && a.sampleKey,
+            a.kind === "image" && usableMedia(a),
         )
         .sort((a, b) => a.order - b.order)
         .slice(0, 3)

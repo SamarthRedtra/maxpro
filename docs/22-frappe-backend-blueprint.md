@@ -1,5 +1,7 @@
 # MaxPro — proposed Frappe backend blueprint
 
+> **2026-11-28 status:** implemented in `apps/aqarpro` (OpenSpec `0011-frappe-backend-integration`). The tenant stays on `CRM Organization` / `CRM Lead`, extended with `Aqar Membership` and the other DocTypes listed in `apps/aqarpro/docs/api-client.md`. The sections below are the original design record.
+
 Decision: **2026-11-13, Phase 5**. Next.js 16 / React / TypeScript frontend; a custom **Frappe Framework application** owns future persistence, authentication, role permissions, Python business controllers/services/whitelisted methods and background workers. This decision supersedes earlier NestJS/Fastify/BullMQ/OIDC proposals in historical reports and the architecture examples in the unchanged Gemini PRD. No Frappe app, Python service, schema, database connection, auth or production API is implemented or authorized by this phase. Independently verify and pin a supported Frappe release and database before the separately authorized backend implementation; do not assume PostGIS or an independent Node backend.
 
 ## Proposed authoritative records and relationships

@@ -5,7 +5,7 @@ export const isConnector=(v:unknown):v is ConnectorId=>connectorCatalog.some(c=>
 export const textValue=(v:unknown,max=12000):v is string=>typeof v==='string'&&v.length<=max;
 export const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=200&&v.every(x=>textValue(x,200));
 const date=(v:unknown):v is string=>textValue(v,50)&&Number.isFinite(Date.parse(v));
-export const validId=(v:unknown):v is string=>typeof v==='string'&&/^(AQ-\d{5}|DEMO-[a-f0-9-]{36})$/.test(v);
+export const validId=(v:unknown):v is string=>typeof v==='string'&&/^(AQ-\d{5,}|DEMO-[a-f0-9-]{36}|PRP-[a-f0-9-]{36})$/.test(v);
 const integer=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>=1;
 export function readFacts(v:unknown,legacy=false):CanonicalDraft|null{
  if(!isRecord(v))return null;
@@ -31,9 +31,10 @@ export function readProperty(v:unknown,organizationId:string=demoOrganizationId)
  }
  const media:CanonicalProperty['media']=[];
  for(const a of v.media){
-  if(!isRecord(a)||!textValue(a.id,100)||!textValue(a.name,200)||!roomCategories.includes(a.room as typeof roomCategories[number])||!['image','floor-plan'].includes(String(a.kind))||!['sample','metadata-only','unavailable'].includes(String(a.availability))||!Number.isSafeInteger(a.order)||Number(a.order)<0||!(a.sampleKey===null||sampleMedia.some(m=>m.key===a.sampleKey)))return null;
+  if(!isRecord(a)||!textValue(a.id,100)||!textValue(a.name,200)||!roomCategories.includes(a.room as typeof roomCategories[number])||!['image','floor-plan'].includes(String(a.kind))||!['sample','uploaded','metadata-only','unavailable'].includes(String(a.availability))||!Number.isSafeInteger(a.order)||Number(a.order)<0||!(a.sampleKey===null||sampleMedia.some(m=>m.key===a.sampleKey)))return null;
   if(a.availability==='sample'&&!sampleMedia.some(m=>m.key===a.sampleKey&&(m.key==='floor-plan'?a.kind==='floor-plan':a.kind==='image')))return null;
-  media.push({id:a.id,name:a.name,room:a.room as typeof roomCategories[number],order:Number(a.order),kind:a.kind as 'image'|'floor-plan',availability:a.availability as 'sample'|'metadata-only'|'unavailable',sampleKey:a.sampleKey as string|null});
+  if(a.availability==='uploaded'&&!(typeof a.url==='string'&&a.url.length<=500&&/^(\/files\/|\/private\/files\/|https:\/\/)/.test(a.url)))return null;
+  media.push({id:a.id,name:a.name,room:a.room as typeof roomCategories[number],order:Number(a.order),kind:a.kind as 'image'|'floor-plan',availability:a.availability as 'sample'|'uploaded'|'metadata-only'|'unavailable',sampleKey:a.sampleKey as string|null,...(a.availability==='uploaded'?{url:a.url as string,processing:(['pending','clean','failed'].includes(String(a.processing))?a.processing:'pending') as 'pending'|'clean'|'failed'}:{})});
  }
  if(new Set(media.map(a=>a.id)).size!==media.length)return null;
  const history:CanonicalProperty['history']=[];

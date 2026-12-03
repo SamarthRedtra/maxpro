@@ -4,6 +4,7 @@ import {
   findProperty,
   demoOrganizationId,
   type CanonicalProperty,
+  usableMedia,
 } from "./canonical-property";
 import { type PlanId, type ConnectorId } from "./gemini-product";
 import {
@@ -294,8 +295,7 @@ export function campaignBlockers(
           (a) =>
             a.id === id &&
             a.kind === "image" &&
-            a.availability === "sample" &&
-            a.sampleKey,
+            usableMedia(a),
         ),
     )
   )

@@ -1,6 +1,6 @@
 'use client';
 import {usePrototypeCopy} from '@/components/prototype/use-prototype-copy';
-import {createContext,useContext,useMemo,useState,useSyncExternalStore} from 'react';
+import {createContext,useContext,useEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {geminiPlans,getConnector,type ConnectorId,type PlanId,type CanonicalDraft} from '@/lib/gemini-product';
 import {findProperty,sharingApprovalContext,demoOrganizationId,newProperty,blankFacts,reviseProperty,seedProperties,type CanonicalProperty,type DemoJob} from '@/lib/canonical-property';
 import {isConnector,isRecord,readFacts,readJob,readProperty,strings} from '@/lib/property-storage';
@@ -14,6 +14,8 @@ import {browserLocalRepository,type MaxProRepository} from '@/lib/prototype-repo
 import {emptyWorkspace,workspaceSlice,retainWorkspace,type OperationalSlice} from '@/lib/organization-workspace';
 import {localMarketingAI} from '@/lib/marketing-ai';
 import {destinationReadiness,setupErrors,publicationCommandError} from '@/lib/syndication-engine';
+import {dataMode,type DataMode} from '@/lib/data-mode';
+import {withServer} from './frappe-store';
 export {publishingQuotaErrors} from '@/lib/syndication-engine';
 export type {DemoJob} from '@/lib/canonical-property';
 export type DemoState={workspaceSchemaVersion?:1;workspaces?:Record<string,OperationalSlice>;organizationSchemaVersion:1;organization:OrganizationRepository;schemaVersion:1;connectorSchemaVersion:2;campaignSchemaVersion:1;campaigns:Campaign[];crmSchemaVersion:1;crm:CrmRepository;plan:PlanId;preparedConnectors:ConnectorId[];jobs:DemoJob[];assignMethod:'round-robin'|'manual';fallbackAgent:string;activeAgents:string[];properties:Record<string,CanonicalProperty>};
@@ -30,11 +32,15 @@ type DemoContext={
  simulatePublishing:(id:string,revision:number,selected:ConnectorId[],approved:boolean,context:string)=>string|null;
  prepareConnector:(id:ConnectorId,prepared:boolean,acknowledged:boolean)=>string|null;
  retryJob:(id:string,revision:number,approved:boolean,context:string)=>string|null;cancelJob:(id:string)=>string|null;
+ /** Re-hydrate from the server (Frappe mode); no-op in local mode. */
+ reload:()=>void;
 };
 const Context=createContext<DemoContext|null>(null);
 const storeKey='maxpro-gemini-v3-demo-state';
 const serverSnapshot={state:initialState,hydrated:false,storageWarning:''};
 const getServerSnapshot=()=>serverSnapshot;
+/** Frappe mode starts from a neutral loading state, never from fictional fixtures. */
+const loadingState:DemoState={...initialState,organization:{...seedOrganization(),organizations:[{...workspaceOrganization(seedOrganization()),id:'LOADING',name:'Loading…',nameAr:'جار التحميل…',brand:'',license:'',businessName:'',domain:'',status:'onboarding'}],members:[],actor:'agent',activeOrganizationId:'LOADING'},campaigns:[],crm:seedCrm({}),properties:{},jobs:[],activeAgents:[],fallbackAgent:'',plan:'starter'};
 function restoreState():{state:DemoState;storageWarning:string}{
  try{
   const raw=window.localStorage.getItem(storeKey);if(!raw)return {state:initialState,storageWarning:''};
@@ -78,11 +84,12 @@ function restoreState():{state:DemoState;storageWarning:string}{
   return {state:{...initialState,workspaceSchemaVersion:1,workspaces,organization,...workspaces[active],plan:workspaceOrganization(organization).plan},storageWarning:corrupt?'Some invalid local records were excluded. Other valid drafts remain available.':''};
  }catch{return {state:initialState,storageWarning:'Local demo storage is unavailable or damaged. Built-in examples are shown; changes may last only for this session.'};}
 }
-export function createDemoStore(){
- let snapshot=typeof window==='undefined'?serverSnapshot:{...restoreState(),hydrated:true};const listeners=new Set<()=>void>();
+export function createDemoStore(mode:DataMode=dataMode){
+ const live=mode==='frappe';
+ let snapshot=typeof window==='undefined'?(live?{state:loadingState,hydrated:false,storageWarning:''}:serverSnapshot):live?{state:loadingState,hydrated:false,storageWarning:''}:{...restoreState(),hydrated:true};const listeners=new Set<()=>void>();
  const update:DemoContext['update']=fn=>{
   snapshot={...snapshot,state:retainWorkspace(fn(snapshot.state)),hydrated:true};
-  try{const serialized=JSON.stringify(snapshot.state);if(serialized.length>4_000_000||Object.keys(snapshot.state.properties).length>500)throw new Error('Local demo capacity');window.localStorage.setItem(storeKey,serialized);}catch{snapshot={...snapshot,storageWarning:'Browser storage is unavailable or full. Changes are in memory only; keep this session open.'};}
+  if(!live)try{const serialized=JSON.stringify(snapshot.state);if(serialized.length>4_000_000||Object.keys(snapshot.state.properties).length>500)throw new Error('Local demo capacity');window.localStorage.setItem(storeKey,serialized);}catch{snapshot={...snapshot,storageWarning:'Browser storage is unavailable or full. Changes are in memory only; keep this session open.'};}
   listeners.forEach(listener=>listener());
  };
  const guard=(permission:Permission):string|null=>{const s=snapshot.state;const suspended=workspaceOrganization(s.organization).status==='suspended-demo'&&s.organization.actor!=='super-admin';const error=suspended?'Organization is suspended in this local demo.':permissionError(s.organization,permission);if(error)update(p=>({...p,organization:audit(p.organization,'permission-denied',permission,null,error,'denied-demo')}));return error;};
@@ -118,7 +125,7 @@ export function createDemoStore(){
   update:(fn:(s:DemoState)=>DemoState)=>{const s=snapshot.state;const next=fn(s);if(next.plan!==s.plan){if(guard('billing'))return;organizationCommand({type:'plan',organizationId:activeOrganizationId(s.organization),plan:next.plan});return;}if(next.assignMethod!==s.assignMethod||next.fallbackAgent!==s.fallbackAgent||next.activeAgents!==s.activeAgents){if(guard('lead.assign'))return;update(()=>next);record('assignment-settings-updated','workspace');return;}},reset:()=>{if(guard('admin'))return;update(()=>({...initialState,properties:seedProperties(),crm:seedCrm(seedProperties())}));},
   campaignCommand:(command:CampaignCommand)=>{const approving=command.type==='transition'&&['review-policy','approve-advertiser','approve-admin','simulate','reject'].includes(command.action);const denied=guard(approving?'campaign.approve':'campaign.edit');if(denied)return {error:denied};if(command.type==='suggest'){const limit=effectivePlan(snapshot.state).aiCredits;if(limit!==null&&usage(snapshot.state).credits>=limit)return {error:'Illustrative AI-credit quota reached. No model request was made.'};}const adjusted=command.type==='create'?{...command,input:{...command.input,adminRequired:command.input.adminRequired||workspaceOrganization(snapshot.state.organization).settings.approvalRequired}}:command;const result=applyCampaignCommand(snapshot.state,adjusted,localMarketingAI);if(!result.error)update(s=>({...s,campaigns:result.campaigns,crm:result.crm,organization:audit(s.organization,`campaign:${command.type}`,result.id??'campaign')}));return {error:result.error,id:result.id,leadId:result.leadId,campaign:result.campaigns.find(c=>c.id===result.id)};},
   crmCommand:(command:CrmCommand)=>{if(command.type==='availability'){const member=snapshot.state.organization.members.find(m=>m.organizationId===activeOrganizationId(snapshot.state.organization)&&m.alias===command.agent);if(member){const denied=guard('lead.assign');if(denied)return {error:denied};const result=organizationCommand({type:'member',id:member.id,revision:member.revision,role:member.role,status:member.status,available:command.available},false);if(result.error)return result;}}const denied=guard(command.type==='assign'||command.type==='availability'?'lead.assign':command.type==='spend'?'billing':'lead.work');if(denied)return {error:denied};const result=applyCrmCommand(snapshot.state,command);if(result.crm!==snapshot.state.crm){const target='leadId' in command?command.leadId:result.leadId;const lead=result.crm.leads.find(l=>l.id===target);const details=lead?{alias:lead.identity.alias,...(command.type==='intake'?{source:lead.source}:{}),...(command.type==='assign'&&lead.assignee?{assignee:lead.assignee}:{})}:undefined;update(s=>({...s,crm:result.crm,organization:audit(s.organization,command.type==='intake'&&result.crm.receipts.at(-1)?.status==='duplicate'?'crm:intake-duplicate':`crm:${command.type}`,target??'workspace',null,'',result.error?'denied-demo':'applied-demo',activeOrganizationId(s.organization),details)}));}return {error:result.error,leadId:result.leadId};},
-  createProperty:(initial?:Partial<CanonicalDraft>)=>{if(guard('property.edit'))return '';const facts=readFacts({...blankFacts,...initial,amenities:initial?.amenities??[]});if(!facts)return '';const id=`DEMO-${crypto.randomUUID()}`;update(p=>({...p,properties:{...p.properties,[id]:{...newProperty(id,undefined,activeOrganizationId(p.organization)),facts}},organization:audit(p.organization,'property-created',id,1)}));return id;},
+  createProperty:(initial?:Partial<CanonicalDraft>)=>{if(guard('property.edit'))return '';const facts=readFacts({...blankFacts,...initial,amenities:initial?.amenities??[]});if(!facts)return '';const id=`${live?'PRP':'DEMO'}-${crypto.randomUUID()}`;update(p=>({...p,properties:{...p.properties,[id]:{...newProperty(id,undefined,activeOrganizationId(p.organization)),facts}},organization:audit(p.organization,'property-created',id,1)}));return id;},
   saveProperty:(id:string,revision:number,changes:PropertyChanges,action:string,approved=false)=>{
    if(guard('property.edit'))return false;const p=findProperty(snapshot.state.properties,id);if(!p||p.revision!==revision)return false;
    const next=reviseProperty(p,changes,action,approved);if(!readProperty(next,activeOrganizationId(snapshot.state.organization)))return false;
@@ -167,12 +174,14 @@ export function createDemoStore(){
    record('publishing-job-updated',id);update(prev=>({...prev,jobs:prev.jobs.map(j=>j.id===id?next:j)}));return null;
   },
  };
- return {...api,repository:browserLocalRepository(()=>snapshot.state,organizationCommand,api)};
+ if(live)return withServer(api,{get:()=>snapshot,set:next=>{snapshot=next;listeners.forEach(l=>l());}});
+ return {...api,repository:browserLocalRepository(()=>snapshot.state,organizationCommand,api),load:async()=>{}};
 }
 export function GeminiDemoProvider({children}:{children:React.ReactNode}){
  const copyText=usePrototypeCopy();
- const [store]=useState(createDemoStore);const snapshot=useSyncExternalStore(store.subscribe,store.getSnapshot,getServerSnapshot);
- const value=useMemo(()=>({...snapshot,repository:store.repository,organizationCommand:store.organizationCommand,campaignCommand:store.campaignCommand,crmCommand:store.crmCommand,update:store.update,reset:store.reset,createProperty:store.createProperty,saveProperty:store.saveProperty,prepareSharing:store.prepareSharing,simulatePublishing:store.simulatePublishing,prepareConnector:store.prepareConnector,retryJob:store.retryJob,cancelJob:store.cancelJob}),[snapshot,store]);
+ const [store]=useState(()=>createDemoStore());const snapshot=useSyncExternalStore(store.subscribe,store.getSnapshot,dataMode==='frappe'?store.getSnapshot:getServerSnapshot);
+ useEffect(()=>{if(dataMode==='frappe')void store.load();},[store]);
+ const value=useMemo(()=>({...snapshot,repository:store.repository,organizationCommand:store.organizationCommand,campaignCommand:store.campaignCommand,crmCommand:store.crmCommand,update:store.update,reset:store.reset,createProperty:store.createProperty,saveProperty:store.saveProperty,prepareSharing:store.prepareSharing,simulatePublishing:store.simulatePublishing,prepareConnector:store.prepareConnector,retryJob:store.retryJob,cancelJob:store.cancelJob,reload:()=>{void store.load();}}),[snapshot,store]);
  return <Context.Provider value={value}>{snapshot.storageWarning&&<p role="status" className="gm-storage-warning">{copyText(snapshot.storageWarning)}</p>}{children}</Context.Provider>;
 }
 export function useGeminiDemo(){const ctx=useContext(Context);if(!ctx)throw new Error('GeminiDemoProvider is required');return ctx;}
