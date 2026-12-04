@@ -28,6 +28,8 @@ export type PublicProperty = {id: string; organizationId: string; reference: str
 export const frappeApi = {
   session: () => get<SessionInfo>('session.get_session'),
   logout: () => post<{ok: boolean}>('session.logout'),
+  requestLoginCode: (email: string) => post<{ok: boolean}>('session.request_login_code', {email}),
+  loginWithCode: (email: string, code: string) => post<{ok: boolean}>('session.login_with_code', {email, code}),
   selectOrganization: (organization: string) => post('session.select_organization', {organization}),
   bootstrap: (organization?: string | null) => get<DemoState>('workspace.bootstrap', organization ? {organization} : {}),
 

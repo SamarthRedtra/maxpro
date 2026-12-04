@@ -31,29 +31,47 @@ function Shell({title, intro, children}: {title: string; intro: string; children
   );
 }
 
+/** Email code first (members who joined on WhatsApp have no password); password stays one tap away. */
 export function SignInForm() {
   const ar = useAr();
   const locale = useLocale();
   const params = useSearchParams();
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const show = (next: typeof step) => {setStep(next); setError('');};
+  const action = step === 'email' ? (ar ? 'أرسل لي رمزاً' : 'Email me a code') : (ar ? 'دخول' : 'Sign in');
+  const working = step === 'email' ? (ar ? 'جار الإرسال…' : 'Sending…') : (ar ? 'جار الدخول…' : 'Signing in…');
   return (
-    <Shell title={ar ? 'تسجيل الدخول' : 'Sign in'} intro={ar ? 'ادخل إلى مساحة عمل مؤسستك. تُدار الجلسة بملف تعريف آمن من خادم MaxPro.' : 'Access your organization workspace. Sessions use a secure HTTP-only cookie issued by the MaxPro server.'}>
+    <Shell title={ar ? 'تسجيل الدخول' : 'Sign in'} intro={ar ? 'نرسل إليك رمزاً عبر البريد الإلكتروني وتدخل مباشرة، دون كلمة مرور.' : 'We email you a code and you are in. No password needed.'}>
       <form className="px-info-form" onSubmit={async e => {
         e.preventDefault();
         setBusy(true); setError('');
         try {
-          await login(email.trim(), password);
+          if (step === 'email') {
+            await frappeApi.requestLoginCode(email.trim());
+            setCode(''); setStep('code'); setBusy(false);
+            return;
+          }
+          if (step === 'code') await frappeApi.loginWithCode(email.trim(), code);
+          else await login(email.trim(), password);
           window.location.href = safeNext(params.get('next'), locale);
         } catch (err) {setError(errorText(err)); setBusy(false);}
       }}>
         <h2>{ar ? 'تسجيل الدخول' : 'Sign in'}</h2>
-        <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)}/></label>
-        <label className="px-field">{ar ? 'كلمة المرور' : 'Password'}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>
+        {step === 'code' ? <>
+          <p className="px-form-feedback">{ar ? `تحقق من بريدك. إذا كان لدى ${email.trim()} حساب في MaxPro فقد أرسلنا إليه رمزاً من 6 أرقام.` : `Check your email. If ${email.trim()} has a MaxPro account, we sent it a 6-digit code.`}</p>
+          <label className="px-field">{ar ? 'الرمز' : 'Code'}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} onChange={e => setCode(e.target.value)}/></label>
+        </> : <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
+        {step === 'password' && <label className="px-field">{ar ? 'كلمة المرور' : 'Password'}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>}
         {error && <p role="alert" className="px-form-feedback">{error}</p>}
-        <button className="px-button px-button-dark" disabled={busy}>{busy ? (ar ? 'جار الدخول…' : 'Signing in…') : (ar ? 'دخول' : 'Sign in')}</button>
+        <button className="px-button px-button-dark" disabled={busy}>{busy ? working : action}</button>
+        <button type="button" className="px-text-button" onClick={() => show(step === 'email' ? 'password' : 'email')}>
+          {step === 'email' ? (ar ? 'استخدم كلمة المرور بدلاً من ذلك' : 'Use a password instead') : step === 'code' ? (ar ? 'لم يصلك الرمز؟ حاول مرة أخرى' : "Didn't get a code? Try again") : (ar ? 'أرسل لي رمزاً بدلاً من ذلك' : 'Email me a code instead')}
+        </button>
         <p className="px-form-feedback">{ar ? 'ليس لديك حساب؟ ' : 'New to MaxPro? '}<Link href="/register">{ar ? 'أنشئ مؤسسة' : 'Create an organization'}</Link></p>
       </form>
     </Shell>
