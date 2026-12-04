@@ -1,5 +1,5 @@
 /** Working public identity: preserve the supplied logo; final naming requires approval. */
-export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp'};
+export const publicBrand={name:'AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp'};
 export type MarketingLocale='en'|'ar';
 export type Bilingual=readonly [string,string];
 export const pick=(locale:string,value:Bilingual)=>value[locale==='ar'?1:0];

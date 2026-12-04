@@ -17,7 +17,7 @@ const eventName='maxpro-open-ai';
 type AIRequest={prompt?:string;propertyId?:string};
 type Turn={question:string;answer:CopilotAnswer;propertyId?:string;revision?:number;leadId?:string;leadSnapshot?:string;sourceRevisions?:[string,number][]};
 export function CopilotButton({prompt,propertyId,className='px-button px-button-outline'}:AIRequest&{className?:string}){
- const ar=useLocale()==='ar';return <button type="button" className={className} onClick={()=>window.dispatchEvent(new CustomEvent<AIRequest>(eventName,{detail:{prompt,propertyId}}))}><Sparkles size={16}/>{ar?'اسأل ماكس برو AI':'Ask MaxPro AI'}</button>;
+ const ar=useLocale()==='ar';return <button type="button" className={className} onClick={()=>window.dispatchEvent(new CustomEvent<AIRequest>(eventName,{detail:{prompt,propertyId}}))}><Sparkles size={16}/>{ar?'اسأل عقار برو AI':'Ask AqarPro AI'}</button>;
 }
 
 /** The shell keys this memory-only session by organization and persona, never route. */

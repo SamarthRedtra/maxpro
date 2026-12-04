@@ -79,7 +79,7 @@ export async function rpc<T>(method: string, args: Record<string, unknown> = {},
   try {
     res = await fetch(url, {method: httpMethod, headers, body, credentials: 'same-origin', signal: options.signal});
   } catch {
-    throw new FrappeError('unavailable', 'The MaxPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
+    throw new FrappeError('unavailable', 'The AqarPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
   }
   let json: Record<string, unknown> | null = null;
   try {json = await res.json();} catch {json = null;}

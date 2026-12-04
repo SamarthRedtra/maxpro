@@ -1,4 +1,4 @@
-# MaxPro / Gemini-aligned v3 — Real Estate Operating System prototype
+# AqarPro / Gemini-aligned v3 — Real Estate Operating System prototype
 
 **Primary product:** B2B SaaS / Connector Hub for Qatar and GCC property owners, brokers and agencies, aligned with the user-supplied Gemini PRD. This is **source code for an interactive local prototype**, not a real publishing or payment service.
 

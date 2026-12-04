@@ -3,7 +3,7 @@
  * separates untrusted source text from instructions, validates structured tool output,
  * rechecks source revisions and permissions on acceptance and writes audit/usage receipts.
  */
-export type AISourceRef={doctype:'MaxPro Property'|'MaxPro Campaign'|'MaxPro Lead';name:string;revision:number;fields:string[]};
+export type AISourceRef={doctype:'AqarPro Property'|'AqarPro Campaign'|'AqarPro Lead';name:string;revision:number;fields:string[]};
 export type AIGatewayRequest={requestId:string;organization:string;locale:'en'|'ar';prompt:string;context:AISourceRef[]};
 /** Allowlisted tools propose or read only. Launch/spend/moderation are never model tools. */
 export type AIGatewayTool='inspect_property'|'inspect_channel_requirements'|'list_outstanding_enquiries'|'explain_recorded_metrics'|'propose_listing_copy'|'propose_campaign_draft'|'propose_reply';

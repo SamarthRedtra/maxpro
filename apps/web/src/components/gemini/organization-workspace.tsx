@@ -13,7 +13,7 @@ import {demoOrganizationId} from '@/lib/canonical-property';
 import {geminiPlans,type PlanId} from '@/lib/gemini-product';
 import {activeOrganizationId,can,roles,permissions,permissionMatrix,organizationTypes,workspaceOrganization,effectivePlan,usage,planBlockers,reviewStatuses,type OrganizationRole,type OrganizationCommand,type OrganizationProfile,type Membership,type PlanTerms,type ReviewStatus,type Permission} from '@/lib/organization-engine';
 import {useGeminiDemo} from './demo-provider';
-const roleLabels:Record<OrganizationRole,[string,string]>={landlord:['Private landlord','مالك خاص'],broker:['Independent broker','وسيط مستقل'],agent:['Agency agent','وكيل الوكالة'],manager:['Agency manager','مدير الوكالة'],owner:['Agency owner','مالك الوكالة'],'super-admin':['MaxPro super administrator','مدير ماكس برو العام']};
+const roleLabels:Record<OrganizationRole,[string,string]>={landlord:['Private landlord','مالك خاص'],broker:['Independent broker','وسيط مستقل'],agent:['Agency agent','وكيل الوكالة'],manager:['Agency manager','مدير الوكالة'],owner:['Agency owner','مالك الوكالة'],'super-admin':['AqarPro super administrator','مدير عقار برو العام']};
 const statusLabels:Record<ReviewStatus,[string,string]>={'pending-review':['Pending review','بانتظار المراجعة'],'approved-demo':['Approved in demo','معتمد تجريبياً'],'changes-requested':['Changes requested','تعديلات مطلوبة'],rejected:['Rejected','مرفوض'],'verification-pending':['Verification pending','بانتظار التحقق']};
 const countryLabels={QA:['Qatar','قطر'],AE:['United Arab Emirates','الإمارات العربية المتحدة'],SA:['Saudi Arabia','المملكة العربية السعودية']};
 function useCopy(){const ar=useLocale()==='ar';return (en:string,arabic:string)=>ar?arabic:en;}

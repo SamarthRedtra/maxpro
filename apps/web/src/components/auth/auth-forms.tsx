@@ -63,7 +63,7 @@ export function SignInForm() {
       }}>
         <h2>{ar ? 'تسجيل الدخول' : 'Sign in'}</h2>
         {step === 'code' ? <>
-          <p className="px-form-feedback">{ar ? `تحقق من بريدك. إذا كان لدى ${email.trim()} حساب في MaxPro فقد أرسلنا إليه رمزاً من 6 أرقام.` : `Check your email. If ${email.trim()} has a MaxPro account, we sent it a 6-digit code.`}</p>
+          <p className="px-form-feedback">{ar ? `تحقق من بريدك. إذا كان لدى ${email.trim()} حساب في AqarPro فقد أرسلنا إليه رمزاً من 6 أرقام.` : `Check your email. If ${email.trim()} has a AqarPro account, we sent it a 6-digit code.`}</p>
           <label className="px-field">{ar ? 'الرمز' : 'Code'}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} onChange={e => setCode(e.target.value)}/></label>
         </> : <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
         {step === 'password' && <label className="px-field">{ar ? 'كلمة المرور' : 'Password'}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>}
@@ -72,7 +72,7 @@ export function SignInForm() {
         <button type="button" className="px-text-button" onClick={() => show(step === 'email' ? 'password' : 'email')}>
           {step === 'email' ? (ar ? 'استخدم كلمة المرور بدلاً من ذلك' : 'Use a password instead') : step === 'code' ? (ar ? 'لم يصلك الرمز؟ حاول مرة أخرى' : "Didn't get a code? Try again") : (ar ? 'أرسل لي رمزاً بدلاً من ذلك' : 'Email me a code instead')}
         </button>
-        <p className="px-form-feedback">{ar ? 'ليس لديك حساب؟ ' : 'New to MaxPro? '}<Link href="/register">{ar ? 'أنشئ مؤسسة' : 'Create an organization'}</Link></p>
+        <p className="px-form-feedback">{ar ? 'ليس لديك حساب؟ ' : 'New to AqarPro? '}<Link href="/register">{ar ? 'أنشئ مؤسسة' : 'Create an organization'}</Link></p>
       </form>
     </Shell>
   );

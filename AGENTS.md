@@ -1,4 +1,4 @@
-# MaxPro — canonical instructions for Codex, Claude Code and Cursor
+# AqarPro — canonical instructions for Codex, Claude Code and Cursor
 
 ## Product truth
 The user-supplied Gemini PRD in `docs/reference/GEMINI_USER_PRD.txt` is **primary** for this version. Build an **agency-first, multi-tenant Real Estate Operating System and Connector Hub**, not a generic public property classifieds dashboard. Start with `docs/00-source-of-truth.md`, `docs/11-gemini-requirements.md`, `docs/12-architecture-contracts.md`, `docs/13-design-acceptance.md`, and `docs/14-delivery-plan.md`, and `docs/22-frappe-backend-blueprint.md`.

@@ -22,7 +22,7 @@ export async function LivePropertyList({items}: {items: PublicProperty[]}) {
     <>
       <SiteHeader/>
       <main id="main-content">
-        <section className="px-public-heading"><div className="container"><h1>{ar ? 'عقارات منشورة' : 'Published properties'}</h1><p>{ar ? 'إعلانات معتمدة من مؤسسات موثقة على MaxPro.' : 'Approved listings from organizations on MaxPro.'}</p></div></section>
+        <section className="px-public-heading"><div className="container"><h1>{ar ? 'عقارات منشورة' : 'Published properties'}</h1><p>{ar ? 'إعلانات معتمدة من مؤسسات موثقة على AqarPro.' : 'Approved listings from organizations on AqarPro.'}</p></div></section>
         <section className="container px-property-search">
           <div className="px-public-results-head"><div><strong>{items.length} {ar ? 'عقار' : 'properties'}</strong></div></div>
           {!items.length && <div className="px-empty">{ar ? 'لا توجد عقارات منشورة حالياً.' : 'No published properties yet.'}</div>}
