@@ -28,6 +28,8 @@ export type PublicProperty = {id: string; organizationId: string; reference: str
 export const frappeApi = {
   session: () => get<SessionInfo>('session.get_session'),
   logout: () => post<{ok: boolean}>('session.logout'),
+  requestLoginCode: (email: string) => post<{ok: boolean}>('session.request_login_code', {email}),
+  loginWithCode: (email: string, code: string) => post<{ok: boolean}>('session.login_with_code', {email, code}),
   selectOrganization: (organization: string) => post('session.select_organization', {organization}),
   bootstrap: (organization?: string | null) => get<DemoState>('workspace.bootstrap', organization ? {organization} : {}),
 
@@ -82,8 +84,8 @@ export async function organizationCommandToServer(c: OrganizationCommand, orgs: 
       return post('organizations.change_member', {member_id: c.id, revision: m?.revision ?? c.revision, role: c.role, status: c.status, available: c.available});
     }
     case 'plan': return post('billing.apply_plan_change', {organization: c.organizationId, plan: c.plan});
-    case 'configure-plan': return post('admin.configure_plan', {plan: c.plan, terms: c.terms, reason: 'Updated in MaxPro admin console'});
-    case 'organization-status': return post('admin.set_organization_status', {organization: c.id, revision: org(c.id)?.revision ?? c.revision, status: c.status, reason: 'Updated in MaxPro admin console'});
+    case 'configure-plan': return post('admin.configure_plan', {plan: c.plan, terms: c.terms, reason: 'Updated in AqarPro admin console'});
+    case 'organization-status': return post('admin.set_organization_status', {organization: c.id, revision: org(c.id)?.revision ?? c.revision, status: c.status, reason: 'Updated in AqarPro admin console'});
     case 'review': return post('admin.review_property', {property_name: c.propertyId, revision: c.revision, status: c.status, note: c.note});
     case 'operations': return post('admin.set_operations', {maintenance: c.maintenance, review_note_required: c.reviewNoteRequired});
   }

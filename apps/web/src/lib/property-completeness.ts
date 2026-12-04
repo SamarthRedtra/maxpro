@@ -1,4 +1,4 @@
-import type {CanonicalProperty} from './canonical-property';
+import {usableMedia,type CanonicalProperty} from './canonical-property';
 
 /** Content coverage only: neither human approval nor any destination's readiness. */
 export function propertyContentChecks(p:CanonicalProperty){
@@ -14,6 +14,6 @@ export function propertyContentChecks(p:CanonicalProperty){
   {key:'areaSqm',en:'Positive area (m²)',ar:'مساحة موجبة (م²)',step:0,complete:Number.isFinite(f.areaSqm)&&f.areaSqm>0},
   {key:'beds',en:'Bedrooms (zero for studio)',ar:'غرف النوم (صفر للاستوديو)',step:0,complete:Number.isInteger(f.beds)&&f.beds>=0},
   {key:'baths',en:'At least one bathroom',ar:'حمام واحد على الأقل',step:0,complete:Number.isInteger(f.baths)&&f.baths>=1},
-  {key:'property-media',en:'Categorized cover photo',ar:'صورة غلاف مصنفة',step:1,complete:p.media.some(m=>m.kind==='image'&&m.room!=='Other'&&m.availability==='sample'&&!!m.sampleKey)},
+  {key:'property-media',en:'Categorized cover photo',ar:'صورة غلاف مصنفة',step:1,complete:p.media.some(m=>m.kind==='image'&&m.room!=='Other'&&usableMedia(m))},
  ];
 }

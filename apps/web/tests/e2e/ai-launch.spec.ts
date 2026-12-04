@@ -33,8 +33,8 @@ test('AI acceptance retains canonical revision rejection, review invalidation an
 
 for(const locale of ['en','ar']){
  const ar=locale==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
- const entry=(page:Page)=>page.getByRole('button',{name:t('MaxPro AI','ماكس برو AI'),exact:true});
- const drawer=(page:Page)=>page.getByRole('dialog',{name:t('MaxPro AI','ماكس برو AI'),exact:true});
+ const entry=(page:Page)=>page.getByRole('button',{name:t('AqarPro AI','عقار برو AI'),exact:true});
+ const drawer=(page:Page)=>page.getByRole('dialog',{name:t('AqarPro AI','عقار برو AI'),exact:true});
  test(`AI ${locale}: empty agency starts directly, selects context and safely falls back`,async({page})=>{
   await seed(page,'empty');await page.goto(`/${locale}/workspace`);await expect(page.locator('.ag-getting-started')).toBeVisible();await expect(page.getByRole('link',{name:t('Add property','إضافة عقار'),exact:true})).toBeVisible();
   await page.getByRole('link',{name:t('AI Property Launch','إطلاق العقار بمساعدة AI'),exact:true}).click();await expect(page.locator('.ai-launch-picker')).toBeVisible();await page.getByRole('link',{name:t('Create a property draft','إنشاء مسودة عقار'),exact:true}).click();await expect(page.locator('.ag-quick-add')).toBeVisible();

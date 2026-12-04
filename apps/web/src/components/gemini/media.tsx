@@ -6,7 +6,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {ArrowLeft,ArrowRight,ArrowDown,ArrowUp,ImagePlus,Trash2} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
-import {findProperty,roomCategories,sampleAsset,sampleMedia,type MediaAsset} from '@/lib/canonical-property';
+import {findProperty,roomCategories,sampleAsset,sampleMedia,usableMedia,type MediaAsset} from '@/lib/canonical-property';
 import {Intro,Notice,Pill} from '@/components/prototype/primitives';
 import {workspaceOrganization} from '@/lib/organization-engine';
 import {useGeminiDemo} from './demo-provider';
@@ -18,7 +18,7 @@ export function MediaWorkbench({id,embedded=false,onSaved,expectedRevision}:{id:
  const ar=useLocale()==='ar';const {state,hydrated,saveProperty,reload}=useGeminiDemo();const [uploading,setUploading]=useState(false);const record=findProperty(state.properties,id);const [feedback,setFeedback]=useState('');const [dragged,setDragged]=useState<string|null>(null);const [previews,setPreviews]=useState<Record<string,string>>({});const temporaryUrls=useRef(new Set<string>());
  useEffect(()=>{const urls=temporaryUrls.current;return ()=>{urls.forEach(url=>URL.revokeObjectURL(url));urls.clear()};},[]);
  if(!hydrated||!record)return <PropertyUnavailable id={id}/>;
- const p=record;const cover=p.media.find(a=>a.kind==='image'&&a.availability==='sample'&&a.sampleKey);
+ const p=record;const cover=p.media.find(a=>a.kind==='image'&&usableMedia(a));
  function save(media:MediaAsset[],action:string){if(!saveProperty(id,expectedRevision??p.revision,{media:media.map((a,i)=>({...a,order:i}))},action))setFeedback('Record changed. Reload before editing media.');else {onSaved?.(p.revision+1);setFeedback(ar?'تم حفظ بيانات الوسائط محلياً.':'Media metadata saved locally.');}}
  function move(index:number,to:number){if(to<0||to>=p.media.length)return;const media=[...p.media];const [item]=media.splice(index,1);media.splice(to,0,item);save(media,'Media reordered');}
  async function uploadToServer(fileList:FileList){

@@ -506,7 +506,7 @@ async function approveUI(page: Page) {
       "advertiser",
       /Approve creative & budget locally|اعتماد الوسائط والميزانية محلياً/,
     ],
-    ["admin", /Record MaxPro approval|تسجيل موافقة ماكس برو/],
+    ["admin", /Record AqarPro approval|تسجيل موافقة عقار برو/],
     ["editor", /Simulate campaign locally|محاكاة الحملة محلياً/],
   ] as const) {
     if(await page.locator('.cm-demo-tools').getAttribute('open')===null)await page.locator('.cm-demo-tools summary').click();

@@ -895,7 +895,7 @@ export function applyCampaignCommand(
   if (["approve-admin", "simulate"].includes(a) && !current(c.advertiser))
     return fail("Current-revision advertiser approval required.");
   if (a === "simulate" && c.input.adminRequired && !current(c.admin))
-    return fail("Current-revision MaxPro approval required.");
+    return fail("Current-revision AqarPro approval required.");
   if (a === "simulate" && !host.preparedConnectors.includes(c.input.channel))
     return fail(
       "Configure the proposed provider locally before simulation. Actual integration remains unavailable.",

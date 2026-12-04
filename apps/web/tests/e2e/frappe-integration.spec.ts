@@ -111,3 +111,25 @@ test('signup → property → AI copy → media → publish → feed → lead', 
   await page.goto(`${base}/en/workspace/leads`);
   await expect(page.getByText('Website Buyer').first()).toBeVisible({timeout: 30_000});
 });
+
+test('sign in with an emailed code', async ({page}) => {
+  test.skip(!process.env.MAXPRO_E2E_LOGIN_CODE, 'Needs the fixed local sign-in code (site config assistant_test_code).');
+  test.setTimeout(90_000);
+  const stamp = Date.now();
+  const email = `qa.code${stamp}@example.com`;
+  await page.goto(`${base}/en/sign-in`);
+  await api(page, 'aqarpro.api.organizations.signup', {email, full_name: 'QA Code', password: 'E2e-Password-123!', organization_name: `QA Code ${stamp}`});
+  await api(page, 'aqarpro.api.session.logout');
+
+  await page.goto(`${base}/en/sign-in?next=%2Fen%2Fworkspace`);
+  await page.getByLabel('Email', {exact: true}).fill(email);
+  await page.getByRole('button', {name: 'Email me a code'}).click();
+  await expect(page.getByText('6-digit code')).toBeVisible();
+  await page.getByLabel('Code', {exact: true}).fill('000000');
+  await page.getByRole('button', {name: 'Sign in', exact: true}).click();
+  await expect(page.getByText('That code is wrong or has expired')).toBeVisible();
+  await page.getByLabel('Code', {exact: true}).fill(process.env.MAXPRO_E2E_LOGIN_CODE!);
+  await page.getByRole('button', {name: 'Sign in', exact: true}).click();
+  await page.waitForURL(/\/en\/workspace/);
+  await expect(page.getByText(`QA Code ${stamp}`).first()).toBeAttached({timeout: 30_000});
+});

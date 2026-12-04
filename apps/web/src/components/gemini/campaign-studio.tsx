@@ -552,7 +552,7 @@ function CampaignEditor({
                     editor: t("Editor", "محرر"),
                     "policy-reviewer": t("Policy reviewer", "مراجع السياسة"),
                     advertiser: t("Advertiser", "المعلن"),
-                    admin: t("MaxPro administrator", "مسؤول ماكس برو"),
+                    admin: t("AqarPro administrator", "مسؤول عقار برو"),
                   }[r])
                 }
               </option>
@@ -927,8 +927,8 @@ function CampaignEditor({
                     onChange={(e) => field("adminRequired", e.target.checked)}
                   />
                   {copyText(t(
-                    "Require a separate MaxPro administrator approval",
-                    "اشتراط موافقة منفصلة من مسؤول ماكس برو",
+                    "Require a separate AqarPro administrator approval",
+                    "اشتراط موافقة منفصلة من مسؤول عقار برو",
                   ))}
                 </label>
               </>
@@ -1042,7 +1042,7 @@ function CampaignEditor({
                     r: c?.advertiser,
                   },
                   {
-                    label: t("MaxPro administrator", "مسؤول ماكس برو"),
+                    label: t("AqarPro administrator", "مسؤول عقار برو"),
                     r: c?.admin,
                   },
                 ].map((v, i) => (
@@ -1107,7 +1107,7 @@ function CampaignEditor({
                         [
                           "approve-admin",
                           "admin",
-                          t("Record MaxPro approval", "تسجيل موافقة ماكس برو"),
+                          t("Record AqarPro approval", "تسجيل موافقة عقار برو"),
                         ],
                       ],
                       "approved-local": [

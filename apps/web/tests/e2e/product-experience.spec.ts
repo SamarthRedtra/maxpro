@@ -16,8 +16,8 @@ test('public guidance is grounded in approved examples and has no private-state 
 });
 for(const locale of ['en','ar']){
  const ar=locale==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
- const launcher=(page:Page)=>page.getByRole('button',{name:t('MaxPro AI','ماكس برو AI'),exact:true});
- const panel=(page:Page)=>page.getByRole('dialog',{name:t('MaxPro AI','ماكس برو AI'),exact:true});
+ const launcher=(page:Page)=>page.getByRole('button',{name:t('AqarPro AI','عقار برو AI'),exact:true});
+ const panel=(page:Page)=>page.getByRole('dialog',{name:t('AqarPro AI','عقار برو AI'),exact:true});
  test(`experience ${locale}: conversation and unsent input survive minimize and linked navigation`,async({page})=>{
   await seed(page);await page.goto(`/${locale}/workspace/inventory/AQ-50002`);await launcher(page).click();await panel(page).getByRole('button',{name:t('Why is this listing not ready?','لماذا هذا الإعلان غير جاهز؟'),exact:true}).click();
   await panel(page).getByRole('textbox',{name:t('Ask about your saved work','اسأل عن عملك المحفوظ'),exact:true}).fill('Demo unsent input');await panel(page).locator('.ai-answer a').last().click();await expect(page).toHaveURL(/mode=launch&property=AQ-50002/);await expect(panel(page)).toHaveCount(0);
@@ -61,7 +61,7 @@ for(const locale of ['en','ar']){
    await entry.click();for(let i=0;i<12;i++){await page.keyboard.press('Tab');expect(await panel(page).evaluate(el=>el.contains(document.activeElement))).toBe(true);}
    await page.addScriptTag({path:axe});const report=await page.evaluate('window.axe.run(document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]}})') as {violations:unknown[]};records.push({width,route,violations:report.violations});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);await page.screenshot({path:resolve(root,`${locale}-${width}-${route===''?'public':route.includes('/edit')?'editor':'inbox'}-assistant.png`),animations:'disabled'});await page.keyboard.press('Escape');await expect(entry).toBeFocused();
   }
-  await page.setViewportSize({width:1280,height:1000});await page.goto(`/${locale}/workspace`);await page.evaluate(()=>document.documentElement.style.zoom='2');await launcher(page).click();await expect(panel(page)).toBeVisible();await expect(panel(page).getByRole('textbox')).toBeInViewport();await expect(panel(page).getByRole('button',{name:t('Close MaxPro AI','إغلاق ماكس برو AI'),exact:true})).toBeInViewport();await page.keyboard.press('Escape');await page.evaluate(()=>document.documentElement.style.zoom='');
+  await page.setViewportSize({width:1280,height:1000});await page.goto(`/${locale}/workspace`);await page.evaluate(()=>document.documentElement.style.zoom='2');await launcher(page).click();await expect(panel(page)).toBeVisible();await expect(panel(page).getByRole('textbox')).toBeInViewport();await expect(panel(page).getByRole('button',{name:t('Close AqarPro AI','إغلاق عقار برو AI'),exact:true})).toBeInViewport();await page.keyboard.press('Escape');await page.evaluate(()=>document.documentElement.style.zoom='');
   writeFileSync(resolve(root,`${locale}-accessibility.json`),JSON.stringify(records,null,2));expect(records.flatMap(r=>r.violations)).toEqual([]);
  });
 }
