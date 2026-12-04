@@ -133,3 +133,11 @@ test('sign in with an emailed code', async ({page}) => {
   await page.waitForURL(/\/en\/workspace/);
   await expect(page.getByText(`QA Code ${stamp}`).first()).toBeAttached({timeout: 30_000});
 });
+
+test('chat on WhatsApp opens the assistant number', async ({page}) => {
+  await page.route('**/aqarpro.api.public.get_assistant_contact*', route => route.fulfill({json: {message: {whatsapp: '97450000000'}}}));
+  await page.goto(`${base}/en`);
+  await expect(page.getByRole('link', {name: 'Chat on WhatsApp'})).toHaveAttribute('href', 'https://wa.me/97450000000?text=Hi');
+  await page.goto(`${base}/ar`);
+  await expect(page.getByRole('link', {name: 'تحدث معنا على واتساب'})).toHaveAttribute('href', `https://wa.me/97450000000?text=${encodeURIComponent('مرحبا')}`);
+});

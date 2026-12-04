@@ -61,6 +61,7 @@ export const frappeApi = {
 
   publicProperties: (organization?: string) => get<PublicProperty[]>('public.list_properties', organization ? {organization} : {}),
   publicProperty: (name: string) => get<PublicProperty>('public.get_property', {name}),
+  assistantContact: () => get<{whatsapp: string | null}>('public.get_assistant_contact'),
 };
 
 /** Map an OrganizationCommand from the existing UI onto the server endpoints. */

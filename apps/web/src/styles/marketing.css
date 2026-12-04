@@ -581,3 +581,8 @@
 .mk-ai-entry-guide h2 {font-size:28px;line-height:1.4;margin-block:12px;}
 .mk-ai-entry-guide p {font-size:15px;line-height:1.8;color:var(--muted);margin-block:12px;}
 @media(max-width:800px) {.mk-ai-entry-guide {grid-template-columns:1fr;gap:16px;}}
+
+/* Chat on WhatsApp pill under the footer tagline (dark text keeps WhatsApp green readable). */
+.mk-footer .mk-whatsapp{display:flex;width:fit-content;align-items:center;gap:8px;margin-block-end:24px;padding:8px 14px;border-radius:999px;background:#25d366;color:#08130c;font-size:13px;font-weight:600;text-decoration:none}
+.mk-footer .mk-whatsapp:hover{background:#20bd5a}
+.mk-footer .mk-whatsapp:focus-visible{outline:3px solid #075e54;outline-offset:3px}
