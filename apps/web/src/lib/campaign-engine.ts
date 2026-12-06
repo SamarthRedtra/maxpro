@@ -1,4 +1,5 @@
-import {activeOrganizationId} from './organization-engine';
+import {activeOrganizationId,workspaceOrganization} from './organization-engine';
+import {agencyVerified} from './verification';
 /** Local-only marketing domain. These guards demonstrate workflow, not authenticated RBAC. */
 import {
   findProperty,
@@ -251,6 +252,16 @@ function cleanInput(i: CampaignInput): CampaignInput {
     },
   };
 }
+export const VERIFICATION_BLOCKER =
+  "Verify your agency first: upload your CR, Computer Card and trade license in AqarPro → Verification. Publishing and ads start as soon as AqarPro approves them.";
+/** Where the agent fixes a blocker (null: fixed in the ad form itself). */
+export function blockerFix(message: string, propertyId: string): string | null {
+  if (message === VERIFICATION_BLOCKER) return "/workspace/verification";
+  if (message.startsWith("Mark the property ready")) return `/workspace/inventory/${propertyId}/edit?step=3`;
+  if (message.startsWith("Add the permit") || message.startsWith("Add the property title")) return `/workspace/inventory/${propertyId}/edit?step=1`;
+  if (message.startsWith("Meta ads need")) return "/workspace/billing";
+  return null;
+}
 export function campaignBlockers(
   host: Pick<CampaignHost, "properties" | "plan" | "organization">,
   c: Campaign,
@@ -264,29 +275,28 @@ export function campaignBlockers(
     errors.push("Property revision changed. Save a refreshed draft.");
   if (p.status === "archived")
     errors.push("Archived property cannot be marketed.");
+  if (host.organization && !agencyVerified(workspaceOrganization(host.organization)))
+    errors.push(VERIFICATION_BLOCKER);
   if (
     !p.source.factsReviewed ||
     !p.source.copyReviewed ||
     p.status !== "reviewed"
   )
-    errors.push(
-      "Canonical facts and bilingual property copy need human review.",
-    );
+    errors.push("Mark the property ready to publish first.");
   if (!p.facts.permit.trim() || !p.facts.ownerApproved)
     errors.push(
-      "Missing sample licensing or advertiser authorization information.",
+      "Add the permit number and confirm the owner authorized the advert.",
     );
   if (
     !p.facts.titleEn.trim() ||
-    !p.facts.titleAr.trim() ||
     p.facts.priceQar <= 0 ||
     p.facts.areaSqm <= 0 ||
     !p.facts.city.trim() ||
     !p.facts.district.trim()
   )
-    errors.push("Canonical property facts are incomplete.");
-  if (![i.headlineEn, i.headlineAr, i.copyEn, i.copyAr].every((s) => s.trim()))
-    errors.push("Prepare headlines and advertisement copy in both languages.");
+    errors.push("Add the property title, price, area, city and district.");
+  if (![i.headlineEn, i.copyEn].every((s) => s.trim()))
+    errors.push("Write the ad headline and text (English; Arabic is optional).");
   if (
     !i.assetIds.length ||
     i.assetIds.some(
@@ -299,9 +309,7 @@ export function campaignBlockers(
         ),
     )
   )
-    errors.push(
-      "Select available image creative; metadata-only or unavailable media cannot simulate.",
-    );
+    errors.push("Choose at least one uploaded photo for the ad.");
   const normalizeDigits = (s: string) =>
     s
       .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
@@ -335,21 +343,9 @@ export function campaignBlockers(
       `Proposed total exceeds the illustrative ${host.plan} local cap of QAR ${campaignBudgetCaps[host.plan]}.`,
     );
   if (host.plan === "starter" && i.channel === "meta-catalog")
-    errors.push(
-      "Meta catalogue is excluded from the illustrative Starter plan.",
-    );
-  if (!i.checklist.housing)
-    errors.push("Record a local housing-category review.");
-  if (!i.checklist.factual)
-    errors.push("A human must compare both languages against canonical facts.");
-  if (!i.checklist.rights)
-    errors.push(
-      "Record a local creative/source consistency and rights review.",
-    );
-  if (!i.checklist.providerLimitations)
-    errors.push(
-      "Acknowledge pending legal/provider review and unsupported capabilities.",
-    );
+    errors.push("Meta ads need the Pro or Agency plan.");
+  if (!Object.values(i.checklist).every(Boolean))
+    errors.push("Confirm the ad is accurate and you have the rights to its photos.");
   return [...new Set(errors)];
 }
 const event = (

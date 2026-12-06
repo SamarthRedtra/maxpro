@@ -14,7 +14,7 @@ for(const locale of ['en','ar']){
   await expect(page.locator('main')).toContainText(t('not a published or verified listing','ليست إعلاناً منشوراً أو متحققاً منه'));
   await page.getByRole('textbox',{name:t('Message','الرسالة'),exact:true}).fill('Fictional enquiry for this saved property.');await page.getByRole('button',{name:t('Preview enquiry','معاينة الاستفسار'),exact:true}).click();await expect(page.getByRole('status')).toContainText(t('Nothing was sent','لم يُرسل شيء'));
   const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('maxpro-gemini-v3-demo-state')!));
-  await page.getByRole('link',{name:t('Prepare WhatsApp sharing in the demo','تجهيز مشاركة واتساب في التجربة'),exact:true}).click();await expect(page).toHaveURL(/goal=direct/);await expect(page.locator('.ag-channel-tabs')).toContainText(t('WhatsApp Business message','رسالة واتساب للأعمال'));
+  await page.getByRole('link',{name:t('Prepare WhatsApp sharing in the demo','تجهيز مشاركة واتساب في التجربة'),exact:true}).click();await expect(page).toHaveURL(/goal=direct/);await expect(page.locator('.ag-channel-tabs')).toContainText(t('Send on WhatsApp','إرسال عبر واتساب'));
   await selectDemoOrganization(page,'ORG-DEMO-PEARL');await page.goto(`/${locale}/properties/${id}`);await expect(page.locator('h1')).toHaveText(t('Property preview unavailable','معاينة العقار غير متاحة'));await expect(page.locator('main')).not.toContainText('Demo reference courtyard');
   await page.goto(`/${locale}/sign-in`);const agency=page.getByRole('combobox',{name:t('Demo agency','الوكالة التجريبية'),exact:true});await selectChoice(page,agency,before.organization.activeOrganizationId);await page.getByRole('button',{name:t('Enter demo workspace','دخول مساحة العمل التجريبية'),exact:true}).click();await expect(page.locator('.ag-workspace-totals b').first()).toHaveText('1');
   expect(mutations).toEqual([]);
@@ -30,7 +30,7 @@ for(const locale of ['en','ar']){
  });
  test(`client reference ${locale}: sharing preview reflects canonical edits without replacing catalogue examples`,async({page})=>{
   await page.goto(`/${locale}/workspace/inventory/AQ-10233/edit?step=1`);
-  await page.getByRole('textbox',{name:ar?'العنوان بالعربية':'Title — English',exact:true}).fill('Demo edited canonical title');await page.getByRole('button',{name:t('Save draft','حفظ المسودة'),exact:true}).click();
+  await page.getByRole('textbox',{name:ar?'العنوان بالعربية (اختياري)':'Title — English',exact:true}).fill('Demo edited canonical title');await page.getByRole('button',{name:t('Save draft','حفظ المسودة'),exact:true}).click();
   await page.goto(`/${locale}/properties/AQ-10233?preview=local`);await expect(page.locator('h1')).toHaveText('Demo edited canonical title');
   await page.goto(`/${locale}/properties/AQ-10233`);await expect(page.locator('h1')).not.toHaveText('Demo edited canonical title');
  });

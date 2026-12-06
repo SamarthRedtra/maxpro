@@ -1821,5 +1821,16 @@
   "Opt-out": "إلغاء الاشتراك",
   "Al Waab": "الوعب",
   "Msheireb": "مشيرب",
-  "Fictional sample seeded": "تمت تهيئة عينة خيالية"
+  "Fictional sample seeded": "تمت تهيئة عينة خيالية",
+  "Mark the property ready to publish first.": "علّم العقار جاهزاً للنشر أولاً.",
+  "Add the permit number and confirm the owner authorized the advert.": "أضف رقم التصريح وأكّد أن المالك فوّض الإعلان.",
+  "Add the property title, price, area, city and district.": "أضف عنوان العقار والسعر والمساحة والمدينة والمنطقة.",
+  "Write the ad headline and text (English; Arabic is optional).": "اكتب عنوان الإعلان ونصه (بالإنجليزية؛ العربية اختيارية).",
+  "Choose at least one uploaded photo for the ad.": "اختر صورة مرفوعة واحدة على الأقل للإعلان.",
+  "Meta ads need the Pro or Agency plan.": "إعلانات ميتا تتطلب باقة Pro أو Agency.",
+  "Confirm the ad is accurate and you have the rights to its photos.": "أكّد أن الإعلان دقيق وأن لديك حقوق صوره.",
+  "Verify your agency first: upload your CR, Computer Card and trade license in AqarPro → Verification. Publishing and ads start as soon as AqarPro approves them.": "وثّق وكالتك أولاً: ارفع السجل التجاري والبطاقة المنشأة والرخصة التجارية في عقار برو ← التوثيق. يبدأ النشر والإعلانات فور موافقة عقار برو.",
+  "Agency verification": "توثيق الوكالة",
+  "Try again": "حاول مرة أخرى",
+  "We couldn't load your workspace. Check your connection and try again.": "تعذّر تحميل مساحة عملك. تحقق من الاتصال وحاول مرة أخرى."
 }

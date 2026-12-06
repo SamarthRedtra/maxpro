@@ -29,6 +29,8 @@ type DemoContext={
  state:DemoState;update:(fn:(prev:DemoState)=>DemoState)=>void;reset:()=>void;hydrated:boolean;storageWarning:string;
  prepareSharing:(id:string,revision:number,kind:'link'|'message',text:string,locale:'en'|'ar',approvedContext:string)=>string|null;
  createProperty:(facts?:Partial<CanonicalDraft>)=>string;saveProperty:(id:string,revision:number,changes:PropertyChanges,action:string,approved?:boolean)=>boolean;
+ /** Like saveProperty, but resolves only once the server (Frappe mode) accepted it: null, or the error to show. */
+ confirmProperty:(id:string,revision:number,changes:PropertyChanges,action:string,approved?:boolean)=>Promise<string|null>;
  simulatePublishing:(id:string,revision:number,selected:ConnectorId[],approved:boolean,context:string)=>string|null;
  prepareConnector:(id:ConnectorId,prepared:boolean,acknowledged:boolean)=>string|null;
  retryJob:(id:string,revision:number,approved:boolean,context:string)=>string|null;cancelJob:(id:string)=>string|null;
@@ -175,13 +177,17 @@ export function createDemoStore(mode:DataMode=dataMode){
   },
  };
  if(live)return withServer(api,{get:()=>snapshot,set:next=>{snapshot=next;listeners.forEach(l=>l());}});
- return {...api,repository:browserLocalRepository(()=>snapshot.state,organizationCommand,api),load:async()=>{}};
+ const confirmProperty=async(id:string,revision:number,changes:PropertyChanges,action:string,approved=false)=>api.saveProperty(id,revision,changes,action,approved)?null:'This property changed or contains an invalid value. Reload before saving.';
+ return {...api,confirmProperty,repository:browserLocalRepository(()=>snapshot.state,organizationCommand,api),load:async()=>{}};
 }
 export function GeminiDemoProvider({children}:{children:React.ReactNode}){
  const copyText=usePrototypeCopy();
  const [store]=useState(()=>createDemoStore());const snapshot=useSyncExternalStore(store.subscribe,store.getSnapshot,dataMode==='frappe'?store.getSnapshot:getServerSnapshot);
  useEffect(()=>{if(dataMode==='frappe')void store.load();},[store]);
- const value=useMemo(()=>({...snapshot,repository:store.repository,organizationCommand:store.organizationCommand,campaignCommand:store.campaignCommand,crmCommand:store.crmCommand,update:store.update,reset:store.reset,createProperty:store.createProperty,saveProperty:store.saveProperty,prepareSharing:store.prepareSharing,simulatePublishing:store.simulatePublishing,prepareConnector:store.prepareConnector,retryJob:store.retryJob,cancelJob:store.cancelJob,reload:()=>{void store.load();}}),[snapshot,store]);
- return <Context.Provider value={value}>{snapshot.storageWarning&&<p role="status" className="gm-storage-warning">{copyText(snapshot.storageWarning)}</p>}{children}</Context.Provider>;
+ // Properties added on WhatsApp (or by teammates) appear without a reload: refresh when the tab comes back and every 45 s while visible.
+ useEffect(()=>{if(dataMode!=='frappe')return;const visible=()=>document.visibilityState==='visible';const onVisible=()=>{if(visible())void store.load();};const timer=window.setInterval(onVisible,45_000);document.addEventListener('visibilitychange',onVisible);window.addEventListener('focus',onVisible);return ()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('focus',onVisible);};},[store]);
+ const value=useMemo(()=>({...snapshot,repository:store.repository,organizationCommand:store.organizationCommand,campaignCommand:store.campaignCommand,crmCommand:store.crmCommand,update:store.update,reset:store.reset,createProperty:store.createProperty,saveProperty:store.saveProperty,confirmProperty:store.confirmProperty,prepareSharing:store.prepareSharing,simulatePublishing:store.simulatePublishing,prepareConnector:store.prepareConnector,retryJob:store.retryJob,cancelJob:store.cancelJob,reload:()=>{void store.load();}}),[snapshot,store]);
+ const stuck=dataMode==='frappe'&&activeOrganizationId(snapshot.state.organization)==='LOADING';
+ return <Context.Provider value={value}>{snapshot.storageWarning&&<p role="status" className="gm-storage-warning">{stuck?copyText("We couldn't load your workspace. Check your connection and try again."):copyText(snapshot.storageWarning)}{stuck&&<> <button type="button" className="px-text-button" onClick={()=>void store.load()}>{copyText('Try again')}</button></>}</p>}{children}</Context.Provider>;
 }
 export function useGeminiDemo(){const ctx=useContext(Context);if(!ctx)throw new Error('GeminiDemoProvider is required');return ctx;}
