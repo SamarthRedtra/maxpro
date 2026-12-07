@@ -58,10 +58,24 @@ export const samplePropertyFacts:Record<string,{titleAr:string;floorPlan:boolean
   'AQ-10256':{titleAr:'استوديو مشرق في المدينة',floorPlan:false,hasCoordinates:false,mediaCount:0,permitApproved:false,descriptionEn:true,descriptionAr:false}
 };
 
-export type CanonicalDraft={titleEn:string;titleAr:string;descriptionEn:string;descriptionAr:string;propertyType:string;purpose:'rent'|'sale';priceQar:number;depositQar:number;cheques:number;areaSqm:number;beds:number;baths:number;city:string;district:string;latitude:string;longitude:string;permit:string;ownerApproved:boolean;amenities:string[];rentalFrequency:'month'|'year';furnishing:string;};
+/** Listing overview (Aqar Property Select fields; serializers.OVERVIEW). '' = not said. Labels: [en, ar]. */
+export const overviewOptions={
+ parking:{label:['Parking','المواقف'],values:{'None':'لا يوجد','Street':'في الشارع','Shared':'مشتركة','Dedicated covered':'مخصصة مغطاة','Dedicated open':'مخصصة مكشوفة'}},
+ contractTerm:{label:['Contract term','مدة العقد'],values:{'Monthly':'شهري','6 months':'6 أشهر','Annual':'سنوي','Flexible':'مرن'}},
+ acType:{label:['Air conditioning','التكييف'],values:{'Central':'مركزي','Split':'سبليت','Window':'شباك','None':'لا يوجد'}},
+ kitchen:{label:['Kitchen','المطبخ'],values:{'Open':'مفتوح','Closed':'مغلق'}},
+ commission:{label:['Commission','العمولة'],values:{'None':'لا يوجد','Half month':'نصف شهر','One month':'شهر واحد','2%':'2%','Other':'أخرى'}},
+ utilities:{label:['Kahramaa (utilities)','كهرماء (الخدمات)'],values:{'Included':'مشمولة','Not included':'غير مشمولة','Capped':'بحد أقصى'}},
+ buildingType:{label:['Building type','نوع المبنى'],values:{'Apartment building':'مبنى شقق','Tower':'برج','Compound':'مجمع سكني','Villa':'فيلا','Standalone':'مستقل'}},
+} as const;
+export type OverviewKey=keyof typeof overviewOptions;
+export type OverviewFacts={[K in OverviewKey]?:string};
+export const overviewKeys=Object.keys(overviewOptions) as OverviewKey[];
+export const blankOverview:Required<OverviewFacts>={parking:'',contractTerm:'',acType:'',kitchen:'',commission:'',utilities:'',buildingType:''};
+export type CanonicalDraft={titleEn:string;titleAr:string;descriptionEn:string;descriptionAr:string;propertyType:string;purpose:'rent'|'sale';priceQar:number;depositQar:number;cheques:number;areaSqm:number;beds:number;baths:number;city:string;district:string;latitude:string;longitude:string;permit:string;ownerApproved:boolean;amenities:string[];rentalFrequency:'month'|'year';furnishing:string;}&OverviewFacts;
 export function initialCanonicalDraft(id:string):CanonicalDraft{
  const x=listings.find(p=>p.id===id);if(!x)throw new Error('Unknown sample property');const ready=samplePropertyFacts[id];
- return {titleEn:x.title,titleAr:x.arTitle,descriptionEn:`Sample description for ${x.title}. Human verification required.`,descriptionAr:ready?.descriptionAr?'وصف عقاري توضيحي للمراجعة البشرية.':'',propertyType:x.category,purpose:x.unit==='sale'?'sale':'rent',priceQar:x.price,depositQar:0,cheques:1,areaSqm:x.area,beds:x.beds,baths:x.baths,city:x.city,district:x.locality,latitude:ready?.hasCoordinates?'25.291':'',longitude:ready?.hasCoordinates?'51.542':'',permit:ready?.permitApproved?x.permit:'',ownerApproved:!!ready?.permitApproved,amenities:['Parking','Security'],rentalFrequency:'month',furnishing:'Unspecified'};
+ return {titleEn:x.title,titleAr:x.arTitle,descriptionEn:`Sample description for ${x.title}. Human verification required.`,descriptionAr:ready?.descriptionAr?'وصف عقاري توضيحي للمراجعة البشرية.':'',propertyType:x.category,purpose:x.unit==='sale'?'sale':'rent',priceQar:x.price,depositQar:0,cheques:1,areaSqm:x.area,beds:x.beds,baths:x.baths,city:x.city,district:x.locality,latitude:ready?.hasCoordinates?'25.291':'',longitude:ready?.hasCoordinates?'51.542':'',permit:ready?.permitApproved?x.permit:'',ownerApproved:!!ready?.permitApproved,amenities:['Parking','Security'],rentalFrequency:'month',furnishing:'Unspecified',...blankOverview};
 }
 export const portalDestinationIds:ConnectorId[]=['property-finder','qatar-living','bayut-dubizzle','meta-catalog'];
 export function getConnector(id:ConnectorId){return connectorCatalog.find(c=>c.id===id)!;}

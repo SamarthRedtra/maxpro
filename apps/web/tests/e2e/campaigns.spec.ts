@@ -149,7 +149,7 @@ test("campaign domain: ordered approvals, stale revisions, roles, tenant and set
   expect(next.status).toBe("draft");
   expect(transition(s, c, "simulate", "editor").error).toContain("Stale");
 });
-test("campaign domain: policy blockers include licensing, review, media, targeted exclusions, numeric facts and caps", () => {
+test("campaign domain: policy blockers include permit, review, media, targeted exclusions, numeric facts and caps", () => {
   const s = host();
   const c = create(s);
   const p = s.properties[c.input.propertyId];
@@ -160,15 +160,15 @@ test("campaign domain: policy blockers include licensing, review, media, targete
   c.input.mediaBudget = 25001;
   c.input.copyEn = "99999 bedrooms";
   const errors = campaignBlockers(s, c).join(" ");
-  expect(errors).toContain("licensing");
-  expect(errors).toContain("human review");
-  expect(errors).toContain("image creative");
+  expect(errors).toContain("permit number");
+  expect(errors).toContain("ready to publish");
+  expect(errors).toContain("uploaded photo");
   expect(errors).toContain("Unsupported targeting");
   expect(errors).toContain("cap");
   expect(errors).toContain("numeric claims");
   expect(transition(s, c, "submit-policy", "editor").error).toBeTruthy();
   s.plan = "starter";
-  expect(campaignBlockers(s, c).join(" ")).toContain("excluded");
+  expect(campaignBlockers(s, c).join(" ")).toContain("Meta ads need the Pro or Agency plan.");
 });
 test("campaign domain: deterministic bilingual suggestions cite only current canonical facts; accept/reject is audited", () => {
   const s = host();
@@ -747,7 +747,7 @@ for (const locale of ["en", "ar"]) {
       .getByRole("button", { name: localized(/Create campaign draft|إنشاء مسودة حملة/) })
       .click();
     await stage(page, 3);
-    await expect(page.locator(".cm-policy-readout")).toContainText(localized("licensing"));
+    await expect(page.locator(".cm-policy-readout")).toContainText(localized("Add the permit number and confirm the owner authorized the advert."));
     await page
       .getByRole("button", {
         name: localized(/Prepare simulated suggestion|إعداد مقترح محاكى/),

@@ -1,6 +1,6 @@
 /** Prototype domain contract. No customer data, secrets or file binaries belong here. */
 import {listings,type Listing} from './prototype-data';
-import {initialCanonicalDraft,samplePropertyFacts,type CanonicalDraft,type ConnectorId} from './gemini-product';
+import {blankOverview,initialCanonicalDraft,samplePropertyFacts,type CanonicalDraft,type ConnectorId} from './gemini-product';
 
 export const demoOrganizationId='ORG-DEMO-PEARL';
 export const roomCategories=['Living room','Bedroom','Bathroom','Kitchen','Exterior','Floor plan','Other'] as const;
@@ -8,7 +8,7 @@ export type MediaAsset={id:string;name:string;room:typeof roomCategories[number]
 /** Media that can be published: fictional samples (local mode) or uploaded, processed files (Frappe mode). */
 export const usableMedia=(a:MediaAsset)=>(a.availability==='sample'&&!!a.sampleKey)||(a.availability==='uploaded'&&!!a.url&&a.processing!=='failed');
 export type PropertyEvent={revision:number;at:string;action:string};
-export type PublicationReference={jobId:string;destination:ConnectorId;propertyRevision:number;externalReference:null};
+export type PublicationReference={jobId:string;destination:ConnectorId;propertyRevision:number;externalReference:null;serverStatus?:string};
 export type CanonicalProperty={
  id:string;organizationId:string;revision:number;status:'draft'|'reviewed'|'archived';createdAt:string;updatedAt:string;
  facts:CanonicalDraft;
@@ -22,7 +22,7 @@ export type ServerJobStatus='queued'|'in-feed'|'accepted'|'rejected'|'blocked'|'
 export type DemoJob={id:string;listingId:string;organizationId:string;propertyRevision:number;destination:ConnectorId;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];at:string;mappingVersion:string;attempts:JobAttempt[];
  /** Present in Frappe mode: the authoritative server state and partner evidence. */
  serverStatus?:ServerJobStatus;externalReference?:string|null;firstFetchedAt?:string|null;acknowledgedAt?:string|null};
-export const blankFacts:CanonicalDraft={titleEn:'',titleAr:'',descriptionEn:'',descriptionAr:'',propertyType:'Apartment',purpose:'rent',priceQar:0,depositQar:0,cheques:1,areaSqm:0,beds:0,baths:0,city:'',district:'',latitude:'',longitude:'',permit:'',ownerApproved:false,amenities:[],rentalFrequency:'month',furnishing:'Unspecified'};
+export const blankFacts:CanonicalDraft={titleEn:'',titleAr:'',descriptionEn:'',descriptionAr:'',propertyType:'Apartment',purpose:'rent',priceQar:0,depositQar:0,cheques:1,areaSqm:0,beds:0,baths:0,city:'',district:'',latitude:'',longitude:'',permit:'',ownerApproved:false,amenities:[],rentalFrequency:'month',furnishing:'Unspecified',...blankOverview};
 export function newProperty(id:string,at=new Date().toISOString(),organizationId:string=demoOrganizationId):CanonicalProperty{
  return {id,organizationId,revision:1,status:'draft',createdAt:at,updatedAt:at,facts:{...blankFacts,amenities:[]},source:{kind:'manual',notes:'',factsReviewed:false,copyReviewed:false,reviewedAt:null},proposal:{descriptionEn:'',descriptionAr:''},media:[],watermark:false,studioStage:0,history:[{revision:1,at,action:'Draft created'}],publications:[]};
 }
@@ -58,17 +58,16 @@ export function reviseProperty(record:CanonicalProperty,changes:Partial<Pick<Can
 export function canonicalPreflight(p:CanonicalProperty|undefined,connectorId:ConnectorId):string[]{
  if(!p)return ['Canonical property record unavailable'];
  const f=p.facts;const errors:string[]=[];
- if(!f.descriptionEn.trim())errors.push('English description');
- if(!f.descriptionAr.trim())errors.push('Arabic description');
+ // Arabic copy is optional (server: publishing.canonical_missing).
  if(!f.titleEn.trim())errors.push('English property title');
- if(!f.titleAr.trim())errors.push('Arabic property title');
+ if(!f.descriptionEn.trim())errors.push('English description');
  if(!(f.priceQar>0))errors.push('Valid asking price');
  if(!(f.areaSqm>0)||f.baths<1||!Number.isInteger(f.beds)||!Number.isInteger(f.baths))errors.push('Area and bathroom specifications');
  if(f.purpose==='rent'&&(!Number.isInteger(f.cheques)||f.cheques<1))errors.push('Valid rental payment terms');
  if(!f.city.trim()||!f.district.trim())errors.push('City and district');
  if(!f.latitude.trim()||!f.longitude.trim()||!Number.isFinite(Number(f.latitude))||!Number.isFinite(Number(f.longitude))||Math.abs(Number(f.latitude))>90||Math.abs(Number(f.longitude))>180)errors.push('Location coordinates');
  if(!f.permit.trim()||!f.ownerApproved)errors.push('Verified permit and advertiser approval');
- if(!p.source.factsReviewed||!p.source.copyReviewed)errors.push('Human factual and bilingual review');
+ if(!p.source.factsReviewed||!p.source.copyReviewed)errors.push('Human review');
  const available=p.media.filter(a=>usableMedia(a)&&a.room!=='Other');
  if(available.filter(a=>a.kind==='image'&&a.room!=='Floor plan').length<3)errors.push('At least three categorized media assets (demo policy)');
  const floorPlan=available.some(a=>a.kind==='floor-plan'&&a.room==='Floor plan');

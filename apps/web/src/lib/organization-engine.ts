@@ -14,7 +14,10 @@ export const permissionMatrix:Record<OrganizationRole,readonly Permission[]>={
  landlord:business.filter(p=>p!=='team'),broker:business.filter(p=>p!=='team'),
  agent:['property.edit','lead.work','campaign.edit'],manager:business.filter(p=>p!=='billing'),owner:business,'super-admin':permissions,
 };
-export type OrganizationProfile={id:string;revision:number;name:string;nameAr:string;type:typeof organizationTypes[number];country:'QA'|'AE'|'SA';businessName:string;license:string;brand:string;domain:string;domainPreview:boolean;plan:PlanId;status:'onboarding'|'active-demo'|'suspended-demo';verification:'verification-pending'|'submitted-demo';settings:{approvalRequired:boolean;locale:'en'|'ar';leadNotifications:boolean}};
+/** The agency's latest KYC submission (serializers.kyc_dto). Documents are private files of the organization. */
+export type KycDocument={url:string;name:string}|null;
+export type KycSubmission={status:'pending-review'|'approved'|'rejected'|'changes-requested'|'verification-pending';note:string;submittedAt:string|null;reviewedAt:string|null;crNumber:string;computerCardNumber:string;tradeLicenseNumber:string;documents:{cr:KycDocument;computerCard:KycDocument;tradeLicense:KycDocument}};
+export type OrganizationProfile={id:string;revision:number;name:string;nameAr:string;type:typeof organizationTypes[number];country:'QA'|'AE'|'SA';businessName:string;license:string;brand:string;domain:string;domainPreview:boolean;plan:PlanId;status:'onboarding'|'active-demo'|'suspended-demo';verification:'verification-pending'|'submitted-demo'|'verified'|'rejected';kyc?:KycSubmission|null;settings:{approvalRequired:boolean;locale:'en'|'ar';leadNotifications:boolean}};
 export type Membership={id:string;organizationId:string;alias:string;role:Exclude<OrganizationRole,'super-admin'>;status:'invited-demo'|'active-demo'|'suspended-demo';available:boolean;revision:number};
 export const reviewStatuses=['pending-review','approved-demo','changes-requested','rejected','verification-pending'] as const;
 export type ReviewStatus=typeof reviewStatuses[number];

@@ -11,6 +11,7 @@ import {FrappeError, login} from '@/lib/frappe/client';
 import {frappeApi, type InviteInfo, type SessionInfo} from '@/lib/frappe-repository';
 import {useGeminiDemo} from '@/components/gemini/demo-provider';
 import {activeOrganizationId} from '@/lib/organization-engine';
+import {WhatsAppChatLink} from '@/components/whatsapp-chat-link';
 
 const useAr = () => useLocale() === 'ar';
 const errorText = (e: unknown) => (e instanceof FrappeError || e instanceof Error ? e.message : String(e));
@@ -37,7 +38,7 @@ export function SignInForm() {
   const locale = useLocale();
   const params = useSearchParams();
   const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => params.get('email') ?? '');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,6 +66,8 @@ export function SignInForm() {
         {step === 'code' ? <>
           <p className="px-form-feedback">{ar ? `تحقق من بريدك. إذا كان لدى ${email.trim()} حساب في AqarPro فقد أرسلنا إليه رمزاً من 6 أرقام.` : `Check your email. If ${email.trim()} has a AqarPro account, we sent it a 6-digit code.`}</p>
           <label className="px-field">{ar ? 'الرمز' : 'Code'}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus value={code} onChange={e => setCode(e.target.value)}/></label>
+          <p className="px-form-feedback">{ar ? 'أنشأت حسابك عبر واتساب؟ لا حاجة لرمز: أرسل كلمة login إلى مساعد عقار برو لتحصل على رابط دخول بنقرة واحدة.' : 'Signed up on WhatsApp? No code needed: send login to the AqarPro assistant for a one-tap sign-in link.'}</p>
+          <WhatsAppChatLink className="px-button px-button-outline" label={['Get a sign-in link on WhatsApp', 'احصل على رابط دخول عبر واتساب']} message="login"/>
         </> : <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)}/></label>}
         {step === 'password' && <label className="px-field">{ar ? 'كلمة المرور' : 'Password'}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>}
         {error && <p role="alert" className="px-form-feedback">{error}</p>}
@@ -84,6 +87,7 @@ export function SignUpForm() {
   const [form, setForm] = useState({full_name: '', email: '', password: '', organization_name: '', organization_name_ar: '', organization_type: 'agency', country: 'QA'});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [exists, setExists] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({...form, [k]: e.target.value});
   return (
     <Shell title={ar ? 'إنشاء مؤسسة' : 'Create your organization'} intro={ar ? 'ينشئ التسجيل حسابك ومؤسستك وعضويتك كمالك وتجربة باقة المبتدئ. يمكنك دعوة الفريق لاحقاً.' : 'Signup creates your account, organization, owner membership and a Starter trial. You can invite your team afterwards.'}>
@@ -94,7 +98,7 @@ export function SignUpForm() {
           await frappeApi.signup({...form, email: form.email.trim().toLowerCase()});
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload resets store/session after auth change
           window.location.href = `/${locale}/workspace`;
-        } catch (err) {setError(errorText(err)); setBusy(false);}
+        } catch (err) {setExists(err instanceof FrappeError && err.code === 'conflict'); setError(errorText(err)); setBusy(false);}
       }}>
         <h2>{ar ? 'التسجيل' : 'Sign up'}</h2>
         <label className="px-field">{ar ? 'الاسم الكامل' : 'Full name'}<input required maxLength={140} autoComplete="name" value={form.full_name} onChange={set('full_name')}/></label>
@@ -110,7 +114,10 @@ export function SignUpForm() {
         <label className="px-field">{ar ? 'الدولة' : 'Country'}<select value={form.country} onChange={set('country')}>
           <option value="QA">{ar ? 'قطر' : 'Qatar'}</option><option value="AE">{ar ? 'الإمارات' : 'UAE'}</option><option value="SA">{ar ? 'السعودية' : 'Saudi Arabia'}</option>
         </select></label>
-        {error && <p role="alert" className="px-form-feedback">{error}</p>}
+        {exists ? <div role="alert" className="px-form-feedback">
+          <p><strong>{ar ? 'لديك حساب في AqarPro بهذا البريد بالفعل.' : 'You already have an AqarPro account with this email.'}</strong> {ar ? 'سجّل الدخول برمز نرسله إلى بريدك؛ لا حاجة لحساب جديد.' : 'Sign in with a code we email you; no new account needed.'}</p>
+          <Link className="px-button px-button-dark" href={`/sign-in?email=${encodeURIComponent(form.email.trim().toLowerCase())}`}>{ar ? 'تسجيل الدخول برمز' : 'Sign in with a code'}</Link>
+        </div> : error && <p role="alert" className="px-form-feedback">{error}</p>}
         <button className="px-button px-button-dark" disabled={busy}>{busy ? (ar ? 'جار الإنشاء…' : 'Creating…') : (ar ? 'إنشاء المؤسسة' : 'Create organization')}</button>
         <p className="px-form-feedback">{ar ? 'لديك حساب؟ ' : 'Already have an account? '}<Link href="/sign-in">{ar ? 'سجّل الدخول' : 'Sign in'}</Link></p>
       </form>

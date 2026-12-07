@@ -54,7 +54,7 @@ for(const locale of ['en','ar']){
  test(`frontend ${locale}: simplified navigation and mobile focus remain usable`,async({page},info)=>{
   await page.goto(`/${locale}/workspace`);const mobile=info.project.name==='mobile-chromium';
   const opener=page.getByRole('button',{name:localized('Open navigation',true)});if(mobile)await opener.click();
-  const nav=page.getByRole('navigation',{name:t('Workspace navigation','التنقل في مساحة العمل')});await expect(nav.getByRole('link')).toHaveCount(6);
+  const nav=page.getByRole('navigation',{name:t('Workspace navigation','التنقل في مساحة العمل')});await expect(nav.getByRole('link')).toHaveCount(7);
   await expect(nav.getByRole('link',{name:t('Settings','الإعدادات'),exact:true})).toBeVisible();await expect(nav).not.toContainText(/Super Admin|الإدارة العامة/);
   if(mobile){await page.keyboard.press('Escape');await expect(opener).toBeFocused();await expect(nav).not.toBeVisible();}
  });

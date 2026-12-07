@@ -1,5 +1,5 @@
 import {blankFacts,demoOrganizationId,roomCategories,sampleMedia,type CanonicalProperty,type DemoJob} from './canonical-property';
-import {connectorCatalog,getConnector,type CanonicalDraft,type ConnectorId} from './gemini-product';
+import {blankOverview,connectorCatalog,getConnector,type CanonicalDraft,type ConnectorId} from './gemini-product';
 export const isRecord=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
 export const isConnector=(v:unknown):v is ConnectorId=>connectorCatalog.some(c=>c.id===v);
 export const textValue=(v:unknown,max=12000):v is string=>typeof v==='string'&&v.length<=max;
@@ -9,7 +9,8 @@ export const validId=(v:unknown):v is string=>typeof v==='string'&&/^(AQ-\d{5,}|
 const integer=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>=1;
 export function readFacts(v:unknown,legacy=false):CanonicalDraft|null{
  if(!isRecord(v))return null;
- const value=legacy?{...blankFacts,...v}:v;
+ // Overview facts arrived later: records saved before them read as "not said".
+ const value:Record<string,unknown>={...blankOverview,...(legacy?{...blankFacts,...v}:v)};
  if(!Object.entries(blankFacts).every(([k,example])=>Array.isArray(example)?strings(value[k]):typeof example==='number'?typeof value[k]==='number'&&Number.isFinite(value[k])&&Number(value[k])>=0:typeof example==='string'?textValue(value[k]):typeof value[k]==='boolean'))return null;
  if(!['rent','sale'].includes(String(value.purpose))||!['month','year'].includes(String(value.rentalFrequency)))return null;
  return Object.fromEntries(Object.keys(blankFacts).map(k=>[k,value[k]])) as CanonicalDraft;

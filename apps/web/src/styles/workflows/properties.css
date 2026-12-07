@@ -2827,3 +2827,75 @@ html:has(.ag-property-editor) {
 .ag-property-sections {display:flex;flex-wrap:wrap;gap:4px 20px;margin-block:16px;border-block:1px solid var(--line);padding:4px 0;}
 .ag-property-sections a {display:inline-flex;align-items:center;min-block-size:44px;color:var(--primary);font-size:14px;}
 @media(min-width:769px) {.ag-compact-inventory .fx-inventory-toolbar {display:flex;flex-wrap:wrap;}.ag-compact-inventory .fx-inventory-toolbar>.px-search {flex:1;min-inline-size:200px;}.ag-compact-inventory .fx-inventory-toolbar>select {inline-size:auto;max-inline-size:190px;}}
+
+/* Ready-to-publish checklist (property-wizard ReadinessList) */
+.ag-readiness {
+  display: grid;
+  gap: 16px;
+  margin-block: 20px;
+}
+
+.ag-readiness h3 {
+  font-size: 14px;
+  margin-block-end: 8px;
+}
+
+.ag-readiness ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ag-readiness li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.ag-readiness li:last-child {
+  border-block-end: 0;
+}
+
+.ag-readiness li > span:first-of-type {
+  flex: 1;
+}
+
+.ag-readiness li.done {
+  color: var(--success);
+}
+
+.ag-readiness li:not(.done) > span:first-of-type {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Listing overview facts (parking, AC, kitchen…) */
+.ag-overview-grid {
+  list-style: none;
+  padding: 0;
+  margin-block: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.ag-overview-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+
+.ag-overview-grid span {
+  color: var(--muted);
+}
