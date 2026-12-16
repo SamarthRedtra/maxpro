@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/workspace/layout,_N_T_/[locale]/workspace/hub/layout,_N_T_/[locale]/workspace/hub/jobs/layout,_N_T_/[locale]/workspace/hub/jobs/page,_N_T_/ar/workspace/hub/jobs"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/workspace/hub/jobs/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/769939bd986853991ae77226f318596777f406a0b6b10aa1b63b53def33ada63/$/ar/workspace/hub/jobs",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/workspace/hub/jobs/page"
+    },
+    "isFallback": false
+  }
+}

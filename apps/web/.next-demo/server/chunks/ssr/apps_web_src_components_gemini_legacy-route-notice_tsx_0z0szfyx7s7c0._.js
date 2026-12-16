@@ -1,0 +1,3 @@
+module.exports=[9770,a=>{"use strict";var b=a.i(56586),c=a.i(90136),d=a.i(54215),e=a.i(74184),f=a.i(56630);a.s(["LegacyRouteNotice",0,function({href:a}){let g="ar"===(0,d.X)();return(0,b.jsxs)(f.m,{children:[(0,c.F)("Compatibility route from an earlier interface; this uses the same canonical records and actions.","رابط توافق من واجهة سابقة؛ يعرض نفس السجلات والإجراءات الأساسية.",g)," ",(0,b.jsx)(e.L,{href:a,children:g?"فتح المسار الرئيسي":"Open the primary workflow"})]})}])}];
+
+//# sourceMappingURL=apps_web_src_components_gemini_legacy-route-notice_tsx_0z0szfyx7s7c0._.js.map

@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/workspace/layout,_N_T_/[locale]/workspace/leads/layout,_N_T_/[locale]/workspace/leads/assignment/layout,_N_T_/[locale]/workspace/leads/assignment/page,_N_T_/ar/workspace/leads/assignment"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/workspace/leads/assignment/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e24fc67adcb8a0e35ddc03fd5f8c1e0654cc0e85698603f9b360aa87686e6d47/$/ar/workspace/leads/assignment",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/workspace/leads/assignment/page"
+    },
+    "isFallback": false
+  }
+}

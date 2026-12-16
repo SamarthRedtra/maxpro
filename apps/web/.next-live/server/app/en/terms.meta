@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/terms/layout,_N_T_/[locale]/terms/page,_N_T_/en/terms"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/terms/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/34c6c937f0c4c2d02c99c0ba378896f686ae2f0af49285c5eb49129ee7a97d49/$/en/terms",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/terms/page"
+    },
+    "isFallback": false
+  }
+}

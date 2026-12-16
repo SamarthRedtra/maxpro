@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/workspace/layout,_N_T_/[locale]/workspace/inventory/layout,_N_T_/[locale]/workspace/inventory/import/layout,_N_T_/[locale]/workspace/inventory/import/page,_N_T_/en/workspace/inventory/import"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/workspace/inventory/import/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/96a17ee76543df3a7c54635902d405d320d1a11c2a4133cd3d66c1a443042dc7/$/en/workspace/inventory/import",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/workspace/inventory/import/page"
+    },
+    "isFallback": false
+  }
+}

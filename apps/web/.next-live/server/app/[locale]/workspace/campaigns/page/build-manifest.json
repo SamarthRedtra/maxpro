@@ -1,0 +1,21 @@
+{
+  "devFiles": [],
+  "ampDevFiles": [],
+  "polyfillFiles": [
+    "static/chunks/0cz1d0mv5g_q7.js"
+  ],
+  "lowPriorityFiles": [],
+  "rootMainFiles": [
+    "static/chunks/3unr1c-_upabt.js",
+    "static/chunks/13ej5mejif1cs.js",
+    "static/chunks/0221lrtog2sv4.js",
+    "static/chunks/turbopack-2u1d16houkiyo.js"
+  ],
+  "pages": {},
+  "ampFirstPages": [],
+  "rootMainFilesTree": {},
+  "pagesChunkGroupBootstrapParams": {
+    "/[locale]/workspace/campaigns/page": {"otherChunks":["static/chunks/3unr1c-_upabt.js","static/chunks/13ej5mejif1cs.js","static/chunks/0221lrtog2sv4.js"],"runtimeModuleIds":[21708]}
+  },
+  "chunkLoadingGlobal": "TURBOPACK"
+}

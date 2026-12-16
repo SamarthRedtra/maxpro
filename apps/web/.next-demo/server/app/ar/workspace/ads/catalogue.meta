@@ -1,0 +1,50 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/workspace/layout,_N_T_/[locale]/workspace/ads/layout,_N_T_/[locale]/workspace/ads/catalogue/layout,_N_T_/[locale]/workspace/ads/catalogue/page,_N_T_/ar/workspace/ads/catalogue"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/workspace/ads/catalogue/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 96,
+                    "slots": {
+                      "children": {
+                        "hints": 160,
+                        "slots": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/6a8ba05d3b3c9440d9ed73d2dae81ba73bba7c13611fb483a4602eba3b1155e7/$/ar/workspace/ads/catalogue",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/workspace/ads/catalogue/page"
+    },
+    "isFallback": false
+  }
+}
