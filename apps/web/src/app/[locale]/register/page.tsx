@@ -1,12 +1,12 @@
 import {publicMetadata} from '@/lib/marketing-metadata';
 import {GeminiDemoProvider} from '@/components/gemini/demo-provider';
 import {DemoEntry} from '@/components/agency/demo-entry';
-import {SignUpForm} from '@/components/auth/auth-forms';
+import {OnboardingWizard} from '@/components/auth/onboarding-wizard';
 import {SiteHeader} from '@/components/marketing/site-header';
 import {SiteFooter} from '@/components/marketing/site-footer';
 import {isFrappeMode} from '@/lib/data-mode';
 export default function Page(){
-  if(isFrappeMode)return <><SiteHeader/><SignUpForm/><SiteFooter/></>;
+  if(isFrappeMode)return <><SiteHeader/><OnboardingWizard/><SiteFooter/></>;
   return <GeminiDemoProvider><DemoEntry register/></GeminiDemoProvider>;
 }
 

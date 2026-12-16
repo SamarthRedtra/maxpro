@@ -1,0 +1,2168 @@
+{
+  "info": {
+    "_postman_id": "maxpro-construction-api-v18",
+    "name": "MAX PRO Construction API (Odoo 18 JSON-RPC)",
+    "description": "Native Odoo 18 Community JSON-RPC API collection for ERPNext Construction Integration (database: demo_test).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "TEMP_PARTNER_ID",
+      "value": ""
+    },
+    {
+      "key": "TEMP_SO_ID",
+      "value": ""
+    },
+    {
+      "key": "TEMP_INV_ID",
+      "value": ""
+    },
+    {
+      "key": "TEMP_WIZARD_ID",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Server Version (common.version)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"common\",\n    \"method\": \"version\",\n    \"args\": []\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Authenticate (common.authenticate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const res = pm.response.json().result;",
+                  "if (res) { pm.environment.set('ODOO_UID', String(res)); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"common\",\n    \"method\": \"authenticate\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_LOGIN}}\",\n      \"{{ODOO_API_KEY}}\",\n      {}\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Master Data",
+      "item": [
+        {
+          "name": "List Customers (res.partner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.partner\",\n      \"search_read\",\n      [\n        [\n          [\n            \"customer_rank\",\n            \">\",\n            0\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"ref\",\n          \"email\",\n          \"phone\",\n          \"vat\",\n          \"property_payment_term_id\",\n          \"active\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Suppliers (res.partner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.partner\",\n      \"search_read\",\n      [\n        [\n          [\n            \"supplier_rank\",\n            \">\",\n            0\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"ref\",\n          \"email\",\n          \"phone\",\n          \"vat\",\n          \"property_supplier_payment_term_id\",\n          \"active\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Customer (res.partner)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('TEST_PREFIX')) {",
+                  "  pm.environment.set('TEST_PREFIX', 'CODEX-CONSTRUCTION-TEST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));",
+                  "}",
+                  "pm.environment.set('ODOO_TODAY', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (!response.error && Number.isInteger(response.result)) pm.collectionVariables.set('TEMP_PARTNER_ID', String(response.result));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.partner\",\n      \"create\",\n      [\n        {\n          \"name\": \"{{TEST_PREFIX}} Temporary Customer\",\n          \"company_type\": \"company\",\n          \"ref\": \"{{TEST_PREFIX}}-TEMP\",\n          \"customer_rank\": 1\n        }\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Customer (res.partner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.partner\",\n      \"write\",\n      [\n        [\n          {{TEMP_PARTNER_ID}}\n        ],\n        {\n          \"phone\": \"+974 4400 1122\"\n        }\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Temp Customer (res.partner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.partner\",\n      \"unlink\",\n      [\n        [\n          {{TEMP_PARTNER_ID}}\n        ]\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Products & Services (product.product)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"product.product\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"default_code\",\n          \"type\",\n          \"categ_id\",\n          \"uom_id\",\n          \"list_price\",\n          \"taxes_id\",\n          \"active\"\n        ],\n        \"limit\": 25\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Product Categories (product.category)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"product.category\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"complete_name\",\n          \"parent_id\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Units of Measure (uom.uom)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"uom.uom\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"category_id\",\n          \"uom_type\",\n          \"factor\",\n          \"factor_inv\",\n          \"rounding\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Chart of Accounts (account.account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.account\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"code\",\n          \"name\",\n          \"account_type\",\n          \"company_ids\"\n        ],\n        \"limit\": 50\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Taxes (account.tax)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.tax\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"type_tax_use\",\n          \"amount_type\",\n          \"amount\",\n          \"company_id\",\n          \"active\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Companies (res.company)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.company\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"currency_id\",\n          \"vat\",\n          \"street\",\n          \"city\",\n          \"country_id\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Currencies & Rates (res.currency)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.currency\",\n      \"search_read\",\n      [\n        [\n          [\n            \"active\",\n            \"=\",\n            true\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"symbol\",\n          \"rate\",\n          \"rounding\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Exchange Rates (res.currency.rate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.currency.rate\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"currency_id\",\n          \"rate\",\n          \"company_rate\",\n          \"company_id\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Sales and Contracts",
+      "item": [
+        {
+          "name": "List Quotations & Sales Orders (sale.order)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"sale.order\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"partner_id\",\n          \"client_order_ref\",\n          \"date_order\",\n          \"validity_date\",\n          \"project_id\",\n          \"payment_term_id\",\n          \"currency_id\",\n          \"amount_untaxed\",\n          \"amount_tax\",\n          \"amount_total\",\n          \"state\",\n          \"order_line\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read Sales Order Lines (sale.order.line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"sale.order.line\",\n      \"search_read\",\n      [\n        [\n          [\n            \"order_id\",\n            \"=\",\n            31\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"order_id\",\n          \"product_id\",\n          \"name\",\n          \"product_uom_qty\",\n          \"product_uom\",\n          \"price_unit\",\n          \"discount\",\n          \"tax_id\",\n          \"price_subtotal\",\n          \"price_total\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Quotation (sale.order)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('TEST_PREFIX')) {",
+                  "  pm.environment.set('TEST_PREFIX', 'CODEX-CONSTRUCTION-TEST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));",
+                  "}",
+                  "pm.environment.set('ODOO_TODAY', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (!response.error && Number.isInteger(response.result)) pm.collectionVariables.set('TEMP_SO_ID', String(response.result));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"sale.order\",\n      \"create\",\n      [\n        {\n          \"partner_id\": {{CUSTOMER_ID}},\n          \"client_order_ref\": \"{{TEST_PREFIX}}-SO\",\n          \"order_line\": [\n            [\n              0,\n              0,\n              {\n                \"name\": \"{{TEST_PREFIX}} Service\",\n                \"product_uom_qty\": 1,\n                \"price_unit\": 100,\n                \"product_id\": {{PRODUCT_ID}}\n              }\n            ]\n          ]\n        }\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirm Quotation -> Sales Order (action_confirm)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"sale.order\",\n      \"action_confirm\",\n      [\n        [\n          {{TEMP_SO_ID}}\n        ]\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fields Metadata (sale.order)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"sale.order\",\n      \"fields_get\",\n      [],\n      {\n        \"attributes\": [\n          \"string\",\n          \"type\",\n          \"required\",\n          \"readonly\",\n          \"relation\",\n          \"selection\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Projects and Tasks",
+      "item": [
+        {
+          "name": "List Projects (project.project)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"project.project\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"partner_id\",\n          \"user_id\",\n          \"account_id\",\n          \"date_start\",\n          \"date\",\n          \"stage_id\",\n          \"active\",\n          \"write_date\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Project (project.project)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('TEST_PREFIX')) {",
+                  "  pm.environment.set('TEST_PREFIX', 'CODEX-CONSTRUCTION-TEST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));",
+                  "}",
+                  "pm.environment.set('ODOO_TODAY', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (!response.error && Number.isInteger(response.result)) pm.collectionVariables.set('TEMP_PROJECT_ID', String(response.result));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"project.project\",\n      \"create\",\n      [\n        {\n          \"name\": \"{{TEST_PREFIX}} Project\",\n          \"partner_id\": {{CUSTOMER_ID}}\n        }\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Project Tasks (project.task)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"project.task\",\n      \"search_read\",\n      [\n        [\n          [\n            \"project_id\",\n            \"=\",\n            13\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"project_id\",\n          \"milestone_id\",\n          \"stage_id\",\n          \"user_ids\",\n          \"date_deadline\",\n          \"state\",\n          \"allocated_hours\",\n          \"effective_hours\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Project Milestones (project.milestone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"project.milestone\",\n      \"search_read\",\n      [\n        [\n          [\n            \"project_id\",\n            \"=\",\n            13\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"project_id\",\n          \"deadline\",\n          \"is_reached\",\n          \"reached_date\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Purchase",
+      "item": [
+        {
+          "name": "List Purchase Orders (purchase.order)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"purchase.order\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"partner_id\",\n          \"partner_ref\",\n          \"date_order\",\n          \"currency_id\",\n          \"amount_untaxed\",\n          \"amount_tax\",\n          \"amount_total\",\n          \"state\",\n          \"order_line\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Purchase Order Lines (purchase.order.line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"purchase.order.line\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"order_id\",\n          \"product_id\",\n          \"name\",\n          \"product_qty\",\n          \"product_uom\",\n          \"price_unit\",\n          \"taxes_id\",\n          \"analytic_distribution\",\n          \"price_subtotal\"\n        ],\n        \"limit\": 25\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Inventory",
+      "item": [
+        {
+          "name": "List Stock Pickings (stock.picking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"stock.picking\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"picking_type_id\",\n          \"partner_id\",\n          \"origin\",\n          \"scheduled_date\",\n          \"date_done\",\n          \"location_id\",\n          \"location_dest_id\",\n          \"state\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Stock Moves (stock.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"stock.move\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"picking_id\",\n          \"product_id\",\n          \"product_uom_qty\",\n          \"quantity\",\n          \"product_uom\",\n          \"location_id\",\n          \"location_dest_id\",\n          \"state\"\n        ],\n        \"limit\": 25\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Stock Move Lines (stock.move.line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"stock.move.line\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"picking_id\",\n          \"move_id\",\n          \"product_id\",\n          \"quantity\",\n          \"product_uom_id\",\n          \"lot_id\",\n          \"location_id\",\n          \"location_dest_id\",\n          \"state\"\n        ],\n        \"limit\": 25\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Accounting",
+      "item": [
+        {
+          "name": "List Customer Invoices (account.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_read\",\n      [\n        [\n          [\n            \"move_type\",\n            \"=\",\n            \"out_invoice\"\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"partner_id\",\n          \"ref\",\n          \"invoice_date\",\n          \"invoice_date_due\",\n          \"invoice_origin\",\n          \"currency_id\",\n          \"amount_total\",\n          \"amount_residual\",\n          \"state\",\n          \"payment_state\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Vendor Bills (account.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_read\",\n      [\n        [\n          [\n            \"move_type\",\n            \"=\",\n            \"in_invoice\"\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"partner_id\",\n          \"ref\",\n          \"invoice_date\",\n          \"invoice_date_due\",\n          \"invoice_origin\",\n          \"currency_id\",\n          \"amount_total\",\n          \"amount_residual\",\n          \"state\",\n          \"payment_state\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Credit & Debit Notes (account.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_read\",\n      [\n        [\n          [\n            \"move_type\",\n            \"in\",\n            [\n              \"out_refund\",\n              \"in_refund\"\n            ]\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"move_type\",\n          \"partner_id\",\n          \"reversed_entry_id\",\n          \"ref\",\n          \"invoice_date\",\n          \"amount_total\",\n          \"state\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Journal Entries (account.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_read\",\n      [\n        [\n          [\n            \"move_type\",\n            \"=\",\n            \"entry\"\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"journal_id\",\n          \"date\",\n          \"ref\",\n          \"amount_total\",\n          \"state\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Read Move Lines with Analytic Distribution (account.move.line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move.line\",\n      \"search_read\",\n      [\n        [\n          [\n            \"move_id\",\n            \"=\",\n            32\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"move_id\",\n          \"account_id\",\n          \"product_id\",\n          \"name\",\n          \"quantity\",\n          \"price_unit\",\n          \"debit\",\n          \"credit\",\n          \"analytic_distribution\",\n          \"tax_ids\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Draft Customer Invoice (account.move)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('TEST_PREFIX')) {",
+                  "  pm.environment.set('TEST_PREFIX', 'CODEX-CONSTRUCTION-TEST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));",
+                  "}",
+                  "pm.environment.set('ODOO_TODAY', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (!response.error && Number.isInteger(response.result)) pm.collectionVariables.set('TEMP_INV_ID', String(response.result));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"create\",\n      [\n        {\n          \"move_type\": \"out_invoice\",\n          \"partner_id\": {{CUSTOMER_ID}},\n          \"journal_id\": {{JOURNAL_ID}},\n          \"ref\": \"{{TEST_PREFIX}}-INV\",\n          \"invoice_date\": \"{{ODOO_TODAY}}\",\n          \"invoice_line_ids\": [\n            [\n              0,\n              0,\n              {\n                \"name\": \"{{TEST_PREFIX}} invoice line\",\n                \"quantity\": 1,\n                \"price_unit\": 200,\n                \"product_id\": {{PRODUCT_ID}}\n              }\n            ]\n          ]\n        }\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Post Invoice (action_post)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"action_post\",\n      [\n        [\n          {{TEMP_INV_ID}}\n        ]\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Payments and Reconciliation",
+      "item": [
+        {
+          "name": "List Payments (account.payment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.payment\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"date\",\n          \"partner_id\",\n          \"partner_type\",\n          \"payment_type\",\n          \"amount\",\n          \"currency_id\",\n          \"journal_id\",\n          \"state\",\n          \"reconciled_invoice_ids\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Partial Reconciliations (account.partial.reconcile)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.partial.reconcile\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"debit_move_id\",\n          \"credit_move_id\",\n          \"amount\",\n          \"debit_amount_currency\",\n          \"credit_amount_currency\",\n          \"max_date\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Payment Register Wizard (account.payment.register)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('TEST_PREFIX')) {",
+                  "  pm.environment.set('TEST_PREFIX', 'CODEX-CONSTRUCTION-TEST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8));",
+                  "}",
+                  "pm.environment.set('ODOO_TODAY', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (!response.error && Number.isInteger(response.result)) pm.collectionVariables.set('TEMP_WIZARD_ID', String(response.result));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.payment.register\",\n      \"create\",\n      [\n        {\n          \"journal_id\": {{BANK_JOURNAL_ID}},\n          \"amount\": 100,\n          \"payment_date\": \"{{ODOO_TODAY}}\"\n        }\n      ],\n      {\n        \"context\": {\n          \"active_model\": \"account.move\",\n          \"active_ids\": [\n            {{TEMP_INV_ID}}\n          ]\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Expenses",
+      "item": [
+        {
+          "name": "List Expenses (hr.expense)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"hr.expense\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"employee_id\",\n          \"product_id\",\n          \"total_amount\",\n          \"currency_id\",\n          \"date\",\n          \"account_id\",\n          \"analytic_distribution\",\n          \"state\",\n          \"write_date\"\n        ],\n        \"limit\": 20\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Analytic Accounting and Timesheets",
+      "item": [
+        {
+          "name": "List Analytic Plans (account.analytic.plan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.analytic.plan\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"parent_id\"\n        ]\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Analytic Accounts / Cost Centers (account.analytic.account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.analytic.account\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"code\",\n          \"plan_id\",\n          \"partner_id\",\n          \"company_id\",\n          \"balance\",\n          \"debit\",\n          \"credit\",\n          \"active\"\n        ],\n        \"limit\": 30\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Timesheets & Analytic Lines (account.analytic.line)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.analytic.line\",\n      \"search_read\",\n      [\n        []\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"date\",\n          \"account_id\",\n          \"project_id\",\n          \"task_id\",\n          \"employee_id\",\n          \"unit_amount\",\n          \"amount\",\n          \"currency_id\"\n        ],\n        \"limit\": 25\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Synchronization",
+      "item": [
+        {
+          "name": "Incremental Sync - Invoices (write_date >= LAST_SYNC_DATE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_read\",\n      [\n        [\n          [\n            \"write_date\",\n            \">=\",\n            \"{{LAST_SYNC_DATE}}\"\n          ],\n          [\n            \"id\",\n            \">\",\n            0\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"move_type\",\n          \"state\",\n          \"payment_state\",\n          \"amount_total\",\n          \"amount_residual\",\n          \"create_date\",\n          \"write_date\"\n        ],\n        \"limit\": 100,\n        \"order\": \"id asc\",\n        \"context\": {\n          \"active_test\": false\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Incremental Sync - Projects & Archived (active_test=False)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"project.project\",\n      \"search_read\",\n      [\n        [\n          [\n            \"write_date\",\n            \">=\",\n            \"{{LAST_SYNC_DATE}}\"\n          ]\n        ]\n      ],\n      {\n        \"fields\": [\n          \"id\",\n          \"name\",\n          \"active\",\n          \"stage_id\",\n          \"create_date\",\n          \"write_date\"\n        ],\n        \"limit\": 100,\n        \"order\": \"id asc\",\n        \"context\": {\n          \"active_test\": false\n        }\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record Count Check (account.move)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('No JSON-RPC error object', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.error) {",
+                  "        pm.expect.fail('JSON-RPC error returned; inspect safely on the server');",
+                  "    }",
+                  "    pm.expect(jsonData).to.have.property('result');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"account.move\",\n      \"search_count\",\n      [\n        []\n      ]\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Validation and Security",
+      "item": [
+        {
+          "name": "Check User Write Permission (res.users)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Administrative access denied', function () {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.property('result');",
+                  "  pm.expect(r.result).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"res.users\",\n      \"check_access_rights\",\n      [\n        \"write\"\n      ],\n      {\n        \"raise_exception\": false\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Check System Configuration Create Permission (ir.config_parameter)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Administrative access denied', function () {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r).to.have.property('result');",
+                  "  pm.expect(r.result).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"{{ODOO_DB}}\",\n      \"{{ODOO_UID}}\",\n      \"{{ODOO_API_KEY}}\",\n      \"ir.config_parameter\",\n      \"check_access_rights\",\n      [\n        \"create\"\n      ],\n      {\n        \"raise_exception\": false\n      }\n    ]\n  },\n  \"id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{ODOO_URL}}",
+              "host": [
+                "{{ODOO_URL}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

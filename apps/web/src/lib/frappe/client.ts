@@ -79,7 +79,7 @@ export async function rpc<T>(method: string, args: Record<string, unknown> = {},
   try {
     res = await fetch(url, {method: httpMethod, headers, body, credentials: 'same-origin', signal: options.signal});
   } catch {
-    throw new FrappeError('unavailable', 'The AqarPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
+    throw new FrappeError('unavailable', 'The MaxPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
   }
   let json: Record<string, unknown> | null = null;
   try {json = await res.json();} catch {json = null;}
@@ -130,23 +130,6 @@ export async function uploadFile(file: File, doctype: string, docname: string, i
     throw new FrappeError(codeFor(res.status, excType), errorMessage(json, 'Upload failed.'), res.status);
   }
   return json.message as {file_url: string; name: string};
-}
-
-/** POST a file to a whitelisted method as multipart form data (the method reads frappe.request.files["file"]). */
-export async function uploadToMethod<T>(method: string, file: File, fields: Record<string, string>): Promise<T> {
-  const form = new FormData();
-  form.append('file', file, file.name);
-  for (const [key, value] of Object.entries(fields)) form.append(key, value);
-  const headers: Record<string, string> = {Accept: 'application/json', 'Idempotency-Key': newIdempotencyKey()};
-  if (csrfToken) headers['X-Frappe-CSRF-Token'] = csrfToken;
-  let res: Response;
-  try {res = await fetch(`${FRAPPE_BASE}/api/method/${method}`, {method: 'POST', body: form, headers, credentials: 'same-origin'});}
-  catch {throw new FrappeError('unavailable', 'The AqarPro server could not be reached. Retry when the connection is back.', 0);}
-  let json: Record<string, unknown> | null = null;
-  try {json = await res.json();} catch {json = null;}
-  if (res.ok && json && !json.exc_type && !json.exc) return json.message as T;
-  const excType = typeof json?.exc_type === 'string' ? json.exc_type : undefined;
-  throw new FrappeError(codeFor(res.status, excType), errorMessage(json, 'Upload failed.'), res.status);
 }
 
 /** Frappe returns site-relative file URLs; route them through the same-origin proxy. */

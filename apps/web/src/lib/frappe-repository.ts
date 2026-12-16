@@ -6,17 +6,37 @@ import type {CrmCommand} from './lead-crm';
 import type {ConnectorId, PlanId} from './gemini-product';
 import type {OrganizationCommand, OrganizationProfile, PlanTerms} from './organization-engine';
 import type {CommandEnvelope, DataError, DataResult, MaxProRepository, PropertyChanges, PropertyCommand, PublishingCommand} from './prototype-repository';
-import {FRAPPE_BASE, FrappeError, newIdempotencyKey, rpc, uploadToMethod} from './frappe/client';
+import {FrappeError, newIdempotencyKey, rpc} from './frappe/client';
 
 const M = 'aqarpro.api';
 const post = <T,>(method: string, args: Record<string, unknown> = {}, idempotencyKey?: string) => rpc<T>(`${M}.${method}`, args, {idempotencyKey: idempotencyKey ?? newIdempotencyKey()});
 const get = <T,>(method: string, args: Record<string, unknown> = {}) => rpc<T>(`${M}.${method}`, args, {method: 'GET'});
+
+export type OrgCapabilities = {
+  canPublishPortals: boolean;
+  canStartTrial: boolean;
+  canInviteTeam: boolean;
+  verificationStatus: string;
+  organizationType: string;
+};
+
+export type OnboardingChecklist = {
+  steps: {id: string; label: string; done: boolean; href: string}[];
+  completed: number;
+  total: number;
+  complete: boolean;
+  dismissed: boolean;
+  emailVerified: boolean;
+  capabilities: OrgCapabilities;
+};
 
 export type SessionInfo = {
   authenticated: boolean;
   user: {id: string; fullName: string; email: string; platformAdmin: boolean} | null;
   memberships: {id: string; organizationId: string; organizationName: string; role: string}[];
   defaultOrganizationId?: string | null;
+  organization?: {id: string; status: string; verification: string; type: string; country: string; capabilities: OrgCapabilities} | null;
+  checklistSummary?: {completed: number; total: number; complete: boolean; dismissed: boolean} | null;
   csrfToken: string | null;
 };
 export type FeedInfo = {destination: ConnectorId; formats: string[]; urls: Record<string, string> | null; tokenHint: string; rotatedAt: string | null; lastFetchAt: string | null; fetchCount: number; items: number; recentFetches: {at: string; format: string; status: number; items: number; userAgent: string}[]};
@@ -25,24 +45,28 @@ export type ListingCopyProposal = {propertyId: string; propertyRevision: number;
 export type InviteInfo = {organizationName: string; email: string; role: string; fullName: string; userExists: boolean; signedInAs: string | null};
 export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; advertiser: {name: string}};
 
-export type KycKind = 'cr' | 'computer_card' | 'trade_license';
-export type KycSubmissionArgs = {organization: string; revision: number; business_name: string; cr_number: string; computer_card_number: string; trade_license_number: string; cr_document: string; computer_card_document: string; trade_license_document: string; notes?: string};
-
 export const frappeApi = {
-  /** KYC: upload one private document for the agency, then submit the numbers + file URLs for AqarPro review. */
-  uploadVerificationDocument: (organization: string, kind: KycKind, file: File) => uploadToMethod<{file_url: string; name: string}>(`${M}.organizations.upload_verification_document`, file, {organization, kind}),
-  submitVerification: (args: KycSubmissionArgs) => post<{id: string; organization: OrganizationProfile}>('organizations.submit_verification', args),
-  decideVerification: (organization: string, status: 'verified' | 'rejected', note: string) => post<{id: string; organization: OrganizationProfile}>('admin.decide_verification', {organization, status, note}),
-  /** Platform admins open an agency's KYC document through this admin-only download. */
-  verificationDocumentUrl: (organization: string, kind: KycKind) => `${FRAPPE_BASE}/api/method/${M}.admin.verification_document?${new URLSearchParams({organization, kind})}`,
   session: () => get<SessionInfo>('session.get_session'),
   logout: () => post<{ok: boolean}>('session.logout'),
-  requestLoginCode: (email: string) => post<{ok: boolean}>('session.request_login_code', {email}),
-  loginWithCode: (email: string, code: string) => post<{ok: boolean}>('session.login_with_code', {email, code}),
   selectOrganization: (organization: string) => post('session.select_organization', {organization}),
   bootstrap: (organization?: string | null) => get<DemoState>('workspace.bootstrap', organization ? {organization} : {}),
 
-  signup: (args: {email: string; full_name: string; password: string; organization_name: string; organization_type: string; country: string; organization_name_ar?: string}) => post<{ok: boolean; organizationId: string}>('organizations.signup', args),
+  launchConfig: () => get<{launchCountry: string | null; policyVersion: string}>('onboarding.get_launch_config'),
+  signup: (args: {
+    email: string;
+    full_name: string;
+    password: string;
+    organization_name: string;
+    organization_type: string;
+    country: string;
+    organization_name_ar?: string;
+    plan_code?: string;
+    consents?: Record<string, boolean>;
+  }) => post<{ok: boolean; organizationId: string; onboarding?: {nextStep: string}}>('organizations.signup', args),
+  onboardingChecklist: (organization: string) => get<OnboardingChecklist>('onboarding.get_checklist', {organization}),
+  dismissOnboardingChecklist: () => post<{ok: boolean}>('onboarding.dismiss_checklist'),
+  provisionConnectors: (organization: string) => post<{created: string[]}>('connectors.provision_connectors', {organization}),
+  testConnector: (organization: string, connector_id: string) => post('connectors.test_connector_for_org', {organization, connector_id}),
   createOrganization: (args: {name: string; organization_type: string; country: string; name_ar?: string}) => post<{id: string}>('organizations.create_organization', args),
   getInvite: (token: string) => get<InviteInfo>('organizations.get_invite', {token}),
   acceptInvite: (token: string, full_name: string, password: string) => post<{ok: boolean; organizationId: string}>('organizations.accept_invite', {token, full_name, password}),
@@ -52,9 +76,9 @@ export const frappeApi = {
   reviseProperty: (name: string, expected_revision: number, changes: PropertyChanges, action: string, approved = false) => post<{id: string}>('property.revise', {name, expected_revision, changes, action, approved}),
   attachMedia: (name: string, expected_revision: number, file_url: string, room: string, kind: string, label: string) => post<{id: string}>('property.attach_media', {name, expected_revision, file_url, room, kind, label}),
   generateListingCopy: (property_name: string, expected_revision: number, tone = 'professional') => post<ListingCopyProposal>('ai.generate_listing_copy', {property_name, expected_revision, tone}),
-  /** Arabic title/description translated from the saved English (1 AI credit); a proposal, saved only by the user. */
-  translateListingCopy: (property_name: string, expected_revision: number) => post<{proposal: {titleAr?: string; descriptionAr?: string}}>('ai.translate_listing_copy', {property_name, expected_revision}),
 
+  getPreflight: (name: string, destinations?: ConnectorId[]) =>
+    get<Record<string, string[]>>('publishing.get_preflight', destinations?.length ? {name, destinations} : {name}),
   approveAndQueue: (name: string, expected_revision: number, destinations: ConnectorId[], approved: boolean) => post('publishing.approve_and_queue', {name, expected_revision, destinations, approved}),
   retryJob: (job_id: string, expected_revision: number, approved: boolean) => post('publishing.retry', {job_id, expected_revision, approved}),
   cancelJob: (job_id: string) => post('publishing.cancel', {job_id}),
@@ -72,7 +96,6 @@ export const frappeApi = {
 
   publicProperties: (organization?: string) => get<PublicProperty[]>('public.list_properties', organization ? {organization} : {}),
   publicProperty: (name: string) => get<PublicProperty>('public.get_property', {name}),
-  assistantContact: () => get<{whatsapp: string | null}>('public.get_assistant_contact'),
 };
 
 /** Map an OrganizationCommand from the existing UI onto the server endpoints. */
@@ -96,8 +119,8 @@ export async function organizationCommandToServer(c: OrganizationCommand, orgs: 
       return post('organizations.change_member', {member_id: c.id, revision: m?.revision ?? c.revision, role: c.role, status: c.status, available: c.available});
     }
     case 'plan': return post('billing.apply_plan_change', {organization: c.organizationId, plan: c.plan});
-    case 'configure-plan': return post('admin.configure_plan', {plan: c.plan, terms: c.terms, reason: 'Updated in AqarPro admin console'});
-    case 'organization-status': return post('admin.set_organization_status', {organization: c.id, revision: org(c.id)?.revision ?? c.revision, status: c.status, reason: 'Updated in AqarPro admin console'});
+    case 'configure-plan': return post('admin.configure_plan', {plan: c.plan, terms: c.terms, reason: 'Updated in MaxPro admin console'});
+    case 'organization-status': return post('admin.set_organization_status', {organization: c.id, revision: org(c.id)?.revision ?? c.revision, status: c.status, reason: 'Updated in MaxPro admin console'});
     case 'review': return post('admin.review_property', {property_name: c.propertyId, revision: c.revision, status: c.status, note: c.note});
     case 'operations': return post('admin.set_operations', {maintenance: c.maintenance, review_note_required: c.reviewNoteRequired});
   }

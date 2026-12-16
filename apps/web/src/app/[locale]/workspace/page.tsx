@@ -1,2 +1,11 @@
 import {AgencyDashboard} from '@/components/agency/workspace-pages';
-export default function Page(){return <AgencyDashboard/>;}
+import {WorkspaceOnboardingRedirect} from '@/components/auth/workspace-onboarding-redirect';
+
+export default function Page() {
+  return (
+    <>
+      <WorkspaceOnboardingRedirect/>
+      <AgencyDashboard/>
+    </>
+  );
+}
