@@ -10,7 +10,7 @@ export function campaignStatusLabel(s: CampaignStatus, ar = false) {
       "Pending advertiser approval",
       "بانتظار موافقة المعلن",
     ],
-    "pending-admin": ["Pending AqarPro approval", "بانتظار موافقة عقار برو"],
+    "pending-admin": ["Pending MaxPro approval", "بانتظار موافقة ماكس برو"],
     "approved-local": [
       "Approved for local simulation",
       "معتمد للمحاكاة المحلية",

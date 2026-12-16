@@ -54,7 +54,6 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
   let organizationId: string | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let generation = 0;
-  let loadError = '';
   const notice = (storageWarning: string) => access.set({...access.get(), storageWarning});
 
   const load = async (organization?: string | null) => {
@@ -64,14 +63,10 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
       const state = await frappeApi.bootstrap(organization ?? organizationId);
       if (mine !== generation) return;
       organizationId = state.organization.activeOrganizationId ?? null;
-      // A successful load clears a load error (polling would otherwise keep a one-off failure on screen).
-      const warning = access.get().storageWarning;
-      access.set({state, hydrated: true, storageWarning: warning === loadError ? '' : warning});
-      loadError = '';
+      access.set({state, hydrated: true, storageWarning: access.get().storageWarning});
     } catch (e) {
       if (e instanceof FrappeError && e.code === 'unauthenticated') return signInRedirect();
-      loadError = messageOf(e);
-      access.set({...access.get(), hydrated: true, storageWarning: loadError});
+      access.set({...access.get(), hydrated: true, storageWarning: messageOf(e)});
     }
   };
   const refresh = (organization?: string | null) => {
@@ -128,19 +123,6 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
       const creates = c.type === 'create' || (c.type === 'transition' && c.action === 'duplicate');
       run(() => frappeApi.campaign(org(), creates && r.id ? {...c, clientId: r.id} : c));
       return r;
-    },
-    confirmProperty: async (id: string, revision: number, changes: PropertyChanges, action: string, approved = false) => {
-      if (!local.saveProperty(id, revision, changes, action, approved)) return 'This property changed or contains an invalid value. Reload before saving.';
-      try {
-        await frappeApi.reviseProperty(id, revision, changes, action, approved);
-        if (access.get().storageWarning) notice('');
-        await load();
-        return null;
-      } catch (e) {
-        if (e instanceof FrappeError && e.code === 'unauthenticated') {signInRedirect(); return messageOf(e);}
-        await load();
-        return messageOf(e);
-      }
     },
     createProperty: (initial?: Partial<CanonicalDraft>) => {
       const id = local.createProperty(initial);
