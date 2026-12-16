@@ -21,14 +21,14 @@ export function FrappeSetupPage() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
-    if (!isFrappeMode() || !organizationId) return;
+    if (!isFrappeMode || !organizationId) return;
     setLoading(true);
     frappeApi.onboardingChecklist(organizationId).then(setData).catch(() => setData(null)).finally(() => setLoading(false));
   }, [organizationId]);
 
   useEffect(() => {load();}, [load]);
 
-  if (!isFrappeMode()) return null;
+  if (!isFrappeMode) return null;
   if (!hydrated || loading) return <p role="status">{t('Loading setup…', 'جارٍ تحميل الإعداد…')}</p>;
   if (!data) return <p role="alert">{t('Could not load setup progress.', 'تعذر تحميل تقدم الإعداد.')}</p>;
 

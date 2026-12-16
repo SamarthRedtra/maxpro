@@ -1,6 +1,6 @@
 /** Prototype domain contract. No customer data, secrets or file binaries belong here. */
 import {listings,type Listing} from './prototype-data';
-import {initialCanonicalDraft,samplePropertyFacts,type CanonicalDraft,type ConnectorId} from './gemini-product';
+import {blankOverview,initialCanonicalDraft,samplePropertyFacts,type CanonicalDraft,type ConnectorId} from './gemini-product';
 
 export const demoOrganizationId='ORG-DEMO-PEARL';
 export const roomCategories=['Living room','Bedroom','Bathroom','Kitchen','Exterior','Floor plan','Other'] as const;
@@ -8,7 +8,8 @@ export type MediaAsset={id:string;name:string;room:typeof roomCategories[number]
 /** Media that can be published: fictional samples (local mode) or uploaded, processed files (Frappe mode). */
 export const usableMedia=(a:MediaAsset)=>(a.availability==='sample'&&!!a.sampleKey)||(a.availability==='uploaded'&&!!a.url&&a.processing!=='failed');
 export type PropertyEvent={revision:number;at:string;action:string};
-export type PublicationReference={jobId:string;destination:ConnectorId;propertyRevision:number;externalReference:null};
+export type ServerJobStatus='queued'|'in-feed'|'accepted'|'rejected'|'blocked'|'retry-wait'|'cancelled'|'withdrawn';
+export type PublicationReference={jobId:string;destination:ConnectorId;propertyRevision:number;externalReference:null;serverStatus?:ServerJobStatus};
 export type CanonicalProperty={
  id:string;organizationId:string;revision:number;status:'draft'|'reviewed'|'archived';createdAt:string;updatedAt:string;
  facts:CanonicalDraft;
@@ -18,11 +19,10 @@ export type CanonicalProperty={
  media:MediaAsset[];watermark:boolean;studioStage:number;history:PropertyEvent[];publications:PublicationReference[];
 };
 export type JobAttempt={at:string;action:'simulate'|'retry'|'cancel';propertyRevision:number;mappingVersion:string;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];serverStatus?:string;serverAction?:string;message?:string};
-export type ServerJobStatus='queued'|'in-feed'|'accepted'|'rejected'|'blocked'|'retry-wait'|'cancelled'|'withdrawn';
 export type DemoJob={id:string;listingId:string;organizationId:string;propertyRevision:number;destination:ConnectorId;status:'queued-demo'|'blocked-demo'|'cancelled-demo';missing:string[];at:string;mappingVersion:string;attempts:JobAttempt[];
  /** Present in Frappe mode: the authoritative server state and partner evidence. */
  serverStatus?:ServerJobStatus;externalReference?:string|null;firstFetchedAt?:string|null;acknowledgedAt?:string|null};
-export const blankFacts:CanonicalDraft={titleEn:'',titleAr:'',descriptionEn:'',descriptionAr:'',propertyType:'Apartment',purpose:'rent',priceQar:0,depositQar:0,cheques:1,areaSqm:0,beds:0,baths:0,city:'',district:'',latitude:'',longitude:'',permit:'',permitExpiry:'',ownerApproved:false,amenities:[],rentalFrequency:'month',furnishing:'Unspecified'};
+export const blankFacts:CanonicalDraft={titleEn:'',titleAr:'',descriptionEn:'',descriptionAr:'',propertyType:'Apartment',purpose:'rent',priceQar:0,depositQar:0,cheques:1,areaSqm:0,beds:0,baths:0,city:'',district:'',latitude:'',longitude:'',permit:'',permitExpiry:'',ownerApproved:false,amenities:[],rentalFrequency:'month',furnishing:'Unspecified',...blankOverview};
 export function newProperty(id:string,at=new Date().toISOString(),organizationId:string=demoOrganizationId):CanonicalProperty{
  return {id,organizationId,revision:1,status:'draft',createdAt:at,updatedAt:at,facts:{...blankFacts,amenities:[]},source:{kind:'manual',notes:'',factsReviewed:false,copyReviewed:false,reviewedAt:null},proposal:{descriptionEn:'',descriptionAr:''},media:[],watermark:false,studioStage:0,history:[{revision:1,at,action:'Draft created'}],publications:[]};
 }

@@ -35,7 +35,7 @@ export function useListingPreflight(propertyId: string, revision: number) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!isFrappeMode() || !propertyId) return;
+    if (!isFrappeMode || !propertyId) return;
     let cancelled = false;
     setLoading(true);
     frappeApi

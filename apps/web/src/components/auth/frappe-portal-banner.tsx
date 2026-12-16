@@ -12,13 +12,13 @@ export function FrappePortalPublishBanner() {
   const [canPortals, setCanPortals] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (!isFrappeMode()) return;
+    if (!isFrappeMode) return;
     frappeApi.session().then(s => {
       setCanPortals(s.organization?.capabilities?.canPublishPortals ?? null);
     }).catch(() => setCanPortals(null));
   }, []);
 
-  if (!isFrappeMode() || canPortals === null || canPortals) return null;
+  if (!isFrappeMode || canPortals === null || canPortals) return null;
 
   return (
     <p className="ag-setup-callout" role="status">

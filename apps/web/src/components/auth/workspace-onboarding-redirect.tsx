@@ -11,7 +11,7 @@ export function WorkspaceOnboardingRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isFrappeMode() || search.get('onboarding') !== '1') return;
+    if (!isFrappeMode || search.get('onboarding') !== '1') return;
     router.replace('/workspace/setup');
   }, [search, router]);
 

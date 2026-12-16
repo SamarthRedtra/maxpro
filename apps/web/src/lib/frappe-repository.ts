@@ -6,7 +6,7 @@ import type {CrmCommand} from './lead-crm';
 import type {ConnectorId, PlanId} from './gemini-product';
 import type {OrganizationCommand, OrganizationProfile, PlanTerms} from './organization-engine';
 import type {CommandEnvelope, DataError, DataResult, MaxProRepository, PropertyChanges, PropertyCommand, PublishingCommand} from './prototype-repository';
-import {FrappeError, newIdempotencyKey, rpc} from './frappe/client';
+import {FRAPPE_BASE, FrappeError, newIdempotencyKey, rpc, uploadToMethod} from './frappe/client';
 
 const M = 'aqarpro.api';
 const post = <T,>(method: string, args: Record<string, unknown> = {}, idempotencyKey?: string) => rpc<T>(`${M}.${method}`, args, {idempotencyKey: idempotencyKey ?? newIdempotencyKey()});
@@ -45,7 +45,14 @@ export type ListingCopyProposal = {propertyId: string; propertyRevision: number;
 export type InviteInfo = {organizationName: string; email: string; role: string; fullName: string; userExists: boolean; signedInAs: string | null};
 export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; advertiser: {name: string}};
 
+export type KycKind = 'cr' | 'computer_card' | 'trade_license';
+export type KycSubmissionArgs = {organization: string; revision: number; business_name: string; cr_number: string; computer_card_number: string; trade_license_number: string; cr_document: string; computer_card_document: string; trade_license_document: string; notes?: string};
+
 export const frappeApi = {
+  uploadVerificationDocument: (organization: string, kind: KycKind, file: File) => uploadToMethod<{file_url: string; name: string}>(`${M}.organizations.upload_verification_document`, file, {organization, kind}),
+  submitVerification: (args: KycSubmissionArgs) => post<{id: string; organization: OrganizationProfile}>('organizations.submit_verification', args),
+  decideVerification: (organization: string, status: 'verified' | 'rejected', note: string) => post<{id: string; organization: OrganizationProfile}>('admin.decide_verification', {organization, status, note}),
+  verificationDocumentUrl: (organization: string, kind: KycKind) => `${FRAPPE_BASE}/api/method/${M}.admin.verification_document?${new URLSearchParams({organization, kind})}`,
   session: () => get<SessionInfo>('session.get_session'),
   logout: () => post<{ok: boolean}>('session.logout'),
   selectOrganization: (organization: string) => post('session.select_organization', {organization}),
@@ -71,6 +78,7 @@ export const frappeApi = {
   getInvite: (token: string) => get<InviteInfo>('organizations.get_invite', {token}),
   acceptInvite: (token: string, full_name: string, password: string) => post<{ok: boolean; organizationId: string}>('organizations.accept_invite', {token, full_name, password}),
   inviteMember: (organization: string, email: string, role: string, full_name = '') => post<{id: string; inviteUrl: string}>('organizations.invite_member', {organization, email, role, full_name}),
+  assistantContact: () => get<{whatsapp: string | null}>('public.get_assistant_contact'),
 
   createProperty: (organization: string, client_id: string) => post<{id: string}>('property.create', {organization, client_id}),
   reviseProperty: (name: string, expected_revision: number, changes: PropertyChanges, action: string, approved = false) => post<{id: string}>('property.revise', {name, expected_revision, changes, action, approved}),

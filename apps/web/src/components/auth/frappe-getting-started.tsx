@@ -16,14 +16,14 @@ export function FrappeGettingStarted({organizationId}: {organizationId: string})
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
-    if (!isFrappeMode() || !organizationId) return;
+    if (!isFrappeMode || !organizationId) return;
     setLoading(true);
     frappeApi.onboardingChecklist(organizationId).then(setData).catch(() => setData(null)).finally(() => setLoading(false));
   }, [organizationId]);
 
   useEffect(() => {load();}, [load]);
 
-  if (!isFrappeMode() || loading || !data) return null;
+  if (!isFrappeMode || loading || !data) return null;
   if (data.dismissed && data.complete) return null;
   if (data.complete) return null;
 
