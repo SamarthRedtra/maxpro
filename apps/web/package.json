@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "rm -rf .next/dev && next build",
+    "typecheck": "rm -rf .next/dev && tsc --noEmit",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test"
   },
   "dependencies": {
