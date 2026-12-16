@@ -8,6 +8,7 @@ import {
   usableMedia,
 } from "./canonical-property";
 import { type PlanId, type ConnectorId } from "./gemini-product";
+import { includesMeta } from "./organization-engine";
 import {
   applyCrmCommand,
   exampleLeadPayload,
@@ -126,8 +127,13 @@ export type CampaignHost = CrmHost & {
 };
 export const campaignBudgetCaps: Record<PlanId, number> = {
   starter: 500,
-  pro: 5000,
+  "agency-starter": 2500,
+  "agency-professional": 10000,
   agency: 25000,
+  enterprise: 50000,
+  "freelancer-starter": 500,
+  pro: 5000,
+  "freelancer-premium": 10000,
 };
 export const dateValid = (v: string) =>
   /^\d{4}-\d\d-\d\d$/.test(v) &&
@@ -342,7 +348,7 @@ export function campaignBlockers(
     errors.push(
       `Proposed total exceeds the illustrative ${host.plan} local cap of QAR ${campaignBudgetCaps[host.plan]}.`,
     );
-  if (host.plan === "starter" && i.channel === "meta-catalog")
+  if (!includesMeta(host) && i.channel === "meta-catalog")
     errors.push(
       "Meta catalogue is excluded from the illustrative Starter plan.",
     );

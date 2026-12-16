@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useState,useSyncExternalStore} from 'react';
 import {useLocale} from 'next-intl';
 import {ArrowRight,Check,HelpCircle,X} from 'lucide-react';
@@ -18,7 +19,7 @@ export function GettingStarted(){
  return <OrganizationGuide key={org} organizationId={org}/>;
 }
 function OrganizationGuide({organizationId}:{organizationId:string}){
- const {state}=useGeminiDemo();const ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state}=useGeminiDemo();const ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const key=`maxpro-ui-onboarding-${organizationId}`;
  const dismissed=useSyncExternalStore(subscribe,()=>{try{return localStorage.getItem(key)==='dismissed';}catch{return memory.get(key)??false;}},()=>false);
  const [opened,setOpened]=useState(false);const progress=firstUseProgress(state),p=progress.property;

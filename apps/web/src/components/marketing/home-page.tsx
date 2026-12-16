@@ -1,8 +1,11 @@
+import {LiveHomePrices} from './live-plans';
+import {isFrappeMode} from '@/lib/data-mode';
 import {geminiPlans} from '@/lib/gemini-product';
 import {commercialNote,pick,type MarketingLocale} from '@/lib/marketing-content';
 import {DemoCTA,FinalCTA,MarketingLayout,SectionHeading,TextLink} from './marketing-layout';
 import {ProductPreview} from './product-preview';
 import {FocusedShot} from './focused-shot';
+import {RoadmapTeaser} from './roadmap-page';
 import {AssistanceExample} from './assistance-example';
 
 export function MarketingHome({locale}:{locale:MarketingLocale}){
@@ -28,7 +31,8 @@ export function MarketingHome({locale}:{locale:MarketingLocale}){
    [t('Agency manager','مدير وكالة'),t('“What needs our attention today?”','«ما الذي يحتاج انتباهنا اليوم؟»'),t('Find reviews, campaign blockers and enquiries that need an owner.','اعثر على المراجعات وعوائق الحملات والاستفسارات دون مسؤول.')],
    [t('Marketing specialist','متخصص تسويق'),t('“Let’s get this property ready.”','«لنجهّز هذا العقار.»'),t('Prepare channel copy, creative and budgets from the same saved facts.','جهّز نصوص القنوات والمحتوى والميزانيات من الحقائق المحفوظة نفسها.')]
   ].map(([role,title,body])=><article key={role}><span className="mk-label">{role}</span><h3>{title}</h3><p>{body}</p></article>)}</div></div></section>
-  <section className="mk-section container mx-pricing"><div><span className="mk-label">{t('ROOM TO GROW','مساحة للنمو')}</span><h2>{t('Start with your portfolio.','ابدأ بمحفظتك.')}</h2><TextLink href="/pricing">{t('Compare illustrative plans','قارن الباقات التوضيحية')}</TextLink></div><div><div className="mx-prices">{geminiPlans.map(p=><div key={p.id}><span>{p.id==='agency'?t('Agency','الوكالة'):p.label}</span><strong><bdi>QAR {p.monthlyQar?.toLocaleString('en-US')}{p.id==='agency'?'+':''}</bdi></strong><small>{t('per month','شهرياً')}</small></div>)}</div><p className="mk-fine">{pick(locale,commercialNote)}</p></div></section>
+  <RoadmapTeaser locale={locale}/>
+  <section className="mk-section container mx-pricing"><div><span className="mk-label">{t('ROOM TO GROW','مساحة للنمو')}</span><h2>{t('Start with your portfolio.','ابدأ بمحفظتك.')}</h2><TextLink href="/pricing">{t('Compare illustrative plans','قارن الباقات التوضيحية')}</TextLink></div><div>{isFrappeMode?<LiveHomePrices locale={locale}/>:<div className="mx-prices">{geminiPlans.map(p=><div key={p.id}><span>{p.id==='agency'?t('Agency','الوكالة'):p.label}</span><strong><bdi>QAR {p.monthlyQar?.toLocaleString('en-US')}{p.id==='agency'?'+':''}</bdi></strong><small>{t('per month','شهرياً')}</small></div>)}</div>}<p className="mk-fine">{pick(locale,commercialNote)}</p></div></section>
   <FinalCTA locale={locale}/>
  </div></MarketingLayout>;
 }

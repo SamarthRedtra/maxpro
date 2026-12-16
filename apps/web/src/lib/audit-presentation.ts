@@ -1,4 +1,6 @@
 import type {DemoState} from '@/components/gemini/demo-provider';
+import {isFrappeMode} from './data-mode';
+import {modeText} from './live-copy';
 import type {AuditEvent} from './organization-engine';
 import {activeOrganizationId} from './organization-engine';
 
@@ -33,13 +35,13 @@ const labels:Record<string,[string,string]>={
  'connector-prepared':['Channel setup prepared locally','تم تجهيز إعداد القناة محلياً'],
 };
 export function presentAuditEvent(event:AuditEvent,state:DemoState,ar=false):{label:string;href?:string}{
- const t=(en:string,arabic:string)=>ar?arabic:en;
+ const t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  if(event.organizationId!==activeOrganizationId(state.organization))return {label:t('Workspace activity recorded','تم تسجيل نشاط مساحة العمل')};
  if(event.outcome==='denied-demo')return {label:t('Action could not be completed locally','تعذر إكمال الإجراء محلياً')};
- const details=event.details;let label=labels[event.action]?.[ar?1:0]??t('Workspace activity recorded','تم تسجيل نشاط مساحة العمل');
+ const details=event.details;let label=labels[event.action]?t(...labels[event.action]!):t('Workspace activity recorded','تم تسجيل نشاط مساحة العمل');
  if(event.action==='crm:reply'&&details?.alias)label=t(`Reply saved for ${details.alias}`,`تم حفظ الرد لـ ${details.alias}`);
  if(event.action==='crm:assign'&&details?.assignee)label=t(`Enquiry assigned to ${details.assignee}`,`تم تعيين الاستفسار إلى ${details.assignee}`);
- if(event.action==='crm:intake'&&details?.source)label=t(`New example enquiry received from ${details.source}`,`تم استقبال استفسار تجريبي جديد من ${details.source}`);
+ if(event.action==='crm:intake'&&details?.source)label=isFrappeMode?t(`New enquiry from ${details.source}`,`استفسار جديد من ${details.source}`):t(`New example enquiry received from ${details.source}`,`تم استقبال استفسار تجريبي جديد من ${details.source}`);
  const p=state.properties[event.target],lead=state.crm.leads.find(l=>l.id===event.target),campaign=state.campaigns.find(c=>c.id===event.target);
  const job=state.jobs.find(j=>j.id===event.target&&j.organizationId===event.organizationId&&state.properties[j.listingId]);
  const href=job?`/workspace/inventory/${job.listingId}/publishing`:p?.organizationId===event.organizationId?`/workspace/inventory/${p.id}`:lead?.organizationId===event.organizationId?`/workspace/leads/${lead.id}`:campaign?.organizationId===event.organizationId?`/workspace/campaigns/${campaign.id}`:undefined;

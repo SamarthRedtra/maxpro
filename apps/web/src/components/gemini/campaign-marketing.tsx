@@ -1,4 +1,5 @@
 "use client";
+import {modeText} from '@/lib/live-copy';
 import {campaignStatusLabel} from '@/lib/campaign-presentation';
 import {NativeSelect} from '@/components/ui/field';
 import {usePrototypeCopy} from '@/components/prototype/use-prototype-copy';
@@ -30,7 +31,7 @@ import {
 } from "./campaign-studio";
 const useCopy = () => {
   const ar = useLocale() === "ar";
-  return (en: string, arabic: string) => (ar ? arabic : en);
+  return (en: string, arabic: string) => modeText(en,arabic,ar);
 };
 const qar = (n: number | null) =>
   n === null

@@ -1,8 +1,9 @@
+import {modeText} from './live-copy';
 /** Working public identity: preserve the supplied logo; final naming requires approval. */
 export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp'};
 export type MarketingLocale='en'|'ar';
 export type Bilingual=readonly [string,string];
-export const pick=(locale:string,value:Bilingual)=>value[locale==='ar'?1:0];
+export const pick=(locale:string,value:Bilingual)=>modeText(value[0],value[1],locale==='ar');
 export const demoLabel:Bilingual=['Explore interactive demo','استكشف النموذج التفاعلي'];
 export const prototypeNote:Bilingual=['Fictional, browser-local prototype. No live integrations, AI, payments or account authentication.','نموذج خيالي محلي في المتصفح. لا توجد تكاملات أو ذكاء اصطناعي أو مدفوعات أو مصادقة حسابات فعلية.'];
 export const commercialNote:Bilingual=['Plans QAR 179 / 725 / 1,800+ are illustrative pending approval.','الباقات 179 / 725 / +1,800 ر.ق توضيحية بانتظار الموافقة.'];

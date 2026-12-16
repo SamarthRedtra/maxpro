@@ -1,26 +1,58 @@
 'use client';
+import {modeText} from '@/lib/live-copy';
 import {useState} from 'react';
 import {useLocale} from 'next-intl';
+import dynamic from 'next/dynamic';
+import {Link} from '@/i18n/navigation';
+import {useSession} from '@/lib/session-store';
 
+const AuthDialog = dynamic(() => import('@/components/auth/auth-dialog').then(m => m.AuthDialog), {ssr: false});
+
+/** Nobody needs an account to enquire (REG-01). The account is offered afterwards, with the details already given. */
 export function EnquiryForm({propertyId}: {propertyId: string}) {
   const ar = useLocale() === 'ar';
-  const [form, setForm] = useState({name: '', email: '', phone: '', message: '', consent: false});
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | string>('idle');
+  const t = (en: string, arabic: string) => modeText(en,arabic,ar);
+  const {session, ready} = useSession();
+  const user = session?.user;
+  const [typed, setTyped] = useState<{name?: string; email?: string; phone?: string}>({});
+  const [form, setForm] = useState({message: '', consent: false, marketing: false});
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [error, setError] = useState('');
+  const [joining, setJoining] = useState(false);
+  const name = typed.name ?? user?.fullName ?? '', email = typed.email ?? user?.email ?? '', phone = typed.phone ?? user?.mobile ?? '';
+
+  async function send() {
+    setError('');
+    if (!email.trim() && !phone.trim()) return setError(t('Add a phone number or an email so the advertiser can reply.', 'أضف رقم هاتف أو بريداً إلكترونياً ليتمكن المعلن من الرد.'));
+    setState('sending');
+    const res = await fetch('/api/enquiry', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...form, name, email, phone, property: propertyId, page: window.location.pathname})}).catch(() => null);
+    if (res?.ok) return setState('sent');
+    const json = await res?.json().catch(() => ({}));
+    setError(json?.error ?? t('Your enquiry was not sent. Please try again.', 'لم يُرسل استفسارك. حاول مرة أخرى.'));
+    setState('idle');
+  }
+
+  if (state === 'sent') return <div className="px-enquiry-sent" role="status">
+    <p>{t('Sent. The advertiser’s team will contact you.', 'تم الإرسال. سيتواصل معك فريق المعلن.')}</p>
+    {session?.authenticated
+      ? <Link href="/account#enquiries">{t('See your enquiries', 'عرض استفساراتك')}</Link>
+      : ready && <>
+        <p>{t('Want to keep track of it? Your details are already filled in, so it takes one code.', 'هل تريد متابعته؟ بياناتك مُدخلة بالفعل، ويكفي رمز واحد.')}</p>
+        <button type="button" className="px-button px-button-outline" onClick={() => setJoining(true)}>{t('Keep it in my account', 'احفظه في حسابي')}</button>
+      </>}
+    {joining && <AuthDialog open onOpenChange={setJoining} title={t('Keep track of your enquiry', 'تابع استفسارك')} identifier={phone.trim() || email.trim()} onDone={() => setJoining(false)}/>}
+  </div>;
+
   return (
-    <form onSubmit={async e => {
-      e.preventDefault();
-      setState('sending');
-      const res = await fetch('/api/enquiry', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...form, property: propertyId})});
-      const json = await res.json().catch(() => ({}));
-      setState(res.ok ? 'sent' : json.error ?? 'error');
-    }}>
-      <label className="px-field">{ar ? 'الاسم' : 'Name'}<input required maxLength={140} value={form.name} onChange={e => setForm({...form, name: e.target.value})}/></label>
-      <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" maxLength={140} value={form.email} onChange={e => setForm({...form, email: e.target.value})}/></label>
-      <label className="px-field">{ar ? 'الهاتف' : 'Phone'}<input type="tel" maxLength={30} value={form.phone} onChange={e => setForm({...form, phone: e.target.value})}/></label>
-      <label className="px-field">{ar ? 'الرسالة' : 'Message'}<textarea rows={3} maxLength={2000} value={form.message} onChange={e => setForm({...form, message: e.target.value})}/></label>
-      <label className="px-approval"><input type="checkbox" checked={form.consent} onChange={e => setForm({...form, consent: e.target.checked})}/> {ar ? 'أوافق على أن يتواصل معي المعلن بخصوص هذا العقار.' : 'I agree that the advertiser may contact me about this property.'}</label>
-      <button className="px-button px-button-dark" disabled={state === 'sending' || state === 'sent'}>{state === 'sent' ? (ar ? 'تم الإرسال' : 'Sent') : (ar ? 'إرسال الاستفسار' : 'Send enquiry')}</button>
-      {state !== 'idle' && state !== 'sending' && <p role="status" className="px-form-feedback">{state === 'sent' ? (ar ? 'شكراً، سيتواصل معك فريق المعلن.' : 'Thank you — the advertiser’s team will contact you.') : state}</p>}
+    <form onSubmit={e => {e.preventDefault(); void send();}}>
+      <label className="px-field">{t('Name', 'الاسم')}<input required autoComplete="name" maxLength={140} value={name} onChange={e => setTyped({...typed, name: e.target.value})}/></label>
+      <label className="px-field">{t('Phone', 'الهاتف')}<input type="tel" dir="ltr" autoComplete="tel" maxLength={30} value={phone} onChange={e => setTyped({...typed, phone: e.target.value})}/></label>
+      <label className="px-field">{t('Email', 'البريد الإلكتروني')}<input type="email" dir="ltr" autoComplete="email" maxLength={140} value={email} onChange={e => setTyped({...typed, email: e.target.value})}/></label>
+      <label className="px-field">{t('Message', 'الرسالة')}<textarea rows={3} maxLength={2000} value={form.message} onChange={e => setForm({...form, message: e.target.value})}/></label>
+      <label className="px-approval"><input type="checkbox" checked={form.consent} onChange={e => setForm({...form, consent: e.target.checked})}/> {t('I agree that the advertiser may contact me about this property.', 'أوافق على أن يتواصل معي المعلن بخصوص هذا العقار.')}</label>
+      <label className="px-approval"><input type="checkbox" checked={form.marketing} onChange={e => setForm({...form, marketing: e.target.checked})}/> {t('Send me news and offers from AqarPro. (optional)', 'أرسلوا لي أخبار وعروض عقار برو. (اختياري)')}</label>
+      <button className="px-button px-button-dark" disabled={state === 'sending'}>{state === 'sending' ? t('Sending…', 'جارٍ الإرسال…') : t('Send enquiry', 'إرسال الاستفسار')}</button>
+      {error && <p role="alert" className="gm-error">{error}</p>}
     </form>
   );
 }

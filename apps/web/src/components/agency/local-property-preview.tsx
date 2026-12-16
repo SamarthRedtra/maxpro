@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import {GeminiDemoProvider,useGeminiDemo} from '@/components/gemini/demo-provider';
@@ -15,7 +16,7 @@ export function LocalPropertyPreview({id}:{id:string}){
  return <GeminiDemoProvider><Preview id={id}/></GeminiDemoProvider>;
 }
 function Preview({id}:{id:string}){
- const {state,hydrated}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state,hydrated}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [prepared,setPrepared]=useState(false),[message,setMessage]=useState('');
  const p=findProperty(state.properties,id),org=workspaceOrganization(state.organization);
  return <><SiteHeader/><main id="main-content" className="container ag-local-preview">

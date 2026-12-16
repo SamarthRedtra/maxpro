@@ -59,6 +59,7 @@ html[dir="rtl"] .prototype-main .lucide-arrow-left { transform:scaleX(-1); }
 @media (max-width:650px) {
   .px-subnav {
     flex-wrap: wrap;
+    gap: 0 24px;
   }
 }
 

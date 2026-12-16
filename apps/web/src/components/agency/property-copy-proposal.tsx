@@ -1,4 +1,5 @@
 'use client';
+import {modeText} from '@/lib/live-copy';
 import {useState} from 'react';
 import {useLocale} from 'next-intl';
 import {useGeminiDemo} from '@/components/gemini/demo-provider';
@@ -9,7 +10,7 @@ import {AssistancePanel} from './assistance-panel';
 
 /** Explicit acceptance revises the canonical record; no second copy store or review authority. */
 export function PropertyCopyProposal({property,onClose}:{property:CanonicalProperty;onClose:()=>void}){
- const {state,saveProperty}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state,saveProperty}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [snapshot]=useState(property),p=state.properties[snapshot.id];const copy=listingCopy(snapshot.facts);
  const fingerprint=JSON.stringify([activeOrganizationId(state.organization),p?.id,p?.revision,can(state.organization,'property.edit')]);
  return <AssistancePanel title={t('Review bilingual listing proposal','مراجعة اقتراح الإعلان باللغتين')} sourceKey={fingerprint} sources={[

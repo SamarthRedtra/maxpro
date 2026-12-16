@@ -29,6 +29,7 @@ const EXC_CODES: Record<string, ApiErrorCode> = {
   SessionExpired: 'unauthenticated',
   CSRFTokenError: 'unauthenticated',
   RateLimitExceededError: 'rate-limited',
+  TooManyRequestsError: 'rate-limited',
   AqarUnavailableError: 'unavailable',
 };
 
@@ -79,7 +80,7 @@ export async function rpc<T>(method: string, args: Record<string, unknown> = {},
   try {
     res = await fetch(url, {method: httpMethod, headers, body, credentials: 'same-origin', signal: options.signal});
   } catch {
-    throw new FrappeError('unavailable', 'The MaxPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
+    throw new FrappeError('unavailable', 'The AqarPro server could not be reached. Your draft is kept; retry when the connection is back.', 0);
   }
   let json: Record<string, unknown> | null = null;
   try {json = await res.json();} catch {json = null;}
@@ -89,28 +90,18 @@ export async function rpc<T>(method: string, args: Record<string, unknown> = {},
     await refreshCsrf();
     return rpc<T>(method, args, options, true);
   }
+  // A read can be repeated safely, and a busy database clears within moments.
+  if (httpMethod === 'GET' && res.status >= 500 && !retried) return rpc<T>(method, args, options, true);
+  const message = errorMessage(json, res.status >= 500 ? 'Something went wrong on our side. Please try again.' : `Request failed (${res.status}).`);
+  // What Frappe says to a visitor whose session ended, for any method that needs one.
+  const signedOut = res.status === 403 && /Login to access/.test(message);
   const retryAfter = Number(res.headers.get('Retry-After')) || undefined;
-  throw new FrappeError(codeFor(res.status, excType), errorMessage(json, `Request failed (${res.status}).`), res.status, retryAfter);
+  throw new FrappeError(signedOut ? 'unauthenticated' : codeFor(res.status, excType), signedOut ? 'Sign in to continue.' : message, res.status, retryAfter);
 }
 
 export async function refreshCsrf(): Promise<void> {
   const session = await rpc<{csrfToken: string | null}>('aqarpro.api.session.get_session', {}, {method: 'GET'});
   setCsrfToken(session.csrfToken);
-}
-
-export async function login(usr: string, pwd: string): Promise<void> {
-  const res = await fetch(`${FRAPPE_BASE}/api/method/login`, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-    body: JSON.stringify({usr, pwd}),
-    credentials: 'same-origin',
-  });
-  if (!res.ok) {
-    let json: Record<string, unknown> | null = null;
-    try {json = await res.json();} catch {/* ignore */}
-    throw new FrappeError(res.status === 429 ? 'rate-limited' : 'unauthenticated', res.status === 401 ? 'Incorrect email or password.' : errorMessage(json, 'Sign-in failed.'), res.status);
-  }
-  await refreshCsrf();
 }
 
 /** Upload a file to Frappe and attach it to a document (used for property media). */
@@ -151,5 +142,15 @@ export async function uploadToMethod<T>(method: string, file: File, fields: Reco
 
 /** Frappe returns site-relative file URLs; route them through the same-origin proxy. */
 export const fileUrl = (url: string | null | undefined) => !url ? '' : url.startsWith('/files/') || url.startsWith('/private/') ? `${FRAPPE_BASE}${url}` : url;
+
+/** The same for photos whose URL carries the backend's own host, which a browser often cannot reach (e.g. `aqarpro.local`). */
+export function mediaSrc(url?: string | null): string {
+  if (!url) return '';
+  let path = url;
+  if (url.startsWith('http')) {try {path = new URL(url).pathname;} catch {return '';}}
+  if (path.startsWith('/files/')) return path;
+  if (path.startsWith('/private/files/')) return `${FRAPPE_BASE}${path}`;
+  return url.startsWith('http') ? url : `${FRAPPE_BASE}${url}`;
+}
 
 export const newIdempotencyKey = () => crypto.randomUUID();

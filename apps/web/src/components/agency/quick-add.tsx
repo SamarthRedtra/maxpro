@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {useRouter} from '@/i18n/navigation';
@@ -11,7 +12,7 @@ import {can} from '@/lib/organization-engine';
 import type {CanonicalDraft} from '@/lib/gemini-product';
 
 export function QuickAdd(){
- const ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en,router=useRouter();const {state,createProperty}=useGeminiDemo();
+ const ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar),router=useRouter();const {state,createProperty}=useGeminiDemo();
  const [title,setTitle]=useState(''),[city,setCity]=useState(''),[price,setPrice]=useState(''),[purpose,setPurpose]=useState<CanonicalDraft['purpose']>('rent'),[type,setType]=useState('Apartment'),[error,setError]=useState(''),[saved,setSaved]=useState(false),[attempted,setAttempted]=useState(false),[invalidNumber,setInvalidNumber]=useState(false);
  const creating=useRef(false),form=useRef<HTMLFormElement>(null);const changed=!!(title||city||price||purpose!=='rent'||type!=='Apartment');
  const priceError=invalidNumber||price!==''&&(!Number.isFinite(Number(price))||Number(price)<=0);

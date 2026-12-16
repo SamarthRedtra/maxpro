@@ -1,8 +1,10 @@
+import {liveCopy} from './live-copy';
 import arabic from '../../messages/prototype-ar.json';
 const catalog:Readonly<Record<string,string>>=arabic;
 const lowercaseCatalog:Readonly<Record<string,string>>=Object.fromEntries(Object.entries(catalog).map(([en,ar])=>[en.toLowerCase(),ar]));
 /** Explicit presentation copy only. IDs, form values and wire payloads stay unchanged. */
 export function translateCopy(value:string,locale:string):string {
+ const real=liveCopy(value,locale==='ar');if(real!==undefined)return real;
  if(locale!=='ar')return value;
  const key=value.trim();const translated=catalog[key]??lowercaseCatalog[key.toLowerCase()];
  if(translated)return value.replace(key,()=>translated);

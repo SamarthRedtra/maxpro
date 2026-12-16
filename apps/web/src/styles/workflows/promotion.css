@@ -421,7 +421,7 @@
 
 .ag-promotion-page .ag-channel-setup {
   margin-block-end: 20px;
-  padding-block: 16px;
+  padding: 16px 20px;
   display: flex;
   gap: 12px 24px;
   flex-wrap: wrap;
@@ -592,7 +592,7 @@
 
 .ag-channel-setup {
   margin-block-end: 28px;
-  padding-block: 23px;
+  padding: 23px;
   border-block: 1px solid #dce3d3;border-radius:10px;background:var(--surface-soft);border-color:var(--line);}
 
 .ag-promotion-page .ag-channel-tabs~div>.px-section {padding:24px;border-radius:14px;}
@@ -600,3 +600,102 @@
 .ag-promotion-page .ag-channel-workflow>div:last-child {background:var(--canvas);padding:24px;border:1px solid var(--line);border-radius:12px;}
 
 @media (max-width:650px) {.ag-promotion-page .ag-channel-tabs~div>.px-section,.ag-promotion-page .ag-channel-workflow>div:last-child,.ag-promotion-page .ag-promotion-property {padding:16px;}}
+
+/* Agency verification page and admin review (verification-kyc.tsx) */
+.ag-kyc-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 20px 20px 0;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-status p {
+  margin-block: 4px 0;
+  color: var(--muted);
+}
+
+.ag-kyc-status.good {
+  border-color: color-mix(in srgb, var(--success, #1f7a4d) 35%, transparent);
+  color: var(--success, #1f7a4d);
+}
+
+.ag-kyc-status.pending,
+.ag-kyc-status.bad {
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  color: var(--warning);
+}
+
+.ag-kyc-form {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 640px;
+}
+
+.ag-kyc-document {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-document legend {
+  padding-inline: 4px;
+  font-weight: 600;
+}
+
+.ag-kyc-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  position: relative;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.ag-kyc-upload input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.ag-kyc-upload:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ag-kyc-review {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-review h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ag-kyc-status svg {
+  flex: none;
+}
+
+.ag-kyc-form + .gm-error,
+.ag-kyc-status ~ p {
+  margin: 16px 20px 20px;
+}
+
+.ag-kyc-form .px-button {
+  justify-self: start;
+}

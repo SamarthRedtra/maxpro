@@ -30,12 +30,13 @@ export function draftPreflightByDestination(property: CanonicalProperty) {
   return out;
 }
 
-export function useListingPreflight(propertyId: string, revision: number) {
+export function useListingPreflight(propertyId: string, revision: number, saving = false) {
   const [server, setServer] = useState<Record<string, string[]> | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!isFrappeMode || !propertyId) return;
+    // While a change is on its way the server still has the old version, or no property at all yet.
+    if (!isFrappeMode || !propertyId || saving) return;
     let cancelled = false;
     setLoading(true);
     frappeApi
@@ -52,7 +53,7 @@ export function useListingPreflight(propertyId: string, revision: number) {
     return () => {
       cancelled = true;
     };
-  }, [propertyId, revision]);
+  }, [propertyId, revision, saving]);
 
   return {server, loading};
 }

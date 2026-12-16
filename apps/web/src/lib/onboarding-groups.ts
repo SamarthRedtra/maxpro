@@ -1,11 +1,12 @@
 import type {OnboardingChecklist} from '@/lib/frappe-repository';
+import {modeText} from './live-copy';
 
 export type SetupGroupId = 'account' | 'trust' | 'goLive';
 
 export const SETUP_GROUP_ORDER: SetupGroupId[] = ['account', 'trust', 'goLive'];
 
 const GROUP_STEPS: Record<SetupGroupId, string[]> = {
-  account: ['profile', 'consent', 'plan', 'team'],
+  account: ['contacts', 'profile', 'consent', 'plan', 'team'],
   trust: ['verification'],
   goLive: ['property', 'whatsapp', 'publish'],
 };
@@ -31,8 +32,8 @@ export function primaryGoLiveAction(data: OnboardingChecklist, t: (en: string, a
     };
   }
   const next = goLive.find(s => !s.done);
-  if (next) return {href: next.href, label: next.label};
+  if (next) return {href: next.href, label: modeText(next.label, next.label, ar)};
   const any = data.steps.find(s => !s.done);
-  if (any) return {href: any.href, label: any.label};
+  if (any) return {href: any.href, label: modeText(any.label, any.label, ar)};
   return {href: '/workspace/inventory', label: t('View your properties', 'عرض عقاراتك')};
 }

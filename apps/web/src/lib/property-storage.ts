@@ -5,6 +5,8 @@ export const isConnector=(v:unknown):v is ConnectorId=>connectorCatalog.some(c=>
 export const textValue=(v:unknown,max=12000):v is string=>typeof v==='string'&&v.length<=max;
 export const strings=(v:unknown):v is string[]=>Array.isArray(v)&&v.length<=200&&v.every(x=>textValue(x,200));
 const date=(v:unknown):v is string=>textValue(v,50)&&Number.isFinite(Date.parse(v));
+/** Short enough to read out on the phone. The server gives its own properties five digits, so the two never meet. */
+export const propertyReference=()=>`AQ-${100_000_000+crypto.getRandomValues(new Uint32Array(1))[0]%900_000_000}`;
 export const validId=(v:unknown):v is string=>typeof v==='string'&&/^(AQ-\d{5,}|DEMO-[a-f0-9-]{36}|PRP-[a-f0-9-]{36})$/.test(v);
 const integer=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)>=1;
 export function readFacts(v:unknown,legacy=false):CanonicalDraft|null{

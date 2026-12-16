@@ -1009,3 +1009,7 @@ main:has(.crm-nav) :is(input,textarea)::placeholder {
  .crm-local-form .crm-actions>button {inline-size:100%;}
 }
 @media(min-width:1280px) {.prototype-main:has(.crm-quick-filters) .crm-filters {grid-template-columns:repeat(8,minmax(0,1fr));}.prototype-main:has(.crm-quick-filters) .crm-filters>label:first-child {grid-column:span 2;}}
+
+.crm-contact { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: flex-end; }
+.crm-contact a { display: inline-flex; align-items: center; min-block-size: 32px; color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.crm-consent { margin-inline: 22px; padding-block-end: 12px; }

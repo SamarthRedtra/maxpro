@@ -2778,6 +2778,7 @@ html:has(.ag-property-editor) {
 .ag-setup-progress {display:flex;align-items:center;gap:16px;margin-block:0 20px;}
 .ag-setup-progress progress {flex:1;block-size:8px;}
 .ag-setup-callout {padding:14px 18px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--line);margin-block:0 20px;}
+.ag-setup-callout a {color:var(--primary);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
 .ag-setup-simple-list {list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:10px;}
 .ag-setup-simple-list li {display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);}
 .ag-setup-simple-list li.complete {opacity:.85;}

@@ -1,4 +1,6 @@
 'use client';
+import {isFrappeMode} from '@/lib/data-mode';
+import {modeText, viewingTime} from '@/lib/live-copy';
 import {activeEnquiry,lastLeadActivity,unansweredEnquiry} from '@/lib/daily-workspace';
 import {UnsavedChanges} from '@/components/prototype/unsaved-changes';
 import {SearchCombobox} from '@/components/ui/search-combobox';
@@ -29,9 +31,20 @@ import {
 } from '@/lib/lead-crm';
 import {activeOrganizationId} from '@/lib/organization-engine';
 import {useGeminiDemo} from './demo-provider';
+/** Call, WhatsApp and email with the person's own apps: a saved reply goes nowhere until the company's number is connected. */
+function CustomerContact({lead, text = ''}: {lead: CanonicalLead; text?: string}) {
+  const t = useCrmCopy(), {email, mobile} = lead.identity;
+  const number = mobile?.replace(/[^\d+]/g, '');
+  return <span className="crm-contact">
+    {number && <a href={`tel:${number}`} dir="ltr">{mobile}</a>}
+    {number && lead.consent.replyAllowed && <a href={`https://wa.me/${number.replace('+', '')}${text.trim() ? `?text=${encodeURIComponent(text)}` : ''}`} target="_blank" rel="noopener noreferrer">{t('WhatsApp', 'واتساب')}</a>}
+    {email && <a href={`mailto:${email}${text.trim() ? `?body=${encodeURIComponent(text)}` : ''}`} dir="ltr">{email}</a>}
+    {!number && !email && '—'}
+  </span>;
+}
 export function useCrmCopy() {
   const ar = useLocale() === 'ar';
-  return (en: string, arabic: string) => (ar ? arabic : en);
+  return (en: string, arabic: string) => modeText(en,arabic,ar);
 }
 export const stageAr: Record<LeadStage, string> = {
   New: 'جديد',
@@ -93,12 +106,12 @@ export function CrmLoading() {const copyText=usePrototypeCopy();
     </p>
   );
 }
-function Feedback({error, message}: {error?: string | null; message?: string}) {const copyText=usePrototypeCopy();
+function Feedback({error, message}: {error?: string | null; message?: string}) {const copyText=usePrototypeCopy();const {saved}=useGeminiDemo();
   return error ? (
     <p className="crm-feedback crm-error" role="alert">
       {copyText(error)}
     </p>
-  ) : message ? (
+  ) : message && saved ? (
     <p className="crm-feedback" role="status">
       {copyText(message)}
     </p>
@@ -380,7 +393,7 @@ export function LeadsPage({
         aria-label={copyText(t('Local lead totals', 'إجماليات العملاء المحليين'))}
       >
         <span>
-          <b>{metrics.total}</b> {copyText(t('local leads', 'عميل محلي'))}
+          <b>{metrics.total}</b> {isFrappeMode && metrics.total === 1 ? t('enquiry', 'استفسار') : copyText(t('local leads', 'عميل محلي'))}
         </span>
         <span>
           <b>{metrics.new}</b> {copyText(t('new', 'جديد'))}
@@ -598,7 +611,7 @@ export function LeadsPage({
                     <td data-label={t('Owner','المسؤول')}>{copyText(l.assignee ?? t('Unassigned', 'غير موزع'))}</td>
                     <td data-label={t('Last activity','آخر نشاط')}>
                       <time dateTime={lastLeadActivity(l)}>
-                        {copyText(lastLeadActivity(l).slice(0, 16).replace('T', ' '))} {copyText(" UTC ")}</time>
+                        {isFrappeMode?copyText(lastLeadActivity(l)):<>{copyText(lastLeadActivity(l).slice(0, 16).replace('T', ' '))} {copyText(" UTC ")}</>}</time>
                     </td>
                     <td data-label={t('Next action','الإجراء التالي')}>{nextFollowUp(l)?<Link href={`/workspace/leads/${l.id}#follow-ups`}><strong>{nextFollowUp(l)!.reason}</strong><small><bdi>{nextFollowUp(l)!.date} · {nextFollowUp(l)!.time}</bdi> · {t('Qatar time','توقيت قطر')}</small></Link>:<Link href={`/workspace/leads/${l.id}${!l.assignee?'':'#requirements'}`}>{!l.assignee?t('Assign agent','تعيين وكيل'):t('Review requirements','مراجعة المتطلبات')}</Link>}</td>
                   </tr>
@@ -664,7 +677,7 @@ export function LeadDetail({id}: {id: string}) {const copyText=usePrototypeCopy(
     );
   return <LeadDossier key={id} lead={lead} />;
 }
-function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=usePrototypeCopy();
+function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=usePrototypeCopy();const ar=useLocale()==='ar';
   const {state,crmCommand} = useGeminiDemo();
   const t = useCrmCopy();
   const [note, setNote] = useState('');
@@ -756,29 +769,29 @@ function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=useProtot
                   {copyText(t('Original source / event', 'المصدر / الحدث الأصلي'))}
                 </span>
                 <strong>
-                  {copyText(l.source)} · {copyText(l.sourceEventId)}
+                  {copyText(l.source)}{!isFrappeMode && <> · {copyText(l.sourceEventId)}</>}
                 </strong>
               </div>
-              <div>
+              {!isFrappeMode && <div>
                 <span>{copyText(t('Source time', 'وقت المصدر'))}</span>
                 <time>{copyText(l.sourceAt)}</time>
-              </div>
+              </div>}
               <div>
                 <span>{copyText(t('Received time', 'وقت الاستقبال'))}</span>
                 <time>{copyText(l.receivedAt)}</time>
               </div>
-              <div>
+              {(!isFrappeMode || l.destination || l.campaign) && <div>
                 <span>{copyText(t('Destination / campaign', 'الوجهة / الحملة'))}</span>
                 <strong>
                   {copyText(l.destination ?? '—')} / {l.campaign && state.campaigns.some(c=>c.id===l.campaign)?<Link href={`/workspace/campaigns/${l.campaign}`}>{copyText(l.campaign)}</Link>:l.campaign ?? '—'}
                 </strong>
-              </div>
+              </div>}
               <div>
                 <span>{copyText(t('Privacy-safe contact', 'بيانات تواصل خيالية'))}</span>
-                <strong>{copyText(l.identity.email)}</strong>
+                {isFrappeMode ? <CustomerContact lead={l}/> : <strong>{copyText(l.identity.email)}</strong>}
               </div>
             </div>
-            <label className="px-approval">
+            <label className="px-approval crm-consent">
               <input
                 type="checkbox"
                 checked={l.consent.replyAllowed}
@@ -922,7 +935,7 @@ function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=useProtot
             {l.viewings.length ? (
               l.viewings.map((v) => (
                 <p key={v.id}>
-                  {copyText(v.date)} · {copyText(v.time)} +03 · {copyText(v.agent)} <Pill>{copyText(v.status)}</Pill>
+                  {viewingTime(v.date, v.time, ar)} · {copyText(v.agent)} <Pill>{copyText(v.status)}</Pill>
                 </p>
               ))
             ) : (
@@ -1046,7 +1059,7 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
                 <small>
                   {copyText(lead.source)} · {t(state.properties[lead.propertyId]?.facts.titleEn||lead.propertyId,state.properties[lead.propertyId]?.facts.titleAr||lead.propertyId)}
                 </small>
-                <small>{t(lead.stage,stageAr[lead.stage])} · {lead.assignee||t('Unassigned','غير معيّن')}</small><em>{lead.conversation.messages.at(-1)?.text}</em><small><time dateTime={lastLeadActivity(lead)}>{lastLeadActivity(lead).slice(0,16).replace('T',' ')} UTC</time></small>
+                <small>{t(lead.stage,stageAr[lead.stage])} · {lead.assignee||t('Unassigned','غير معيّن')}</small><em>{lead.conversation.messages.at(-1)?.text}</em><small><time dateTime={lastLeadActivity(lead)}>{isFrappeMode?copyText(lastLeadActivity(lead)):`${lastLeadActivity(lead).slice(0,16).replace('T',' ')} UTC`}</time></small>
               </span>
             </button>
           ))}
@@ -1061,9 +1074,10 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
                 <div>
                   <strong>{copyText(l.identity.alias)}</strong>
                   <small>
-                    {copyText(l.source)} · {copyText(l.conversation.id)}
+                    {copyText(l.source)}{!isFrappeMode && <> · {copyText(l.conversation.id)}</>}
                   </small>
                 </div>
+                {isFrappeMode && <CustomerContact lead={l} text={draft}/>}
                 <Link href={`/workspace/leads/${l.id}`}>
                   {copyText(t('Lead record', 'سجل العميل'))}
                 </Link>
@@ -1144,7 +1158,7 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
                 <PropertyLabel id={l.propertyId} />
               </Link>
               <p>
-                {copyText(l.source)} · {copyText(l.sourceEventId)}
+                {copyText(l.source)}{!isFrappeMode && <> · {copyText(l.sourceEventId)}</>}
               </p>
               <AgentSelect
                 value={l.assignee ?? ''}
@@ -1268,7 +1282,7 @@ export function LeadRouting() {const copyText=usePrototypeCopy();
                     <input
                       type="checkbox"
                       aria-label={copyText(t(`Available ${agent}`, `متاح ${agent}`))}
-                      checked={availableMember(state,agent)&&!state.crm.unavailableAgents.includes(agent)}
+                      checked={(isFrappeMode?state.activeAgents.includes(agent):availableMember(state,agent))&&!state.crm.unavailableAgents.includes(agent)}
                       onChange={(e) =>
                         crmCommand({
                           type: 'availability',
