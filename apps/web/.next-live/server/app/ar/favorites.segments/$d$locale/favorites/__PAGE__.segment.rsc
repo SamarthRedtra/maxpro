@@ -1,0 +1,27 @@
+3:"$Sreact.fragment"
+4:"/_next/static/chunks/1wchp3vd651ut.js"
+5:I[3724,["$4"],"default"]
+6:I[82006,["$4"],"default"]
+c:I[80400,["$4"],"OutletBoundary"]
+d:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[80400,["$4"],"$10"]
+12:"MetadataBoundary"
+13:I[80400,["$4"],"$12"]
+14:I[92005,["$4"],"IconMark"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$3","c",{"children":["$Lb",[["$","script","script-0",{"src":"/_next/static/chunks/1gdune6faszlf.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/1_dinu1cpif4b.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/1isq15qyxo166.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/22wz5ns0g0uul.js","async":true}]],["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$9"}}]]
+2:[["children",{"s":"favorites","h":64,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":{"n":"locale","t":"d","k":"ar","s":["api"]},"h":48,"c":"$Q2"}]]
+0:{"t":{"t":{"s":"","h":80,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"العقارات الخيالية المحفوظة | MaxPro / AqarPro"}],["$","meta","1",{"name":"description","content":"معاينة نموذج خيالي. لا توجد خدمات متصلة أو عقارات موثقة أو حسابات فعلية."}],["$","meta","2",{"name":"robots","content":"noindex, nofollow"}],["$","link","3",{"rel":"canonical","href":"http://localhost:3000/ar/favorites"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"http://localhost:3000/en/favorites"}],["$","link","5",{"rel":"alternate","hrefLang":"ar","href":"http://localhost:3000/ar/favorites"}],["$","link","6",{"rel":"alternate","hrefLang":"x-default","href":"http://localhost:3000/en/favorites"}],["$","meta","7",{"property":"og:title","content":"العقارات الخيالية المحفوظة | MaxPro / AqarPro"}],["$","meta","8",{"property":"og:description","content":"معاينة نموذج خيالي. لا توجد خدمات متصلة أو عقارات موثقة أو حسابات فعلية."}],["$","meta","9",{"property":"og:url","content":"http://localhost:3000/ar/favorites"}],["$","meta","10",{"property":"og:site_name","content":"MaxPro / AqarPro"}],["$","meta","11",{"property":"og:locale","content":"ar_QA"}],["$","meta","12",{"property":"og:image","content":"http://localhost:3000/product/ar-dashboard.webp"}],["$","meta","13",{"property":"og:image:width","content":"1440"}],["$","meta","14",{"property":"og:image:height","content":"1000"}],["$","meta","15",{"property":"og:image:alt","content":"نموذج مساحة وكالة خيالية"}],["$","meta","16",{"property":"og:locale:alternate","content":"en_QA"}],["$","meta","17",{"property":"og:type","content":"website"}],["$","meta","18",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","19",{"name":"twitter:title","content":"العقارات الخيالية المحفوظة | MaxPro / AqarPro"}],["$","meta","20",{"name":"twitter:description","content":"معاينة نموذج خيالي. لا توجد خدمات متصلة أو عقارات موثقة أو حسابات فعلية."}],["$","meta","21",{"name":"twitter:image","content":"http://localhost:3000/product/ar-dashboard.webp"}],["$","link","22",{"rel":"icon","href":"/favicon.ico?favicon.33kariu1ncfip.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","23",{"rel":"icon","href":"/icon.svg?icon.3__33r3g_nvx9.svg","sizes":"any","type":"image/svg+xml"}],["$","link","24",{"rel":"apple-touch-icon","href":"/apple-icon.png?apple-icon.1-fv-_31hcysc.png","sizes":"180x180","type":"image/png"}],["$","$L14","25",{}]]}]}],null]}],null]}],"p":"$@15","v":null,"s":"$9"}},"a":"$@16","u":"$@17","b":"22ZPNFSjyxYK3r8fP9F7T"}
+b:E{"digest":"NEXT_REDIRECT;replace;/ar/account#saved;307;"}
+e:null
+17:true
+9:300
+9:C
+16:0
+7:"$undefined"
+15:"$undefined"
+f:"$undefined"

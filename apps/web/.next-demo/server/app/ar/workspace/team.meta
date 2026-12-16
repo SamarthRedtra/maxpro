@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/workspace/layout,_N_T_/[locale]/workspace/team/layout,_N_T_/[locale]/workspace/team/page,_N_T_/ar/workspace/team"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$locale",
+    "/$d$locale/workspace/team/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/eb5cbc9e196a9262980939245fcc424debda56d3aeafbdd8fe9681382a2d57d4/$/ar/workspace/team",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[locale]/workspace/team/page"
+    },
+    "isFallback": false
+  }
+}

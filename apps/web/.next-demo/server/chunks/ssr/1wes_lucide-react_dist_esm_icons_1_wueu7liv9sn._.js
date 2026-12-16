@@ -1,0 +1,3 @@
+module.exports=[98973,a=>{"use strict";let b=(0,a.i(58981).f)("map-pin",[["path",{d:"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",key:"1r0f0z"}],["circle",{cx:"12",cy:"10",r:"3",key:"ilqhr7"}]]);a.s(["f",0,b],98973)},36506,a=>{"use strict";let b=(0,a.i(58981).f)("search",[["circle",{cx:"11",cy:"11",r:"8",key:"4ej97u"}],["path",{d:"m21 21-4.3-4.3",key:"1qie3q"}]]);a.s(["f",0,b],36506)}];
+
+//# sourceMappingURL=1wes_lucide-react_dist_esm_icons_1_wueu7liv9sn._.js.map

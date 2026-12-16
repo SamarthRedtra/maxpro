@@ -1,0 +1,3 @@
+module.exports=[12868,a=>{"use strict";var b=a.i(90136);a.s(["f",0,function(a,c,d){let e=a.steps.filter(a=>["property","whatsapp","publish"].includes(a.id)),f=e.find(a=>"property"===a.id);if(f&&!f.done)return{href:"/workspace/inventory/new",label:c("Add your first property","أضف أول عقار")};let g=e.find(a=>!a.done);if(g)return{href:g.href,label:(0,b.F)(g.label,g.label,d)};let h=a.steps.find(a=>!a.done);return h?{href:h.href,label:(0,b.F)(h.label,h.label,d)}:{href:"/workspace/inventory",label:c("View your properties","عرض عقاراتك")}}])}];
+
+//# sourceMappingURL=apps_web_src_lib_onboarding-groups_ts_0dn17fn-4g5bn._.js.map
