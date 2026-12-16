@@ -25,7 +25,7 @@ export function FrappeWhatsNext() {
   const [checklist, setChecklist] = useState<OnboardingChecklist | null>(null);
 
   const load = useCallback(() => {
-    if (!isFrappeMode() || !organizationId) return;
+    if (!isFrappeMode || !organizationId) return;
     frappeApi.onboardingChecklist(organizationId).then(setChecklist).catch(() => setChecklist(null));
   }, [organizationId]);
 
@@ -34,7 +34,7 @@ export function FrappeWhatsNext() {
   const properties = useMemo(() => Object.values(state.properties), [state.properties]);
   const attentionProperty = useMemo(() => properties.find(listingNeedsWork), [properties]);
 
-  if (!isFrappeMode() || !hydrated || !checklist) return null;
+  if (!isFrappeMode || !hydrated || !checklist) return null;
 
   const setupIncomplete = !checklist.complete;
   const propertyWork = attentionProperty ? propertyNextAction(attentionProperty, ar) : null;

@@ -23,7 +23,7 @@ const ORG_TYPES = [
 const PLANS: {id: PlanId; en: string; ar: string; hintEn: string; hintAr: string}[] = [
   {id: 'starter', en: 'Starter', ar: 'المبتدئ', hintEn: 'Trial · 3 listings', hintAr: 'تجربة · 3 إعلانات'},
   {id: 'pro', en: 'Pro', ar: 'احترافي', hintEn: 'Growing teams', hintAr: 'فرق متنامية'},
-  {id: 'enterprise', en: 'Enterprise', ar: 'مؤسسي', hintEn: 'High volume', hintAr: 'حجم كبير'},
+  {id: 'agency', en: 'Enterprise', ar: 'مؤسسي', hintEn: 'High volume', hintAr: 'حجم كبير'},
 ];
 
 const errorText = (e: unknown) => (e instanceof FrappeError || e instanceof Error ? e.message : String(e));

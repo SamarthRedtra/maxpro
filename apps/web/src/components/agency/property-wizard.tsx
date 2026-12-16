@@ -31,7 +31,7 @@ export function PropertyWizard({record}:{record:CanonicalProperty}){
  const [baseline,setBaseline]=useState(JSON.stringify([record.facts,record.source.notes,record.source.factsReviewed&&record.source.copyReviewed]));
  const [attempted,setAttempted]=useState(false);const [assist,setAssist]=useState<AssistKind|null>(null),[message,setMessage]=useState(''),[error,setError]=useState('');const editor=useRef<HTMLDivElement>(null),heading=useRef<HTMLHeadingElement>(null);
  const dirty=JSON.stringify([draft,notes,reviewed])!==baseline,current=state.properties[record.id];
- const frappeMode=isFrappeMode();
+ const frappeMode=isFrappeMode;
  const {server:serverPreflight,loading:preflightLoading}=useListingPreflight(record.id,revision);
  const preview={...current,facts:draft,source:{...current.source,factsReviewed:reviewed,copyReviewed:reviewed}};
  const checks=propertyContentChecks(preview),missing=checks.filter(c=>!c.complete),done=checks.length-missing.length;

@@ -10,7 +10,7 @@ export function WhatsAppChatLink({className, label, message}: {className: string
   const ar = useLocale() === 'ar';
   const [number, setNumber] = useState<string | null>(null);
   useEffect(() => {
-    if (isFrappeMode) frappeApi.assistantContact().then(contact => setNumber(contact.whatsapp), () => setNumber(null));
+    if (isFrappeMode) frappeApi.assistantContact().then((contact: {whatsapp: string | null}) => setNumber(contact.whatsapp), () => setNumber(null));
   }, []);
   if (!number) return null;
   const text = ar ? label[1] : label[0];
