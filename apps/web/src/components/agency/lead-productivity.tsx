@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useEffect,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/navigation';
@@ -13,7 +14,7 @@ import {dueFollowUps,emptyRequirements,leadSnapshot,matchProperties,propertyType
 import {AssistancePanel} from './assistance-panel';
 
 export function LeadProductivity({lead}:{lead:CanonicalLead}) {
- const {state,crmCommand}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state,crmCommand}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [requirements,setRequirements]=useState<LeadRequirements>(()=>lead.requirements?.values??emptyRequirements());
  const [snapshot,setSnapshot]=useState(()=>leadSnapshot(lead)),[dirty,setDirty]=useState(false),[confirmed,setConfirmed]=useState(false),[proposal,setProposal]=useState(false),[matching,setMatching]=useState(false);
  const [task,setTask]=useState<{id?:string;date:string;time:string;reason:string;assignee:string}|null>(null),[taskSnapshot,setTaskSnapshot]=useState('');

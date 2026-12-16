@@ -1,4 +1,5 @@
 'use client';
+import {modeText} from '@/lib/live-copy';
 import {useState} from 'react';
 import {useLocale} from 'next-intl';
 import {ArrowRight,Sparkles} from 'lucide-react';
@@ -13,13 +14,13 @@ import {PropertyCopyProposal} from './property-copy-proposal';
 import {CopilotButton} from './maxpro-ai';
 
 export function LaunchPropertyPicker(){
- const {state}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const properties=Object.values(state.properties).filter(p=>p.organizationId===activeOrganizationId(state.organization)&&p.status!=='archived');
  return <section className="ai-launch-picker"><span className="ag-ai-label"><Sparkles size={16}/>{t('Local preparation · human approval','تجهيز محلي · موافقة بشرية')}</span><h1>{t('AI Property Launch','إطلاق العقار بمساعدة AI')}</h1><p>{t('Create once. Prepare the content, review the requirements and launch each channel from the same property.','أنشئ العقار مرة واحدة. جهّز المحتوى وراجع المتطلبات ثم جهّز كل قناة من العقار نفسه.')}</p>{properties.length>0&&<SearchCombobox label={t('Select a property to launch','اختر عقاراً للإطلاق')} value="" placeholder={t('Choose a saved property','اختر عقاراً محفوظاً')} options={properties.map(p=>({value:p.id,label:(ar?p.facts.titleAr:p.facts.titleEn)||p.id,description:p.id}))} onValueChange={id=>document.getElementById(`launch-select-${id}`)?.click()}/>}<Link className="px-button px-button-dark" href="/workspace/inventory/new">{t('Create a property draft','إنشاء مسودة عقار')}<ArrowRight size={16}/></Link><p className="ag-help">{t('Deterministic assistance. No live AI provider, delivery or spend.','مساعدة حتمية. لا توجد خدمة AI فعلية أو إرسال أو إنفاق.')}</p><div hidden>{properties.map(p=><Link id={`launch-select-${p.id}`} href={`/workspace/publish?mode=launch&property=${p.id}`} key={p.id}>{p.id}</Link>)}</div></section>;
 }
 /** Content and navigation orchestration only. All downstream commands remain in PublishPromote. */
 export function LaunchPreparation({property:p}:{property:CanonicalProperty}){
- const {state}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state}=useGeminiDemo(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [proposal,setProposal]=useState(false);const checks=propertyContentChecks(p),missing=checks.filter(c=>!c.complete),reviewed=p.source.factsReviewed&&p.source.copyReviewed;
  const base=`/workspace/inventory/${p.id}`,ready=(['qatar-living','property-finder','bayut-dubizzle'] as const).some(id=>destinationReadiness(state,p,id).canQueue);
  return <section className="ai-launch-preparation" aria-label={t('AI launch preparation','تجهيز إطلاق العقار')}>

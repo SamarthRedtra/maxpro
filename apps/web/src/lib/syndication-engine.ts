@@ -1,11 +1,11 @@
 import {getConnector,portalDestinationIds,type ConnectorId,type PlanId} from './gemini-product';
-import {activeOrganizationId,effectivePlan,type OrganizationRepository} from './organization-engine';
+import {activeOrganizationId,effectivePlan,includesMeta,type OrganizationRepository} from './organization-engine';
 import {mapProperty} from './connector-engine';
 import {type CanonicalProperty,type DemoJob} from './canonical-property';
 export type PublishingState={organization?:OrganizationRepository;plan:PlanId;preparedConnectors:ConnectorId[];jobs:DemoJob[];properties:Record<string,CanonicalProperty>};
 export function setupErrors(s:PublishingState,id:ConnectorId):string[]{
  const c=getConnector(id),plan=effectivePlan(s);
- if(c.entitlement==='pro-or-agency'&&s.plan==='starter')return ['Starter does not include the illustrative Meta catalogue entitlement.'];
+ if(c.entitlement==='pro-or-agency'&&!includesMeta(s))return ['Starter does not include the illustrative Meta catalogue entitlement.'];
  if(s.preparedConnectors.includes(id))return [];
  const reserved=new Set([...s.preparedConnectors,...s.jobs.filter(j=>j.status==='queued-demo').map(j=>j.destination)].filter(x=>getConnector(x).entitlement==='portal-quota'));
  if(c.entitlement==='portal-quota'&&!reserved.has(id)&&plan.connectorLimit!==null&&reserved.size>=plan.connectorLimit)return [`Illustrative ${plan.label} plan allows ${plan.connectorLimit} destination(s). Remove another demo setup or change the plan.`];
@@ -18,7 +18,7 @@ export function publishingQuotaErrors(state:PublishingState,id:string,selected:C
  if(plan.listingLimit!==null&&!properties.has(id)&&properties.size>=plan.listingLimit)errors.push(`${plan.label} includes ${plan.listingLimit} queued properties. This illustrative listing quota is full.`);
  const portals=new Set([...state.preparedConnectors,...queued.map(j=>j.destination),...selected].filter(d=>getConnector(d).entitlement==='portal-quota'));
  if(plan.connectorLimit!==null&&portals.size>plan.connectorLimit)errors.push(`${plan.label} includes ${plan.connectorLimit} destination(s) in this illustrative plan. Remove a selection or change the plan.`);
- if(state.plan==='starter'&&selected.includes('meta-catalog'))errors.push('Starter does not include the illustrative Meta catalogue entitlement.');
+ if(!includesMeta(state)&&selected.includes('meta-catalog'))errors.push('Starter does not include the illustrative Meta catalogue entitlement.');
  return errors;
 }
 export function approvalContext(s:PublishingState,p:CanonicalProperty,selected:ConnectorId[]){return JSON.stringify([p.organizationId,p.id,p.revision,selected,s.plan,effectivePlan(s),s.preparedConnectors,selected.map(id=>getConnector(id).mappingVersion)]);}

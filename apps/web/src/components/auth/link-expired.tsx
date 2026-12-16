@@ -2,12 +2,13 @@
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 import {WhatsAppChatLink} from '@/components/whatsapp-chat-link';
+import {AuthFrame} from './auth-page';
 
-export function LinkExpired(){
- const ar=useLocale()==='ar';
- return <main id="main-content"><section className="px-public-heading"><div className="container"><h1>{ar?'انتهت صلاحية رابط الدخول':'This sign-in link has expired'}</h1><p>{ar?'روابط الدخول من واتساب تُستخدم مرة واحدة وتنتهي بعد 15 دقيقة لحماية حسابك. حسابك سليم؛ احصل على رابط جديد.':'Links from WhatsApp work once and expire after 15 minutes to keep your account safe. Your account is fine; just get a new link.'}</p></div></section>
-  <div className="container px-information-layout"><div className="px-info-form">
-   <WhatsAppChatLink className="px-button px-button-dark" label={['Get a new link on WhatsApp','احصل على رابط جديد عبر واتساب']} message="login"/>
-   <Link className="px-button px-button-outline" href="/sign-in">{ar?'تسجيل الدخول برمز البريد':'Sign in with an email code'}</Link>
-  </div></div></main>;
+export function LinkExpired() {
+  const ar = useLocale() === 'ar';
+  return <AuthFrame><div className="auth-flow">
+    <header className="auth-head"><h1>{ar ? 'انتهت صلاحية هذا الرابط' : 'This link has expired'}</h1><p>{ar ? 'لحماية حسابك، يعمل رابط واتساب مرة واحدة ولمدة 15 دقيقة. احصل على رابط جديد أو ادخل برمز.' : 'To keep your account safe, a WhatsApp link works once and for 15 minutes. Get a new one, or use a code.'}</p></header>
+    <div className="auth-form"><Link className="auth-submit" href="/sign-in">{ar ? 'الدخول برمز' : 'Sign in with a code'}</Link>
+      <WhatsAppChatLink className="auth-other" label={['Get a new link on WhatsApp', 'احصل على رابط جديد عبر واتساب']} message="login"/></div>
+  </div></AuthFrame>;
 }

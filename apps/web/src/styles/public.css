@@ -1394,7 +1394,19 @@ html[dir="rtl"] .hero-copy h1 {
   .px-public-enquiry {
     position: static;
   }
+  .px-property-hero-grid:has(.px-public-main-photo) {
+    height: auto;
+  }
+  .px-public-main-photo {
+    aspect-ratio: 3/2;
+  }
   .px-public-secondary-photos {
+    grid-template: auto / 1fr 1fr;
+  }
+  .px-public-secondary-photos>div {
+    aspect-ratio: 3/2;
+  }
+  .px-public-secondary-photos:empty {
     display: none;
   }
 }
@@ -1521,5 +1533,16 @@ html[dir="rtl"] .px-public-detail-title p {
   height: max-content;
   padding: 25px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-card);}
 
-.px-public-main-photo,.px-public-secondary-photos>div {border-radius:12px;}
+.px-public-main-photo,.px-public-secondary-photos>div {border-radius:12px;background:var(--surface-soft) center/cover no-repeat;}
 @media(max-width:650px) {.px-public-enquiry {position:static;top:auto;}}
+
+/* Live listing cards (GEM-17). */
+.px-data-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:32px 24px; padding-block:8px 72px; }
+.px-media-card { display:grid; align-content:start; gap:4px; color:var(--ink); }
+.px-media-card:hover { color:var(--ink); }
+.px-media-card>div { aspect-ratio:4/3; margin-block-end:10px; border-radius:var(--radius-lg); background:var(--surface-soft) center/cover; transition:opacity .15s; }
+.px-media-card:hover>div { opacity:.92; }
+.px-media-card strong { font-size:17px; font-weight:650; line-height:1.4; text-wrap:pretty; }
+.px-media-card:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.px-media-card span { color:var(--muted); font-size:15px; line-height:1.5; }
+.px-media-card .px-media-price { color:var(--ink); font-size:16px; font-weight:600; }

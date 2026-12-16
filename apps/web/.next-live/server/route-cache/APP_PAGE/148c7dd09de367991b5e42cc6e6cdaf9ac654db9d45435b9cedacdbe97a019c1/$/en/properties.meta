@@ -1,1 +1,0 @@
-{"headers":{"x-nextjs-stale-time":"300","x-next-cache-tags":"_N_T_/layout,_N_T_/[locale]/layout,_N_T_/[locale]/properties/layout,_N_T_/[locale]/properties/page,_N_T_/en/properties"},"segmentPaths":["/_tree","/_full","/$d$locale","/$d$locale/properties/__PAGE__"],"cacheControl":{"revalidate":60,"expire":31536000}}

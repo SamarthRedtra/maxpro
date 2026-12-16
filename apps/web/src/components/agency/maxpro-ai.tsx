@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {useSearchParams} from 'next/navigation';
@@ -11,18 +12,18 @@ import {activeOrganizationId,can} from '@/lib/organization-engine';
 import {leadSnapshot} from '@/lib/crm-productivity';
 import {copilotAnswer,type CopilotAnswer} from '@/lib/copilot';
 import {PropertyCopyProposal} from './property-copy-proposal';
-import {AssistantComposer,AssistantFrame,AssistantLauncher} from './assistant-frame';
+import {AssistantComposer,AssistantFrame,AssistantLauncher,assistantName} from './assistant-frame';
 
 const eventName='maxpro-open-ai';
 type AIRequest={prompt?:string;propertyId?:string};
 type Turn={question:string;answer:CopilotAnswer;propertyId?:string;revision?:number;leadId?:string;leadSnapshot?:string;sourceRevisions?:[string,number][]};
 export function CopilotButton({prompt,propertyId,className='px-button px-button-outline'}:AIRequest&{className?:string}){
- const ar=useLocale()==='ar';return <button type="button" className={className} onClick={()=>window.dispatchEvent(new CustomEvent<AIRequest>(eventName,{detail:{prompt,propertyId}}))}><Sparkles size={16}/>{ar?'اسأل ماكس برو AI':'Ask MaxPro AI'}</button>;
+ const ar=useLocale()==='ar';return <button type="button" className={className} onClick={()=>window.dispatchEvent(new CustomEvent<AIRequest>(eventName,{detail:{prompt,propertyId}}))}><Sparkles size={16}/>{ar?'اسأل':'Ask'} {assistantName(ar)}</button>;
 }
 
 /** The shell keys this memory-only session by organization and persona, never route. */
 export function MaxProAI({path}:{path:string}){
- const {state}=useGeminiDemo(),search=useSearchParams(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const {state}=useGeminiDemo(),search=useSearchParams(),ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [open,setOpen]=useState(false),[override,setOverride]=useState<{route:string;id:string}|null>(null),[input,setInput]=useState(''),[turns,setTurns]=useState<Turn[]>([]),[proposal,setProposal]=useState(false);
  const result=useRef<HTMLElement>(null),route=`${path}?${search.toString()}`;
  const org=activeOrganizationId(state.organization),properties=Object.values(state.properties).filter(p=>p.organizationId===org);

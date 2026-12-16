@@ -41,8 +41,11 @@ export const connectorCatalog: ConnectorDefinition[] = baseConnectors.map(c=>{
  const outbound=['property-finder','qatar-living','bayut-dubizzle','meta-catalog'].includes(c.id);
  return {...c,region:c.id==='qatar-living'?'Qatar':c.id==='bayut-dubizzle'?'Country eligibility pending':'Qatar / GCC concept; account review required',eligibility:c.id==='bayut-dubizzle'?'confirmation-required':'demo-eligible',operations:outbound?['Normalize property','Preview illustrative mapping','Validate example policy','Queue local simulation']:['Prepare local configuration','Review planned permissions'],permissions:outbound?['Organization publishing authorization (unverified)','Partner schema and transport approval (pending)']:['Account owner approval (pending)','Approved scopes and consent policy (pending)'],formats:outbound?['xml','json','csv']:[],mappingVersion:outbound?`internal-${c.id}-2.0`:'planning-1.0',validationPolicy:outbound?'Canonical facts, bilingual review, media and illustrative required fields; not official provider rules.':'Planning only; no publishing adapter in this prototype.',entitlement:c.category==='Property portals'?'portal-quota':c.id==='meta-catalog'?'pro-or-agency':'planning-only',contractStatus:'unverified',remoteConnectivity:'none'};
 });
-export type PlanId='starter'|'pro'|'agency';
-export interface PlanDefinition {id:PlanId;label:string;monthlyQar:number|null;listingLimit:number|null;connectorLimit:number|null;aiCredits:number|null;seats:number|null;audience:string;}
+export type PlanId='starter'|'pro'|'agency'|'agency-starter'|'agency-professional'|'enterprise'|'freelancer-starter'|'freelancer-premium';
+export interface PlanDefinition {id:PlanId;label:string;monthlyQar:number|null;listingLimit:number|null;connectorLimit:number|null;aiCredits:number|null;seats:number|null;audience:string;
+ /** Sent by the server only (utils/quotas.plan_dto): the real price list lives there, and staff can change it. */
+ priceFrom?:boolean;onWebsite?:boolean;selfService?:boolean;meta?:boolean;}
+/** The browser demo's three example plans. */
 export const geminiPlans:PlanDefinition[]=[
   {id:'starter',label:'Starter',monthlyQar:179,listingLimit:3,connectorLimit:1,aiCredits:5,seats:1,audience:'Private landlord'},
   {id:'pro',label:'Pro',monthlyQar:725,listingLimit:25,connectorLimit:2,aiCredits:50,seats:1,audience:'Independent broker'},

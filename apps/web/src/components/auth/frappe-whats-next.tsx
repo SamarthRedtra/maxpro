@@ -25,9 +25,9 @@ export function FrappeWhatsNext() {
   const [checklist, setChecklist] = useState<OnboardingChecklist | null>(null);
 
   const load = useCallback(() => {
-    if (!isFrappeMode || !organizationId) return;
+    if (!isFrappeMode || !hydrated || !organizationId || organizationId === 'LOADING') return;
     frappeApi.onboardingChecklist(organizationId).then(setChecklist).catch(() => setChecklist(null));
-  }, [organizationId]);
+  }, [hydrated, organizationId]);
 
   useEffect(() => {load();}, [load]);
 
@@ -54,9 +54,9 @@ export function FrappeWhatsNext() {
   } else if (setupIncomplete) {
     const primary = primaryGoLiveAction(checklist, t, ar);
     description = t(
-      `${checklist.completed} of ${checklist.total} setup steps complete. Verification unlocks portals; you can still add properties.`,
-      `${checklist.completed} من ${checklist.total} خطوات إعداد مكتملة. التحقق يفعّل البوابات؛ يمكنك إضافة العقارات الآن.`,
-    );
+      `${checklist.completed} of ${checklist.total} setup steps complete.`,
+      `${checklist.completed} من ${checklist.total} خطوات إعداد مكتملة.`,
+    ) + (checklist.capabilities.canPublishPortals ? '' : t(' Verification unlocks portals; you can still add properties.', ' التحقق يفعّل البوابات؛ يمكنك إضافة العقارات الآن.'));
     href = primary.href;
     action = primary.label;
   }

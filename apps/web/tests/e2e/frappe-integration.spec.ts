@@ -35,8 +35,8 @@ test('signup → property → AI copy → media → publish → feed → lead', 
   await expect(page.getByText(orgName).first()).toBeVisible({timeout: 30_000});
   await expect(page.getByRole('button', {name: 'Sign out'})).toBeVisible();
 
-  // Pro plan for 2 portals (owner applies plan change server-side).
-  await api(page, 'aqarpro.api.billing.apply_plan_change', {organization: orgName, plan: 'pro'});
+  // Agency Professional for 2 portals (owner applies plan change server-side).
+  await api(page, 'aqarpro.api.billing.apply_plan_change', {organization: orgName, plan: 'agency-professional'});
 
   // Create a property through the inventory UI (optimistic id is adopted by the server).
   const created = await api<{id: string}>(page, 'aqarpro.api.property.create', {organization: orgName, client_id: `PRP-${crypto.randomUUID()}`});
