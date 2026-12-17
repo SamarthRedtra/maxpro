@@ -1,7 +1,10 @@
 # Public website specification
 
-## Agency-first home (GEM-01)
-Given a first visit, the hero names properties, marketing and enquiries, and shows one main action plus "See how it works". Browsing homes is available but secondary. No invented figure, customer, rating or connection appears.
+## Homes-first home (GEM-01/02/17, live mode)
+Given a first visit, the hero offers a search to rent or buy. The numbers, homes, areas, agencies and shortcuts below it match the published listings. Agencies reach their own page from the header, the hero and the last section. No invented figure, customer, rating or connection appears.
+
+## Agency page (GEM-01)
+Given `/for-agencies`, or the home page of the browser demo, the hero names properties, marketing and enquiries, and shows one main action plus "See how it works".
 
 ## Finding a home (GEM-02/17)
 Given published listings, a visitor can filter by rent or buy, text, type, price and bedrooms, and sort. Reloading or sharing the URL keeps the same filters. No result shows a clear message and a way to clear filters. A failed load is not shown as "no listings".

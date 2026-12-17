@@ -1537,15 +1537,6 @@ html[dir="rtl"] .px-public-detail-title p {
 @media(max-width:650px) {.px-public-enquiry {position:static;top:auto;}}
 
 /* Live listing cards (GEM-17). */
-.px-data-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:32px 24px; padding-block:8px 72px; }
-.px-media-card { display:grid; align-content:start; gap:4px; color:var(--ink); }
-.px-media-card:hover { color:var(--ink); }
-.px-media-card>div { aspect-ratio:4/3; margin-block-end:10px; border-radius:var(--radius-lg); background:var(--surface-soft) center/cover; transition:opacity .15s; }
-.px-media-card:hover>div { opacity:.92; }
-.px-media-card strong { font-size:17px; font-weight:650; line-height:1.4; text-wrap:pretty; }
-.px-media-card:hover strong { text-decoration:underline; text-underline-offset:3px; }
-.px-media-card span { color:var(--muted); font-size:15px; line-height:1.5; }
-.px-media-card .px-media-price { color:var(--ink); font-size:16px; font-weight:600; }
 
 /* Published listing card, shared by the home page and the listing pages. */
 .px-home-row {
@@ -1555,17 +1546,18 @@ html[dir="rtl"] .px-public-detail-title p {
 }
 
 .px-home-card {
-  align-content: start;
-  gap: 4px;
+  grid-template-rows: auto 1fr auto;
   min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
 }
 
 .px-home-card .px-home-photo {
   position: relative;
   aspect-ratio: 4 / 3;
-  margin-block-end: 10px;
   overflow: hidden;
-  border-radius: 8px;
   background: var(--surface-soft);
 }
 
@@ -1582,6 +1574,35 @@ html[dir="rtl"] .px-public-detail-title p {
   color: var(--muted);
 }
 
+.px-home-photo > :is(b, small) {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #062b22e6;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.px-home-photo > small {
+  inset-block: auto 12px;
+  inset-inline: auto 12px;
+  font-weight: 500;
+}
+
+.px-home-facts {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px 16px 14px;
+}
+
 .px-home-card.save-home-card p {
   margin: 0;
   font-size: 14px;
@@ -1590,18 +1611,61 @@ html[dir="rtl"] .px-public-detail-title p {
 }
 
 .px-home-card.save-home-card .px-home-price {
-  font-size: 18px;
+  margin-block-start: 8px;
+  font-size: 20px;
   font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.01em;
   color: var(--ink);
 }
 
-.px-home-card.save-home-card h3 {
+.px-home-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline: 16px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--line);
+}
+
+.px-home-contact > p {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.px-home-card.save-home-card .px-home-contact > p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.px-home-contact > .mk-button {
+  position: relative;
+  z-index: 1;
+  min-block-size: 44px;
+  padding: 8px 14px;
+}
+
+.mk-site .px-home-card.save-home-card h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 550;
   line-height: 1.45;
   letter-spacing: 0;
   color: var(--ink);
+}
+
+.px-home-card h3 bdi {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  padding-block-end: 4px;
 }
 
 .px-home-card h3 a::after {
@@ -1616,7 +1680,7 @@ html[dir="rtl"] .px-public-detail-title p {
 
 .px-home-card:has(h3 a:focus-visible) {
   outline: 3px solid var(--focus-ring);
-  outline-offset: 6px;
+  outline-offset: 2px;
   border-radius: 8px;
 }
 

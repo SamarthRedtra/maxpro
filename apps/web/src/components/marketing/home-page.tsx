@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import {Globe2, House, Megaphone, MessageCircle, UserCheck} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
-import {LatestHomes} from '@/components/public/latest-homes';
 import {isFrappeMode} from '@/lib/data-mode';
 import {geminiPlans} from '@/lib/gemini-product';
 import {commercialNote, pick, type MarketingLocale} from '@/lib/marketing-content';
@@ -12,6 +11,7 @@ import {LiveHomePlans} from './live-plans';
 import {DemoCTA, FinalCTA, MarketingLayout, SectionHeading, TextLink} from './marketing-layout';
 import {ProductPreview} from './product-preview';
 
+/** The product for agencies and owners: /for-agencies, and the home page of the browser demo, which has no published homes. */
 export function MarketingHome({locale}: {locale: MarketingLocale}) {
   const t = (en: string, ar: string) => pick(locale, [en, ar]);
   const path = [
@@ -74,8 +74,6 @@ export function MarketingHome({locale}: {locale: MarketingLocale}) {
       <ProductPreview locale={locale}/>
       <p className="mk-fine">{t('Working prototype · fictional data · local preparation only. No publishing, ad spend or messages leave the browser.', 'نموذج تفاعلي · بيانات خيالية · تجهيز محلي فقط. لا نشر أو إنفاق إعلاني أو إرسال رسائل خارج المتصفح.')}</p>
     </div></section>
-
-    {isFrappeMode && <LatestHomes locale={locale}/>}
 
     <section className="mk-section mx-who"><div className="container">
       <div className="mx-section-intro"><SectionHeading title={t('A smaller portfolio.\nOr a whole agency day.', 'محفظة صغيرة.\nأو يوم وكالة كامل.')}/><TextLink href="/solutions/agencies">{t('A day at a fictional agency', 'يوم في وكالة خيالية')}</TextLink></div>
