@@ -203,7 +203,9 @@ test.describe('live listing page', () => {
     await page.goto(`/en/properties/${p.id}`);
     await page.getByRole('button', {name: 'Share'}).click();
     await expect(page.getByText('Link copied')).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/en${homePath(p)}`, page.url()).href);
+    // The site's own address when one is set, also when the visitor is on a preview of the site.
+    const canonical = page.locator('link[rel="canonical"]'), copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(await canonical.count() ? await canonical.getAttribute('href') : new URL(`/en${homePath(p)}`, page.url()).href);
   });
 
   test('search engines may read the public pages but not the workspace', async ({page}) => {
@@ -218,7 +220,7 @@ test.describe('live workspace', () => {
   type Sent = {method: string; body: Record<string, unknown>};
 
   /** A signed-in owner of a company, answered by the test. */
-  async function signIn(page: Page, change: (o: ReturnType<typeof seedOrganization>) => void = () => {}): Promise<Sent[]> {
+  async function signIn(page: Page, change: (o: ReturnType<typeof seedOrganization>) => void = () => {}, preparedConnectors: string[] = []): Promise<Sent[]> {
     const repo = seedOrganization(), id = repo.activeOrganizationId ?? repo.organizations[0].id, sent: Sent[] = [];
     repo.organizations = repo.organizations.filter(o => o.id === id); repo.members = repo.members.filter(m => m.organizationId === id);
     Object.assign(repo, {activeOrganizationId: id, actor: 'owner', audit: []}); change(repo);
@@ -232,7 +234,7 @@ test.describe('live workspace', () => {
       if (request.method() === 'POST') sent.push({method, body: request.postDataJSON()});
       if (method === 'onboarding.accept_terms') steps[0].done = true;
       const message = method === 'session.get_session' ? {authenticated: true, csrfToken: 'x', user: {id: 'owner', fullName: 'Test Owner', email: 'owner@example.com', mobile: null, emailVerified: true, mobileNeeded: false, twoFactor: false, platformAdmin: false}, memberships: [{id: 'M1', organizationId: id, organizationName: org.name, role: 'owner'}], defaultOrganizationId: id, organization: {id, status: 'Active', verification: 'Verified', type: 'Agency', country: 'QA', capabilities}, checklistSummary: null}
-        : method === 'workspace.bootstrap' ? {organizationSchemaVersion: 1, organization: repo, schemaVersion: 1, connectorSchemaVersion: 2, campaignSchemaVersion: 1, campaigns: [], crmSchemaVersion: 1, crm: seedCrm(properties), plan: 'agency', preparedConnectors: [], jobs: [], assignMethod: 'round-robin', fallbackAgent: '', activeAgents: [], properties}
+        : method === 'workspace.bootstrap' ? {organizationSchemaVersion: 1, organization: repo, schemaVersion: 1, connectorSchemaVersion: 2, campaignSchemaVersion: 1, campaigns: [], crmSchemaVersion: 1, crm: seedCrm(properties), plan: 'agency', preparedConnectors, jobs: [], assignMethod: 'round-robin', fallbackAgent: '', activeAgents: [], properties}
           : method.startsWith('onboarding.') ? checklist() : null;
       await route.fulfill({json: {message}});
     });
@@ -285,6 +287,21 @@ test.describe('live workspace', () => {
       }
     });
   }
+
+  for (const prepared of [false, true]) test(`an address that names Google Ads opens it only for a company that ${prepared ? 'uses' : 'does not use'} it`, async ({page}) => {
+    await signIn(page, () => {}, prepared ? ['google-ads'] : []);
+    const home = Object.keys(seedProperties())[0], google = prepared ? 1 : 0;
+    await page.goto(`/en/workspace/campaigns/new?property=${home}&channel=google-ads`);
+    await expect(page.locator('option[value="meta-catalog"]').first()).toBeAttached();
+    await expect(page.locator('option[value="google-ads"]')).toHaveCount(google);
+    await page.goto('/en/workspace/campaigns');
+    await expect(page.locator('.cm-nav').getByRole('link', {name: /Meta catalogue/i})).toBeVisible();
+    await expect(page.locator('.cm-nav a[href$="/integrations/google-ads"]')).toHaveCount(google);
+    await page.goto(`/en/workspace/publish?property=${home}&goal=advertising&channels=google-ads,meta-ads&channel=google-ads`);
+    const tabs = page.locator('#selected-channel-workflow').getByRole('button');
+    await expect(tabs).toHaveCount(prepared ? 2 : 1);
+    await expect(tabs.filter({hasText: 'Google'})).toHaveCount(google);
+  });
 
   test('a role or a country someone already has is kept', async ({page}) => {
     await signIn(page, repo => {repo.organizations[0].country = 'AE'; repo.members[0].role = 'broker';});

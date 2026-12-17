@@ -20,7 +20,7 @@ import {ShareListing} from './share-listing';
 
 export async function ListingPage({p, similar}: {p: PublicProperty; similar: PublicProperty[]}) {
   const ar = (await getLocale()) === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
-  const title = (ar && p.title_ar) || p.title_en || p.title_ar, text = (ar && p.description_ar) || p.description_en || p.description_ar, path = homePath(p);
+  const title = (ar && p.title_ar) || p.title_en || p.title_ar, text = (ar && p.description_ar) || p.description_en || p.description_ar, path = `/${ar ? 'ar' : 'en'}${homePath(p)}`, address = siteOrigin ? new URL(path, siteOrigin).href : path;
   const places = homePlaces(p), place = places.map(name => placeName(name, ar)).join(ar ? '، ' : ', '), point = homePoint(p);
   const amenities = [...new Set((p.amenities ?? []).filter(Boolean))], plans = (p.floor_plans ?? []).map(mediaSrc).filter(Boolean);
   const advertiser = p.advertiser?.name ?? '', rent = p.purpose === 'rent', reference = p.reference || p.id;
@@ -33,7 +33,7 @@ export async function ListingPage({p, similar}: {p: PublicProperty; similar: Pub
     [t('Permit number', 'رقم الترخيص'), p.permit],
     [t('Listing number', 'رقم الإعلان'), reference],
   ] as const).filter(([, value]) => value);
-  const message = t(`Hello, I am interested in "${title}" (listing ${reference}).`, `مرحبًا، أنا مهتم بالعقار «${title}» (إعلان رقم ${reference}).`) + (siteOrigin ? `\n${new URL(`/${ar ? 'ar' : 'en'}${path}`, siteOrigin).href}` : '');
+  const message = t(`Hello, I am interested in "${title}" (listing ${reference}).`, `مرحبًا، أنا مهتم بالعقار «${title}» (إعلان رقم ${reference}).`) + (siteOrigin ? `\n${address}` : '');
   const whatsapp = /^\d{8,15}$/.test(p.advertiser?.whatsapp ?? '') ? `https://wa.me/${p.advertiser.whatsapp}?text=${encodeURIComponent(message)}` : null;
   const chat = (label: string) => whatsapp && <a className="mk-button mk-outline hd-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden="true"/>{label}</a>;
   const verified = p.advertiser?.verified && <BadgeCheck size={17} aria-hidden="true"/>;
@@ -49,7 +49,7 @@ export async function ListingPage({p, similar}: {p: PublicProperty; similar: Pub
         {advertiser && <p className="hd-by">{verified}<span><bdi>{advertiser}</bdi>{verified && ` · ${t('Papers checked', 'أوراقه موثّقة')}`}</span></p>}</div>
       <div className="hd-offer"><p className="hd-price"><bdi>{propertyPrice(p, ar)}</bdi></p>
         <div><a href="#enquire" className="mk-button mk-primary">{t('Contact advertiser', 'تواصل مع المعلن')}</a>{chat(t('WhatsApp', 'واتساب'))}</div></div>
-      <div className="hd-actions"><SaveHome label id={p.id} title={title}/><ShareListing title={title} path={path}/></div>
+      <div className="hd-actions"><SaveHome label id={p.id} title={title}/><ShareListing title={title} address={address}/></div>
     </header>
     <ListingPhotos photos={(p.images ?? []).map(mediaSrc).filter(Boolean)} title={title}/>
 

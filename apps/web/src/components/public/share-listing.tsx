@@ -4,10 +4,10 @@ import {useLocale} from 'next-intl';
 import {useState} from 'react';
 
 /** The phone's own share sheet where there is one, otherwise the link is copied. */
-export function ShareListing({title, path}: {title: string; path: string}) {
+export function ShareListing({title, address}: {title: string; address: string}) {
   const ar = useLocale() === 'ar', [note, setNote] = useState('');
   async function share() {
-    const url = `${window.location.origin}/${ar ? 'ar' : 'en'}${path}`;
+    const url = new URL(address, window.location.origin).href;
     setNote('');
     try {
       if (navigator.share) return await navigator.share({title, url});
