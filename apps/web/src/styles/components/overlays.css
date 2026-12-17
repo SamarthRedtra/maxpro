@@ -1,17 +1,17 @@
 
 
 .fx-dialog {
-  border: 1px solid #cbd6c5;
+  border: 1px solid var(--line);
   border-radius: 4px;
   padding: 0;
   max-inline-size: 460px;
   inline-size: calc(100% - 32px);
-  color: #2c4434;
+  color: var(--ink);
   background: #fff;
 }
 
 .fx-dialog::backdrop {
-  background: #172b24a6;
+  background: #04211ea6;
 }
 
 .fx-dialog-body {
@@ -28,7 +28,7 @@
 .fx-dialog p {
   font-size: 14px;
   line-height: 1.8;
-  color: #5b6a5e;
+  color: var(--muted);
   margin-block: 0 22px;
 }
 
@@ -46,8 +46,8 @@
 /* components/overlays — semantic style owner. */
 .ag-proposal {
   padding: 20px;
-  border: 1px solid #bccdb4;
-  background: #f1f5eb;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
   margin-block: 20px;
 }
 
@@ -71,7 +71,7 @@
 }
 
 .ag-proposal dt {
-  color: #536a4e;
+  color: var(--muted);
 }
 
 .ag-lead-assistance .ag-proposal {
@@ -79,7 +79,7 @@
 }
 
 .ag-assistant::backdrop {
-  background: #1b292d66;
+  background: #04211e66;
 }
 
 .ag-assistant-inner {
@@ -172,15 +172,15 @@
 
 .ag-comparison section>div {
   padding: 12px 16px;
-  background: #f7f8f4;
+  background: var(--canvas);
   margin-block: 8px;
   border: 1px solid var(--ws-border);
   border-radius: var(--ws-radius);
 }
 
 .ag-comparison section>div:last-child {
-  background: #f0f5ed;
-  border-color: #c7d7c1;
+  background: var(--surface-soft);
+  border-color: var(--line);
 }
 
 .ag-comparison section>div>span {

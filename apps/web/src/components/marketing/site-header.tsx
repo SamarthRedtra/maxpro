@@ -10,10 +10,10 @@ import {Link as LocaleLink} from '@/i18n/navigation';
 import {isFrappeMode} from '@/lib/data-mode';
 import {featureLinks,pick,publicBrand} from '@/lib/marketing-content';
 import {useSession} from '@/lib/session-store';
-export function BrandMark({compact=false,onDark=false}:{compact?:boolean;onDark?:boolean}){
- return <span className={`brand${compact?' brand-compact':''}`}><Image className="brand-logo" src={onDark?publicBrand.logoOnDark:publicBrand.logo} alt={publicBrand.logoAlt} width={1356} height={330} sizes="164px"/></span>;
+export function BrandMark({onDark=false}:{onDark?:boolean}){
+ return <span className="brand"><Image className="brand-logo" src={onDark?publicBrand.logoOnDark:publicBrand.logo} alt={publicBrand.logoAlt} width={1275} height={380} sizes="148px"/></span>;
 }
-export function LanguageLink(){const locale=useLocale(),pathname=usePathname(),router=useRouter(),nextLocale=locale==='ar'?'en':'ar';const path=pathname.replace(/^\/(en|ar)(?=\/|$)/,`/${nextLocale}`);return <Link href={path} className="language-link" lang={nextLocale} onClick={e=>{e.preventDefault();router.push(`${path}${window.location.search}${window.location.hash}`)}} aria-label={nextLocale==='ar'?'Switch to Arabic':'Switch to English'}><Globe2 size={16}/>{nextLocale==='ar'?'العربية':'English'}</Link>}
+export function LanguageLink(){const locale=useLocale(),pathname=usePathname(),router=useRouter(),nextLocale=locale==='ar'?'en':'ar';const path=pathname.replace(/^\/(en|ar)(?=\/|$)/,`/${nextLocale}`);return <Link href={path} className="language-link" lang={nextLocale} onClick={e=>{e.preventDefault();router.push(`${path}${window.location.search}${window.location.hash}`)}} aria-label={nextLocale==='ar'?'Switch to Arabic':'Switch to English'}><Globe2 size={16}/><span>{nextLocale==='ar'?'العربية':'English'}</span></Link>}
 export function SiteHeader(){
  const locale=useLocale(),ar=locale==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [expanded,setExpanded]=useState(false),[scrolled,setScrolled]=useState(false);

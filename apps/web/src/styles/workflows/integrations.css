@@ -13,7 +13,7 @@
 
 .ch-section-nav a {
   padding-block: 5px;
-  color: #315e4b;
+  color: var(--primary);
 }
 
 .ch-prose {
@@ -39,12 +39,12 @@
   display: grid;
   grid-template-columns: minmax(100px,.6fr) minmax(0,1fr);
   gap: 16px;
-  border-bottom: 1px solid #e3e8df;
+  border-bottom: 1px solid var(--line);
   padding: 12px 0;
 }
 
 .ch-facts dt {
-  color: #64776a;
+  color: var(--muted);
 }
 
 .ch-facts dd {
@@ -92,7 +92,7 @@
   font-size: 13px;
   display: grid;
   gap: 5px;
-  color: #556f60;
+  color: var(--muted);
 }
 
 .ch-job-filters input[type=date] {
@@ -113,7 +113,7 @@
 .ch-inspect {
   border: 0;
   background: none;
-  color: #285441;
+  color: var(--primary);
   font-size: 13px;
   text-align: start;
   font-weight: 700;
@@ -130,14 +130,14 @@
 
 .ch-job-inspector {
   background: #fff;
-  border: 1px solid #bccdbb;
+  border: 1px solid var(--line-strong);
   margin-block: 22px;
   min-width: 0;
 }
 
 .ch-inspector-heading {
   padding: 24px;
-  border-bottom: 1px solid #e0e6dc;
+  border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   gap: 18px;
@@ -178,7 +178,7 @@
 }
 
 .ch-attempts li {
-  border-inline-start: 2px solid #bacdb8;
+  border-inline-start: 2px solid var(--line-strong);
   padding: 10px 16px;
   margin-block: 10px;
   overflow-wrap: anywhere;
@@ -252,18 +252,18 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-operations-strip small {
   font-size: 13px;
-  color: #606e64;
+  color: var(--muted);
 }
 
 .gm-operations-strip strong {
   font: 400 38px var(--font-sans);
   letter-spacing: -.03em;
-  color: #294139;
+  color: var(--ink);
 }
 
 .gm-operations-strip span {
   font-size: 13px;
-  color: #606f65;
+  color: var(--muted);
 }
 
 .gm-control-duo {
@@ -305,13 +305,13 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-channel-table small {
   font-size: 13px;
-  color: #657266;
+  color: var(--muted);
   margin-top: 5px;
   line-height: 1.5;
 }
 
 .gm-channel-table a>svg {
-  color: #a0afa2;
+  color: var(--muted);
   flex: none;
 }
 
@@ -320,8 +320,8 @@ html[dir=rtl] .ch-inline-actions svg {
   height: 35px;
   display: grid;
   place-items: center;
-  background: #e8eee6;
-  color: #4b725e;
+  background: var(--surface-soft);
+  color: var(--primary);
   font-weight: 820;
   font-size: 13px;
   flex: none;
@@ -359,7 +359,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-context p {
-  color: #647166;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.75;
 }
@@ -380,7 +380,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-context dt {
-  color: #637366;
+  color: var(--muted);
 }
 
 .gm-context dd {
@@ -391,7 +391,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-context>a {
-  color: #315f4c;
+  color: var(--primary);
   font-size: 13px;
   font-weight: 750;
   align-items: center;
@@ -406,7 +406,7 @@ html[dir=rtl] .ch-inline-actions svg {
 .gm-aside-rule {
   padding: 24px;
   background: var(--surface-soft);
-  color: #315b4a;
+  color: var(--primary);
   display: grid;
   gap: 9px;
 }
@@ -419,14 +419,14 @@ html[dir=rtl] .ch-inline-actions svg {
   font-size: 13px;
   line-height: 1.75;
   margin: 0;
-  color: #55695a;
+  color: var(--muted);
 }
 
 .gm-progress {
   display: grid;
   grid-template-columns: repeat(4,1fr);
   margin: 0 0 23px;
-  border: 1px solid #dbe2d7;
+  border: 1px solid var(--line);
   background: #fff;
 }
 
@@ -439,7 +439,7 @@ html[dir=rtl] .ch-inline-actions svg {
   border: 0;
   text-align: start;
   border-inline-end: 1px solid var(--line);
-  color: #85948b;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -448,18 +448,18 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-progress button.active {
-  background: #e5efe6;
-  color: #244f40;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .gm-progress button.complete {
-  color: #2e7659;
+  color: var(--primary);
 }
 
 .gm-progress button>span {
   width: 26px;
   height: 26px;
-  border: 1px solid #ccd9cf;
+  border: 1px solid var(--line);
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -492,7 +492,7 @@ html[dir=rtl] .ch-inline-actions svg {
   border-bottom: 1px solid var(--surface-soft);
   padding: 16px 12px;
   text-align: start;
-  color: #31473b;
+  color: var(--ink);
 }
 
 .gm-property-picker button:last-child {
@@ -500,7 +500,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-property-picker button.chosen {
-  background: #eef4ed;
+  background: var(--primary-soft);
 }
 
 .gm-property-picker button>span:nth-child(2) {
@@ -517,18 +517,18 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-property-picker small {
-  color: #5c6b60;
+  color: var(--muted);
   font-size: 13px;
   margin-top: 6px;
 }
 
 .gm-record-num {
   font: italic 14px var(--font-sans);
-  color: #5d6b5a;
+  color: var(--muted);
 }
 
 .gm-property-picker svg {
-  color: #437958;
+  color: var(--primary);
   flex: none;
 }
 
@@ -548,12 +548,12 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-destinations label.chosen {
-  border-color: #94b3a1;
-  background: #f6faf4;
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .gm-destinations input {
-  accent-color: #285d4a;
+  accent-color: var(--primary);
   width: 17px;
   height: 17px;
 }
@@ -573,7 +573,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-destinations small {
   font-size: 13px;
-  color: #819085;
+  color: var(--muted);
   line-height: 1.65;
   margin-top: 5px;
 }
@@ -583,7 +583,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-validation>div {
-  border-bottom: 1px solid #e4e9e0;
+  border-bottom: 1px solid var(--line);
   padding: 17px 0;
 }
 
@@ -616,11 +616,11 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-validation p {
-  color: #668370;
+  color: var(--muted);
 }
 
 .gm-validation p a {
-  color: #295d4c;
+  color: var(--primary);
   text-decoration: underline;
 }
 
@@ -629,18 +629,18 @@ html[dir=rtl] .ch-inline-actions svg {
   gap: 10px;
   align-items: flex-start;
   font-size: 13px;
-  color: #627466;
+  color: var(--muted);
   line-height: 1.7;
 }
 
 .gm-ack {
   padding: 20px 23px;
-  background: #f4f6f2;
-  border-top: 1px solid #e5ebe2;
+  background: var(--surface-soft);
+  border-top: 1px solid var(--line);
 }
 
 .gm-ack input,.gm-check-line input {
-  accent-color: #315d4f;
+  accent-color: var(--primary);
   width: 16px;
   height: 16px;
   flex: none;
@@ -661,8 +661,8 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-success {
-  color: #2d6d4d;
-  background: #e8f2e8;
+  color: var(--primary);
+  background: var(--surface-soft);
   padding: 12px 16px;
   margin: 13px 0;
   font-size: 13px;
@@ -689,7 +689,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-result-hero svg {
-  color: #568d73;
+  color: var(--primary);
   flex: none;
 }
 
@@ -699,7 +699,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-result-hero p {
   font-size: 13px;
-  color: #809184;
+  color: var(--muted);
   line-height: 1.6;
 }
 
@@ -713,7 +713,7 @@ html[dir=rtl] .ch-inline-actions svg {
   align-items: center;
   gap: 7px 15px;
   padding: 14px 0;
-  border-bottom: 1px solid #e7ebe3;
+  border-bottom: 1px solid var(--line);
 }
 
 .gm-result-list>div:last-child {
@@ -728,7 +728,7 @@ html[dir=rtl] .ch-inline-actions svg {
 .gm-result-list small {
   grid-column: 1/-1;
   font-size: 13px;
-  color: #8a9b8e;
+  color: var(--muted);
 }
 
 .gm-market-layout {
@@ -746,13 +746,13 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-market-heading p {
-  color: #647367;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .gm-market-controls {
   padding: 16px 28px 22px;
-  border-bottom: 1px solid #e2e7df;
+  border-bottom: 1px solid var(--line);
   display: grid;
   gap: 17px;
 }
@@ -767,7 +767,7 @@ html[dir=rtl] .ch-inline-actions svg {
   border: 1px solid var(--line);
   background: #fff;
   padding: 8px 12px;
-  color: #647268;
+  color: var(--muted);
 }
 
 .gm-categories button.active {
@@ -799,9 +799,9 @@ html[dir=rtl] .ch-inline-actions svg {
   flex: none;
   width: 46px;
   height: 46px;
-  background: #e3ebe3;
-  border: 1px solid #d2dfd3;
-  color: #365e4d;
+  background: var(--primary-soft);
+  border: 1px solid var(--line);
+  color: var(--primary);
   font-size: 13px;
   font-weight: 820;
   letter-spacing: .04em;
@@ -825,18 +825,18 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-market-details>small {
   display: block;
-  color: #657365;
+  color: var(--muted);
   margin-top: 8px;
 }
 
 .gm-market-details p {
-  color: #637368;
+  color: var(--muted);
   margin: 8px 0 0;
 }
 
 .gm-market-row>svg {
   margin-top: 12px;
-  color: #9daea0;
+  color: var(--muted);
   flex: none;
 }
 
@@ -853,7 +853,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-empty h3 {
   font: 400 24px var(--font-sans);
-  color: #324e3f;
+  color: var(--ink);
 }
 
 .gm-empty p {
@@ -867,7 +867,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-setup-steps>div {
-  border-bottom: 1px solid #e9ece5;
+  border-bottom: 1px solid var(--line);
   padding: 15px 0;
   display: flex;
   gap: 11px;
@@ -876,7 +876,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-setup-steps>div>span {
   font: italic 14px var(--font-sans);
-  color: #716551;
+  color: var(--primary);
 }
 
 .gm-setup-steps b {
@@ -892,14 +892,14 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-code-title button {
-  border: 1px solid #dbe5da;
+  border: 1px solid var(--line);
   background: #fff;
   padding: 8px 10px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: #39644b;
+  color: var(--ink);
 }
 
 .gm-code-title {
@@ -918,7 +918,7 @@ html[dir=rtl] .ch-inline-actions svg {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--ink);
-  color: #dceee1;
+  color: var(--on-dark-muted);
   font: 11px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;
   padding: 25px;
   margin: 0 24px 25px;
@@ -943,12 +943,12 @@ html[dir=rtl] .ch-inline-actions svg {
   border: 1px solid var(--line);
   padding: 18px;
   background: #fff;
-  color: #345444;
+  color: var(--ink);
 }
 
 .gm-choice-row button.chosen {
-  background: #edf4ed;
-  border-color: #96b79f;
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }
 
 .gm-choice-row b {
@@ -957,7 +957,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-choice-row small {
   font-size: 13px;
-  color: #85968a;
+  color: var(--muted);
 }
 
 .gm-inner-heading {
@@ -980,7 +980,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-check-list label input {
-  accent-color: #386b50;
+  accent-color: var(--primary);
 }
 
 .gm-check-list label>span {
@@ -997,7 +997,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-check-list label small {
   font-size: 13px;
-  color: #8c9b8f;
+  color: var(--muted);
   margin-top: 4px;
 }
 
@@ -1017,7 +1017,7 @@ html[dir=rtl] .ch-inline-actions svg {
   align-items: flex-start;
   gap: 8px;
   padding: 18px 20px;
-  border: 1px solid #dce5df;
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
   text-align: start;
@@ -1025,13 +1025,13 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-plan-selector button:hover:not(:disabled) {
-  border-color: #137a3b;
+  border-color: var(--primary);
 }
 
 .gm-plan-selector button.chosen {
-  border-color: #137a3b;
-  box-shadow: 0 0 0 1px #137a3b;
-  background: #f3faf5;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--primary-soft);
 }
 
 .gm-plan-selector b {
@@ -1051,7 +1051,7 @@ html[dir=rtl] .ch-inline-actions svg {
 .gm-dns {
   margin: 20px 24px;
   padding: 19px;
-  background: #f5f7f2;
+  background: var(--surface-soft);
 }
 
 .gm-dns>strong {
@@ -1079,7 +1079,7 @@ html[dir=rtl] .ch-inline-actions svg {
   align-items: center;
   margin-bottom: 20px;
   font-size: 13px;
-  color: #5f6c62;
+  color: var(--muted);
 }
 
 .gm-integration-flow {
@@ -1100,7 +1100,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-integration-flow span {
   font: italic 16px var(--font-sans);
-  color: #586b58;
+  color: var(--muted);
 }
 
 .gm-integration-flow strong {
@@ -1127,7 +1127,7 @@ html[dir=rtl] .ch-inline-actions svg {
 
 .gm-event-grid small {
   font-size: 13px;
-  color: #657267;
+  color: var(--muted);
 }
 
 .gm-readiness {
@@ -1174,7 +1174,7 @@ html[dir=rtl] .ch-inline-actions svg {
 .gm-flow-list span {
   grid-row: 1/3;
   font: italic 17px var(--font-sans);
-  color: #806c56;
+  color: var(--primary);
 }
 
 .gm-flow-list b {
@@ -1182,7 +1182,7 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-flow-list small {
-  color: #637267;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -1226,7 +1226,7 @@ html[dir=rtl] .ch-inline-actions svg {
   position: relative;
   overflow: hidden;
   font-size: 13px;
-  color: #59675a;
+  color: var(--muted);
 }
 
 .gm-media-thumb img {
@@ -1239,7 +1239,7 @@ html[dir=rtl] .ch-inline-actions svg {
   position: absolute;
   bottom: 14px;
   inset-inline-start: 12px;
-  background: rgba(22,43,34,.75);
+  background: #04211ebf;
   color: #fff;
   font-size: 13px;
   letter-spacing: .09em;
@@ -1271,12 +1271,12 @@ html[dir=rtl] .ch-inline-actions svg {
 }
 
 .gm-media-actions button {
-  border: 1px solid #e2e8e0;
+  border: 1px solid var(--line);
   background: #fff;
   padding: 8px;
   display: grid;
   place-items: center;
-  color: #4d6b55;
+  color: var(--muted);
 }
 
 html[dir="rtl"] .gm-property-picker button,html[dir="rtl"] .gm-progress button {
@@ -1390,7 +1390,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 .gm-report-lead {
   display: grid;
   grid-template-columns: 1.25fr .75fr;
-  background: #243e36;
+  background: var(--forest);
   color: #fff;
   margin-bottom: 22px;
 }
@@ -1408,7 +1408,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 }
 
 .gm-report-lead .px-overline {
-  color: #b5c4af;
+  color: var(--on-dark-muted);
 }
 
 .gm-report-lead strong {
@@ -1419,12 +1419,12 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 
 .gm-report-lead p,.gm-report-lead small {
   font-size: 13px;
-  color: #bbd0bf;
+  color: var(--on-dark-muted);
 }
 
 .gm-report-lead span {
   font-size: 13px;
-  color: #bdccb9;
+  color: var(--on-dark-muted);
   letter-spacing: .06em;
 }
 
@@ -1433,7 +1433,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 }
 
 .gm-flow-list a {
-  color: #335b48;
+  color: var(--primary);
 }
 
 .gm-flow-list a b {
@@ -1481,7 +1481,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
   gap: 8px;
   align-items: center;
   font-size: 13px;
-  color: #5b7564;
+  color: var(--muted);
 }
 
 .gm-amenities input {
@@ -1521,7 +1521,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
   padding: 15px 0;
   margin-block-end: 24px;
   font-size: 13px;
-  color: #56705f;
+  color: var(--muted);
 }
 
 .gm-inventory-table tr.px-listing-row {
@@ -1545,7 +1545,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 .gm-record-note {
   padding: 10px 23px;
   font-size: 13px;
-  color: #5b6d61;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
@@ -1595,7 +1595,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
   border-radius: 12px;
   background: #fff8e8;
   color: #5c4110;
-  box-shadow: 0 12px 32px rgb(6 40 32 / 18%);
+  box-shadow: 0 12px 32px #04211e2e;
 }
 .gm-live-notice p { margin: 0; overflow-wrap: anywhere; }
 .gm-live-notice button { flex: none; min-block-size: 44px; padding-inline: 12px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
@@ -1676,20 +1676,20 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
   justify-content: center;
   gap: 16px;
   padding: 32px;
-  background: #edf1e9;
+  background: var(--surface-soft);
   min-width: 0;
 }
 
 .gm-empty-media h2 {
   font: 400 30px/1.2 var(--font-sans);
-  color: #294a3b;
+  color: var(--ink);
   margin: 0;
 }
 
 .gm-empty-media p {
   font-size: 13px;
   line-height: 1.7;
-  color: #647c6c;
+  color: var(--muted);
   max-width: 380px;
   margin: 0;
 }
@@ -1725,7 +1725,7 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
 
 .gm-validation-head small {
   font-size: 13px;
-  color: #657869;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
@@ -1858,9 +1858,9 @@ html[dir="rtl"] .gm-market-row>svg,html[dir="rtl"] .gm-channel-table a>svg {
   position: sticky;
   bottom: 12px;
   background: #fff;
-  border: 1px solid #c8d5c7;
+  border: 1px solid var(--line);
   padding: 14px;
-  box-shadow: 0 3px 14px #263f3710;
+  box-shadow: 0 3px 14px #04211e10;
   z-index: 8;
   margin-block-start: 22px;
 }

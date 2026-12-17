@@ -1,6 +1,6 @@
 import {modeText} from './live-copy';
-/** Working public identity: preserve the supplied logo; final naming requires approval. */
-export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp',logoOnDark:'/site/aqarpro-logo-dark.webp'};
+/** Brand guidelines v1.0: the bilingual logo, its reverse version for dark backgrounds, and the pin where the full logo would be under 140px wide. */
+export const publicBrand={name:'AqarPro',logoAlt:'AqarPro',logo:'/site/aqarpro-logo.webp',logoOnDark:'/site/aqarpro-logo-dark.webp',icon:'/site/icon-192.png'};
 export type MarketingLocale='en'|'ar';
 export type Bilingual=readonly [string,string];
 export const pick=(locale:string,value:Bilingual)=>modeText(value[0],value[1],locale==='ar');

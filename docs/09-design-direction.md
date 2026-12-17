@@ -1,5 +1,7 @@
 # Design direction — Atelier / MaxPro v2
 
+> Colours, fonts and logo here were replaced by the AqarPro brand guidelines on 2026-12-17: see `docs/02-design-system.md`.
+
 ## What we rejected from starter v1
 
 - Repetitive grids of rounded KPI cards for every functional page.

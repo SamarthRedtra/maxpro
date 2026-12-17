@@ -19,6 +19,6 @@ for(const locale of ['en','ar']){
  });
 }
 test('public experience: every focused image matches recorded genuine capture provenance',async()=>{
- const root=resolve('public/product/stories'),manifest=JSON.parse(readFileSync(`${root}/provenance.json`,'utf8'));expect(manifest.baseline).toBe('cf0b187aec5cf7b804b0152b771e829d8f42c72a');expect(manifest.records).toHaveLength(20);
+ const root=resolve('public/product/stories'),manifest=JSON.parse(readFileSync(`${root}/provenance.json`,'utf8'));expect(manifest.baseline).toBe('49ad09da92ce60984982923dfa65e4385c362a35');expect(manifest.records).toHaveLength(20);
  for(const record of manifest.records){expect(createHash('sha256').update(readFileSync(`${root}/${record.file}`)).digest('hex')).toBe(record.sha256);expect(record.route).toMatch(/^\/workspace\//);expect(record.crop.width).toBeGreaterThan(200);expect(record.crop.height).toBeGreaterThan(200);expect(record.method).toContain('No drawing or compositing');}
 });

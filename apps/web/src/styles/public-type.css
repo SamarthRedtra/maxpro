@@ -1,0 +1,30 @@
+/* Type roles on the public website (brand guidelines v1.0, "Type sizes"). One place for every heading size;
+   the page stylesheets only place and colour them. Sizes are tokens in tokens.css. */
+.mk-site :is(h1,h2,h3),.ag-entry :is(h1,h2),
+:is(.px-public-heading,.px-public-detail-title) h1,
+:is(.px-property-editorial,.px-section-intro,.px-info-editorial,.fx-agency-description,.fx-agency-profile) h2,
+:is(.px-public-card-copy,.px-public-enquiry) h3 {font-family:var(--font-sans);line-height:1.2;letter-spacing:-.02em;}
+
+.mk-site h1,.px-public-heading h1 {font-size:var(--type-h1);font-weight:700;line-height:1.15;}
+.mk-site h2,.ag-entry :is(h1,h2),.px-info-editorial h2 {font-size:var(--type-h2);font-weight:600;}
+.mk-site h3,
+:is(.px-property-editorial,.px-section-intro,.fx-agency-description,.fx-agency-profile) h2,
+:is(.px-public-card-copy,.px-public-enquiry) h3,
+/* Card and sub-section titles that are h2 in the outline. */
+.mk-site :is(.mk-plan,.mk-platform-ledger,.mk-honest-note,.mk-contact-form,.mk-feature-chapters,.mk-agency-day,.mk-integration-heading,.mk-resource-notes,.mk-ai-entry-guide,.mk-road-areas,.mx-feature-proof,.hx-pair,.hx-none) h2 {font-size:var(--type-h3);font-weight:600;letter-spacing:-.01em;}
+
+/* Listing pages: the title is often long and the homes must stay in view, so it uses the section size. */
+.mk-site .hx-results>h1,.px-public-detail-title h1 {font-size:var(--type-h2);font-weight:700;line-height:1.2;}
+
+/* Titles inside dense lists: body size, told apart by weight and not by an extra size. */
+.mk-site :is(.hx-quick,.hx-agencies,.hx-guides,.hx-list,.mx-crm-steps,.mk-road-agents) h3 {font-size:var(--type-lead);line-height:1.5;letter-spacing:0;}
+
+/* Small label above a heading. */
+.mk-site .mk-label {font-size:14px;font-weight:600;line-height:1.6;letter-spacing:.1em;text-transform:uppercase;}
+.mx-ai .mk-assistance-example .mk-label {font-size:var(--type-lead);letter-spacing:0;text-transform:none;}
+
+/* Arabic: Cairo, same sizes, line height 1.6, no letter spacing. */
+:lang(ar) .mk-site :is(h1,h2,h3,p,.mk-label),:lang(ar) .ag-entry :is(h1,h2),
+:lang(ar) :is(.px-public-heading,.px-public-detail-title) h1,
+:lang(ar) :is(.px-property-editorial,.px-section-intro,.px-info-editorial,.fx-agency-description,.fx-agency-profile) h2,
+:lang(ar) :is(.px-public-card-copy,.px-public-enquiry) h3 {line-height:1.6;letter-spacing:0;}

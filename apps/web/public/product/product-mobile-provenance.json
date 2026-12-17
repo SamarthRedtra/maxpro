@@ -1,6 +1,7 @@
 {
-  "source": "Actual Phase 19 production workspace; fictional records; utility assistant launcher omitted for unobstructed evidence, workflow styling untouched",
-  "baseline": "cf0b187aec5cf7b804b0152b771e829d8f42c72a",
+  "source": "Actual production build of the workspace; fictional records; utility assistant launcher omitted for unobstructed evidence, workflow styling untouched",
+  "baseline": "49ad09da92ce60984982923dfa65e4385c362a35",
+  "change": "0032-brand-guidelines, applied on top of the baseline",
   "screens": [
     {
       "locale": "en",
@@ -11,7 +12,7 @@
         "height": 812
       },
       "file": "en-dashboard-mobile.webp",
-      "sha256": "1ca818a856e3113883e0d103d5e15b1fd2617794156c9bf6a7da99c5ef45a646"
+      "sha256": "5087ebc3a3dbbeb2faf986b0414d7a17e64722d93b7d94c0e3eec3e962a3a5fd"
     },
     {
       "locale": "en",
@@ -22,7 +23,7 @@
         "height": 812
       },
       "file": "en-inventory-mobile.webp",
-      "sha256": "55076293ddc4f172839f6a2c9ef899cf92ec63323bd6ae4111b5e9948015ee68"
+      "sha256": "886eb65399ee5666941706549dfd6ea082c88cf709c9bc88dc5874f733ed3f3e"
     },
     {
       "locale": "en",
@@ -33,7 +34,7 @@
         "height": 812
       },
       "file": "en-editor-mobile.webp",
-      "sha256": "5080bd3f1ea77d8d567495dc857df162398a5215d4083480cbebdb929fe783b5"
+      "sha256": "437bbedd7511f714eeb7922e2923dab6e472d9d229e1d59c2bac2c915164516e"
     },
     {
       "locale": "en",
@@ -44,7 +45,7 @@
         "height": 812
       },
       "file": "en-media-mobile.webp",
-      "sha256": "f096d29ed6f6f09ef1e41bd37416904e8c72c3c52dd5490b74824d65bfe10438"
+      "sha256": "b08e22f8448c2f60fac8071e09cc7dc1c13b6d3b454d7015b87be50079bf2758"
     },
     {
       "locale": "en",
@@ -55,7 +56,7 @@
         "height": 812
       },
       "file": "en-publish-mobile.webp",
-      "sha256": "3c075c634ee73e0ba5afc064dd547ed3204a23edba8070b2aab1ceb9efe016bd"
+      "sha256": "611d21ee7f38926b6fc8f7e1f98bfb48de8f98692c0e0893c0e517b2b1fdae70"
     },
     {
       "locale": "en",
@@ -66,7 +67,7 @@
         "height": 812
       },
       "file": "en-review-mobile.webp",
-      "sha256": "3c075c634ee73e0ba5afc064dd547ed3204a23edba8070b2aab1ceb9efe016bd"
+      "sha256": "611d21ee7f38926b6fc8f7e1f98bfb48de8f98692c0e0893c0e517b2b1fdae70"
     },
     {
       "locale": "en",
@@ -77,7 +78,7 @@
         "height": 812
       },
       "file": "en-leads-mobile.webp",
-      "sha256": "cd20c8a737bb77bc15ad0be18ec6e8aea143b28c021b41b4ae8c308228e39953"
+      "sha256": "04fb3646a552f2efe756e93af6192376144970303277a764f42e3d93a7319153"
     },
     {
       "locale": "en",
@@ -88,7 +89,7 @@
         "height": 812
       },
       "file": "en-inbox-mobile.webp",
-      "sha256": "a8e17e3416f5d5418ac8ef0f1a75d87b7e1170b03f0bc9547e08ff6f10f6ee44"
+      "sha256": "31507a162c4b3d9e875b37f284c3d8e6ce6e2bdc69b33e2f63364c0371d6bc5a"
     },
     {
       "locale": "en",
@@ -99,7 +100,7 @@
         "height": 812
       },
       "file": "en-campaign-mobile.webp",
-      "sha256": "802ce8a1db44e3e33148ec513833c36bc151f189636fc152ab8dc13d3c3347e4"
+      "sha256": "7b00056914fa7bd06b7aa5a86a1cdedaf9075accbecfb6680718ab11fcebb748"
     },
     {
       "locale": "en",
@@ -110,7 +111,7 @@
         "height": 812
       },
       "file": "en-assistance-mobile.webp",
-      "sha256": "7e5644997d329c5abdf7498f8391b8b401d00b52f5a45ad38bf5c1344ea92c06"
+      "sha256": "457c6ba0d069b835fb1e39342ed9b6ee85d4b3651d538769398a9c47a3ea7efb"
     },
     {
       "locale": "ar",
@@ -121,7 +122,7 @@
         "height": 812
       },
       "file": "ar-dashboard-mobile.webp",
-      "sha256": "e45c39ce616f0a94277a2d2d356a7aebb78d4b5208a3a187b6dbaa21e6d54f71"
+      "sha256": "36b9c1d4a5d80be29b709bb95a75942ba91f8f5a6802b220ec8435661b23adfc"
     },
     {
       "locale": "ar",
@@ -132,7 +133,7 @@
         "height": 812
       },
       "file": "ar-inventory-mobile.webp",
-      "sha256": "9b3ede12fc4bf5994c44bc3c6c4bc62f92b4787254efe2ef61d557a57538a99f"
+      "sha256": "fef316d2ad25ebcb321f9be1b6d2beee6dc60e947d7bc16f33e58a1e22b73ebf"
     },
     {
       "locale": "ar",
@@ -143,7 +144,7 @@
         "height": 812
       },
       "file": "ar-editor-mobile.webp",
-      "sha256": "9d6586247f78c521a6da0daecc07f0fae77bdf0dae7b333ffe5d8aeba9af1137"
+      "sha256": "ccb70a1ea0c65d375528926a2af7b6f35c9731d66c22dd241bfe3de2bb986e3d"
     },
     {
       "locale": "ar",
@@ -154,7 +155,7 @@
         "height": 812
       },
       "file": "ar-media-mobile.webp",
-      "sha256": "4d6a267bac7666a4be78b2888d3acbb527c6d7326d71524bd160ac1d02e9bb0a"
+      "sha256": "a79729fff353a56f3dc1cfc7d3ea3a79ec5dee6355948ea97d11f2383b677cc7"
     },
     {
       "locale": "ar",
@@ -165,7 +166,7 @@
         "height": 812
       },
       "file": "ar-publish-mobile.webp",
-      "sha256": "2812efc6a46d58bb23a02044fe0f99ea32de353fb001d085dcfd9b5304feac76"
+      "sha256": "4011d67365a1561b5bf15590fa3c86d62d89ce651eb07da4934627ea6dc332ca"
     },
     {
       "locale": "ar",
@@ -176,7 +177,7 @@
         "height": 812
       },
       "file": "ar-review-mobile.webp",
-      "sha256": "2812efc6a46d58bb23a02044fe0f99ea32de353fb001d085dcfd9b5304feac76"
+      "sha256": "4011d67365a1561b5bf15590fa3c86d62d89ce651eb07da4934627ea6dc332ca"
     },
     {
       "locale": "ar",
@@ -187,7 +188,7 @@
         "height": 812
       },
       "file": "ar-leads-mobile.webp",
-      "sha256": "8fbcfc64432e9c46a566b5135dd379d2f9904e53284f20c0eb96fa604cc221e4"
+      "sha256": "54a7ac938152813b4b0ef082a749ccec3d0883b58653df6651f2218b32b979a0"
     },
     {
       "locale": "ar",
@@ -198,7 +199,7 @@
         "height": 812
       },
       "file": "ar-inbox-mobile.webp",
-      "sha256": "46b4b140c5a64a7fd13d747125caf7253e9161cf50851017cadedb69c97ed332"
+      "sha256": "643e15f77ab5e840699bd676f44fcf751aba7b98f399b8a9131fc7729180cc9d"
     },
     {
       "locale": "ar",
@@ -209,7 +210,7 @@
         "height": 812
       },
       "file": "ar-campaign-mobile.webp",
-      "sha256": "c625ff15a74c92e4eb3da7c59793d16622b827d704a1ab5dc225f4d25c7f5319"
+      "sha256": "00809b2ad828a3e48b95d368855d9e424d6798dff5c2f2f2c4f28f1cf9df7ca6"
     },
     {
       "locale": "ar",
@@ -220,7 +221,7 @@
         "height": 812
       },
       "file": "ar-assistance-mobile.webp",
-      "sha256": "c1f36585f7874798691315912e9be7b7dd42e341e4c8202ae59564036dd99905"
+      "sha256": "be3965205226f154966c62df8a47f1311b64c74a690f00cda29c8f3d66460d84"
     }
   ]
 }

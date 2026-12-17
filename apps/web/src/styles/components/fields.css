@@ -21,7 +21,7 @@
 
 .px-form-actions span,.px-form-actions p {
   font-size: 13px;
-  color: #5b7b60;
+  color: var(--muted);
 }
 
 .px-copy-grid {
@@ -34,8 +34,8 @@
 .px-form-feedback {
   font-size: 13px;
   line-height: 1.7;
-  color: #477553;
-  background: #eaf2e9;
+  color: var(--primary);
+  background: var(--surface-soft);
   padding: 11px 13px;
 }
 
@@ -124,7 +124,7 @@ select.ui-native-select {
   min-height: 41px;
   flex: 1;
   min-width: 150px;
-  color: #89968d;
+  color: var(--muted);
 }
 
 .px-search input {
@@ -203,7 +203,7 @@ select.ui-native-select {
   background: #fff;
   border: 1px solid var(--line);
   padding: 12px 14px;
-  color: #32473c;
+  color: var(--ink);
   font-size: 13px;
   min-width: 200px;
   flex: 1;

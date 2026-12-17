@@ -1,10 +1,11 @@
 {
-  "baseline": "cf0b187aec5cf7b804b0152b771e829d8f42c72a",
+  "baseline": "49ad09da92ce60984982923dfa65e4385c362a35",
+  "change": "0032-brand-guidelines, applied on top of the baseline",
   "records": [
     {
       "file": "en-dashboard-detail.webp",
       "source": "en-dashboard.webp",
-      "sourceSha256": "52914633a64fc4b16ed66cca530cb97419e42190e69fe449a4399633d00f6442",
+      "sourceSha256": "7a5ae4349ad4c5b57e88bc617475184c35eac5e356256a5ebdd5e0a67df11bb4",
       "rectangle": {
         "left": 248,
         "top": 64,
@@ -16,7 +17,7 @@
     {
       "file": "en-editor-detail.webp",
       "source": "en-editor.webp",
-      "sourceSha256": "8ff02f6310568f8ab136de028dc243063137c27a43a149ca8af086e3e6bcab0b",
+      "sourceSha256": "d3c632712b2005fbf9a5389dd42e28dc2aee06b989c938537f7b90de376bb777",
       "rectangle": {
         "left": 288,
         "top": 302,
@@ -28,7 +29,7 @@
     {
       "file": "en-publish-detail.webp",
       "source": "en-publish.webp",
-      "sourceSha256": "50d4824371b9ba1376953f59c44b7a12411ceb86a99e3326216f08f48b7a70e8",
+      "sourceSha256": "f404622538d7075ae18012788c34883589458ebee01c3535f0d4ef3bc8b95eb0",
       "rectangle": {
         "left": 272,
         "top": 80,
@@ -40,7 +41,7 @@
     {
       "file": "en-review-detail.webp",
       "source": "en-review.webp",
-      "sourceSha256": "50d4824371b9ba1376953f59c44b7a12411ceb86a99e3326216f08f48b7a70e8",
+      "sourceSha256": "f404622538d7075ae18012788c34883589458ebee01c3535f0d4ef3bc8b95eb0",
       "rectangle": {
         "left": 272,
         "top": 80,
@@ -52,7 +53,7 @@
     {
       "file": "en-leads-detail.webp",
       "source": "en-leads.webp",
-      "sourceSha256": "0e600674b09b0de87c50dc2109ecb548e4d243146d895b890439d890cd159b9e",
+      "sourceSha256": "164c7dc662467840e3cf637264f3b0911697669eff8eee5ae2a24b1562577da4",
       "rectangle": {
         "left": 248,
         "top": 64,
@@ -64,7 +65,7 @@
     {
       "file": "en-inbox-detail.webp",
       "source": "en-inbox.webp",
-      "sourceSha256": "237a676ff1a0f77ba6e7d9333cced9c33e2b36510bf72b1ce9753cad70666bee",
+      "sourceSha256": "e3a6b1b5b3f7409c1b24675080bac8e27c4b8990107cb23656b42ff90d2341fa",
       "rectangle": {
         "left": 248,
         "top": 64,
@@ -76,7 +77,7 @@
     {
       "file": "en-campaign-detail.webp",
       "source": "en-campaign.webp",
-      "sourceSha256": "23778afc802e09858985df44ee3f4e863ce64663a1ba43f9953b148c5d9b5ccc",
+      "sourceSha256": "38bc073924b5caed2c0d09fbbf4b46155c014b24e238f15624c4345feaff0221",
       "rectangle": {
         "left": 272,
         "top": 80,
@@ -88,7 +89,7 @@
     {
       "file": "en-assistance-detail.webp",
       "source": "en-assistance.webp",
-      "sourceSha256": "0d0029675b84d54333d39d5bdf618595636c4f3db3764314681399390e7e6e03",
+      "sourceSha256": "141f244fdd637c89680d46be70739e45aff0d0a20909781b5fcca2c638e63cbf",
       "rectangle": {
         "left": 880,
         "top": 0,
@@ -100,7 +101,7 @@
     {
       "file": "en-dashboard-detail-mobile.webp",
       "source": "en-dashboard-mobile.webp",
-      "sourceSha256": "1ca818a856e3113883e0d103d5e15b1fd2617794156c9bf6a7da99c5ef45a646",
+      "sourceSha256": "5087ebc3a3dbbeb2faf986b0414d7a17e64722d93b7d94c0e3eec3e962a3a5fd",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -112,7 +113,7 @@
     {
       "file": "en-editor-detail-mobile.webp",
       "source": "en-editor-mobile.webp",
-      "sourceSha256": "5080bd3f1ea77d8d567495dc857df162398a5215d4083480cbebdb929fe783b5",
+      "sourceSha256": "437bbedd7511f714eeb7922e2923dab6e472d9d229e1d59c2bac2c915164516e",
       "rectangle": {
         "left": 16,
         "top": 311,
@@ -124,31 +125,31 @@
     {
       "file": "en-publish-detail-mobile.webp",
       "source": "en-publish-mobile.webp",
-      "sourceSha256": "3c075c634ee73e0ba5afc064dd547ed3204a23edba8070b2aab1ceb9efe016bd",
+      "sourceSha256": "611d21ee7f38926b6fc8f7e1f98bfb48de8f98692c0e0893c0e517b2b1fdae70",
       "rectangle": {
         "left": 16,
-        "top": 79,
+        "top": 80,
         "width": 343,
-        "height": 733
+        "height": 732
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "en-review-detail-mobile.webp",
       "source": "en-review-mobile.webp",
-      "sourceSha256": "3c075c634ee73e0ba5afc064dd547ed3204a23edba8070b2aab1ceb9efe016bd",
+      "sourceSha256": "611d21ee7f38926b6fc8f7e1f98bfb48de8f98692c0e0893c0e517b2b1fdae70",
       "rectangle": {
         "left": 16,
-        "top": 79,
+        "top": 80,
         "width": 343,
-        "height": 733
+        "height": 732
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "en-leads-detail-mobile.webp",
       "source": "en-leads-mobile.webp",
-      "sourceSha256": "cd20c8a737bb77bc15ad0be18ec6e8aea143b28c021b41b4ae8c308228e39953",
+      "sourceSha256": "04fb3646a552f2efe756e93af6192376144970303277a764f42e3d93a7319153",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -160,7 +161,7 @@
     {
       "file": "en-inbox-detail-mobile.webp",
       "source": "en-inbox-mobile.webp",
-      "sourceSha256": "a8e17e3416f5d5418ac8ef0f1a75d87b7e1170b03f0bc9547e08ff6f10f6ee44",
+      "sourceSha256": "31507a162c4b3d9e875b37f284c3d8e6ce6e2bdc69b33e2f63364c0371d6bc5a",
       "rectangle": {
         "left": 0,
         "top": 0,
@@ -172,19 +173,19 @@
     {
       "file": "en-campaign-detail-mobile.webp",
       "source": "en-campaign-mobile.webp",
-      "sourceSha256": "802ce8a1db44e3e33148ec513833c36bc151f189636fc152ab8dc13d3c3347e4",
+      "sourceSha256": "7b00056914fa7bd06b7aa5a86a1cdedaf9075accbecfb6680718ab11fcebb748",
       "rectangle": {
         "left": 16,
-        "top": 79,
+        "top": 80,
         "width": 343,
-        "height": 733
+        "height": 732
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-dashboard-detail.webp",
       "source": "ar-dashboard.webp",
-      "sourceSha256": "15f91a4ccc4c3b14ac094951bcc5a87bab413f084d118592fc3b165d4f85f212",
+      "sourceSha256": "d4dc844bd01cc7199d037717e52f2befd2f4a0fbd9079e28d99cfd9578ed5399",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -196,7 +197,7 @@
     {
       "file": "ar-editor-detail.webp",
       "source": "ar-editor.webp",
-      "sourceSha256": "eb36c001ba21c418de14cbf505f12d277ed6996f7b7cc8ec7488866df0498b6e",
+      "sourceSha256": "bbdfe1d291252e0bded1813315831281de8871efb70ef11afb2a4e5053ef8f14",
       "rectangle": {
         "left": 296,
         "top": 311,
@@ -208,31 +209,31 @@
     {
       "file": "ar-publish-detail.webp",
       "source": "ar-publish.webp",
-      "sourceSha256": "37fc1b900688c424c9bf813f050304eb9fd4a263a69dd416c5880fee87dde070",
+      "sourceSha256": "f0238b2137119b1c4ac1da0d784266f620183377529e874bbe97be5a81be45ff",
       "rectangle": {
         "left": 24,
-        "top": 80,
+        "top": 79,
         "width": 1144,
-        "height": 920
+        "height": 921
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-review-detail.webp",
       "source": "ar-review.webp",
-      "sourceSha256": "37fc1b900688c424c9bf813f050304eb9fd4a263a69dd416c5880fee87dde070",
+      "sourceSha256": "f0238b2137119b1c4ac1da0d784266f620183377529e874bbe97be5a81be45ff",
       "rectangle": {
         "left": 24,
-        "top": 80,
+        "top": 79,
         "width": 1144,
-        "height": 920
+        "height": 921
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-leads-detail.webp",
       "source": "ar-leads.webp",
-      "sourceSha256": "0110c8970f636129ad81b0a72bc9fed2f5c6d0f33c9301877272763d22debfaf",
+      "sourceSha256": "0312a65656ed1e322bf13648a53378bc21e6623ea52d94c4293bf01ae5a383ad",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -244,7 +245,7 @@
     {
       "file": "ar-inbox-detail.webp",
       "source": "ar-inbox.webp",
-      "sourceSha256": "af77ec335eb61ee8c762235ded1a6836be7909e44ca9efc0f5e8473dd027662b",
+      "sourceSha256": "b43b504b4875a59ace2b196a11dd6a998954d245e90a55a792eec63c9b6b9ed6",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -256,19 +257,19 @@
     {
       "file": "ar-campaign-detail.webp",
       "source": "ar-campaign.webp",
-      "sourceSha256": "31a2c9fb1e043a5b265a132767f552e1bd767546ab3ed590f6d1bebca6b3fe40",
+      "sourceSha256": "a294a5bcdf32dff425a03486a648aca9b7281b504e6b959845739a2ca03871b6",
       "rectangle": {
         "left": 24,
-        "top": 80,
+        "top": 79,
         "width": 1144,
-        "height": 920
+        "height": 921
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-assistance-detail.webp",
       "source": "ar-assistance.webp",
-      "sourceSha256": "00d3ac563cbf05a6d489aaaee61b977c4e2afe954807c50b98db3dea912f408b",
+      "sourceSha256": "314d95d915b67b82dbe7eceeb09e98b5f2296b909c92b03b58e91a0fc5e72d84",
       "rectangle": {
         "left": 0,
         "top": 0,
@@ -280,7 +281,7 @@
     {
       "file": "ar-dashboard-detail-mobile.webp",
       "source": "ar-dashboard-mobile.webp",
-      "sourceSha256": "e45c39ce616f0a94277a2d2d356a7aebb78d4b5208a3a187b6dbaa21e6d54f71",
+      "sourceSha256": "36b9c1d4a5d80be29b709bb95a75942ba91f8f5a6802b220ec8435661b23adfc",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -292,43 +293,43 @@
     {
       "file": "ar-editor-detail-mobile.webp",
       "source": "ar-editor-mobile.webp",
-      "sourceSha256": "9d6586247f78c521a6da0daecc07f0fae77bdf0dae7b333ffe5d8aeba9af1137",
+      "sourceSha256": "ccb70a1ea0c65d375528926a2af7b6f35c9731d66c22dd241bfe3de2bb986e3d",
       "rectangle": {
         "left": 16,
-        "top": 286,
+        "top": 309,
         "width": 343,
-        "height": 526
+        "height": 503
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-publish-detail-mobile.webp",
       "source": "ar-publish-mobile.webp",
-      "sourceSha256": "2812efc6a46d58bb23a02044fe0f99ea32de353fb001d085dcfd9b5304feac76",
+      "sourceSha256": "4011d67365a1561b5bf15590fa3c86d62d89ce651eb07da4934627ea6dc332ca",
       "rectangle": {
         "left": 16,
-        "top": 80,
+        "top": 79,
         "width": 343,
-        "height": 732
+        "height": 733
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-review-detail-mobile.webp",
       "source": "ar-review-mobile.webp",
-      "sourceSha256": "2812efc6a46d58bb23a02044fe0f99ea32de353fb001d085dcfd9b5304feac76",
+      "sourceSha256": "4011d67365a1561b5bf15590fa3c86d62d89ce651eb07da4934627ea6dc332ca",
       "rectangle": {
         "left": 16,
-        "top": 80,
+        "top": 79,
         "width": 343,
-        "height": 732
+        "height": 733
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     },
     {
       "file": "ar-leads-detail-mobile.webp",
       "source": "ar-leads-mobile.webp",
-      "sourceSha256": "8fbcfc64432e9c46a566b5135dd379d2f9904e53284f20c0eb96fa604cc221e4",
+      "sourceSha256": "54a7ac938152813b4b0ef082a749ccec3d0883b58653df6651f2218b32b979a0",
       "rectangle": {
         "left": 0,
         "top": 64,
@@ -340,7 +341,7 @@
     {
       "file": "ar-inbox-detail-mobile.webp",
       "source": "ar-inbox-mobile.webp",
-      "sourceSha256": "46b4b140c5a64a7fd13d747125caf7253e9161cf50851017cadedb69c97ed332",
+      "sourceSha256": "643e15f77ab5e840699bd676f44fcf751aba7b98f399b8a9131fc7729180cc9d",
       "rectangle": {
         "left": 0,
         "top": 0,
@@ -352,12 +353,12 @@
     {
       "file": "ar-campaign-detail-mobile.webp",
       "source": "ar-campaign-mobile.webp",
-      "sourceSha256": "c625ff15a74c92e4eb3da7c59793d16622b827d704a1ab5dc225f4d25c7f5319",
+      "sourceSha256": "00809b2ad828a3e48b95d368855d9e424d6798dff5c2f2f2c4f28f1cf9df7ca6",
       "rectangle": {
         "left": 16,
-        "top": 80,
+        "top": 79,
         "width": 343,
-        "height": 732
+        "height": 733
       },
       "transformation": "Exact crop and WebP encoding of actual current app; no synthesized interface"
     }

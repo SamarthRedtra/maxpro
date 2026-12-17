@@ -4,11 +4,13 @@ import {modeText} from '@/lib/live-copy';
 import {isFrappeMode} from '@/lib/data-mode';
 import {ArrowLeft,ArrowRight,Bell,ChartColumn,House,Inbox,LayoutDashboard,Menu,Megaphone,PanelLeftClose,PanelLeftOpen,Settings,X} from 'lucide-react';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import {Suspense,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {useLocale} from 'next-intl';
 import {usePathname,useSearchParams} from 'next/navigation';
 import {Link} from '@/i18n/navigation';
 import {BrandMark,LanguageLink} from '@/components/marketing/site-header';
+import {publicBrand} from '@/lib/marketing-content';
 import {PermissionSurface} from '@/components/gemini/organization-workspace';
 import {useGeminiDemo} from '@/components/gemini/demo-provider';
 import {usePrototypeCopy} from '@/components/prototype/use-prototype-copy';
@@ -73,7 +75,7 @@ export function WorkspaceShell({children}:{children:React.ReactNode}){
  return <div className={`prototype-shell ${collapsed?'sidebar-collapsed':''}`}>
   {open&&<button className="sidebar-scrim" onClick={()=>setOpen(false)} aria-label={copy('Close navigation')}/>}
   <aside ref={sidebar} onTransitionEnd={e=>{if(open&&e.target===e.currentTarget&&e.propertyName==='transform'&&!sidebar.current?.contains(document.activeElement))sidebar.current?.querySelector<HTMLButtonElement>('.mobile-close')?.focus();}} id="workspace-sidebar" style={open?{visibility:'visible'}:undefined} className={`prototype-sidebar ${open?'is-open':''}`} role={open?'dialog':undefined} aria-modal={open?true:undefined} aria-label={t('Agency navigation','تنقل الوكالة')}>
-   <div className="workspace-sidebar-header"><Link href="/" className="workspace-brand" aria-label="AqarPro"><span className="ws-full-brand"><BrandMark/></span><House className="ws-compact-brand" size={25}/></Link><button className="mobile-close" onClick={()=>setOpen(false)} aria-label={copy('Close navigation')}><X size={20}/></button></div>
+   <div className="workspace-sidebar-header"><Link href="/" className="workspace-brand" aria-label="AqarPro"><span className="ws-full-brand"><BrandMark/></span><Image className="ws-compact-brand" src={publicBrand.icon} alt="" width={36} height={36}/></Link><button className="mobile-close" onClick={()=>setOpen(false)} aria-label={copy('Close navigation')}><X size={20}/></button></div>
    <div className="agency-identity" title={agency}><span className="agency-monogram" aria-hidden="true">{(office?'AqarPro Staff':organization.name).split(' ').map(w=>w[0]).slice(0,2).join('')}</span><span className="ws-agency-name"><strong>{agency}</strong><small>{office?t('Staff','الفريق'):isFrappeMode?t(...liveTypes[organization.type]):t('Agency · Demo organization','مساحة وكالة تجريبية')}</small></span></div>
    <nav id="workspace-navigation" className="prototype-nav" aria-label={t('Workspace navigation','التنقل في مساحة العمل')}><div className="prototype-nav-group"><div className="prototype-nav-heading">{t('Workspace','مساحة عملك')}</div>{links.map(item=><Link key={item.href} href={item.href} onClick={()=>setOpen(false)} aria-label={item.name[ar?1:0]} aria-current={current.href===item.href?'page':undefined} className={`prototype-nav-item ${current.href===item.href?'is-current':''}`}><item.icon size={20} strokeWidth={1.8}/><span className="ws-nav-label">{item.name[ar?1:0]}</span><span className="ws-nav-tooltip" aria-hidden="true">{item.name[ar?1:0]}</span>{current.href===item.href&&<span className="prototype-nav-indicator"/>}</Link>)}</div></nav>
    <div className="prototype-nav-footer"><button type="button" className="ws-collapse" aria-expanded={!collapsed} aria-controls="workspace-navigation" aria-label={t(collapsed?'Expand sidebar':'Collapse sidebar',collapsed?'توسيع الشريط الجانبي':'طي الشريط الجانبي')} title={t(collapsed?'Expand sidebar':'Collapse sidebar',collapsed?'توسيع الشريط الجانبي':'طي الشريط الجانبي')} onClick={toggleCollapse}>{collapsed?<PanelLeftOpen size={20}/>:<PanelLeftClose size={20}/>}<span>{t('Collapse sidebar','طي الشريط الجانبي')}</span></button><Link href={isFrappeMode?'/account':'/sign-in'} className="sidebar-website-link" aria-label={leave} title={leave}>{ar?<ArrowRight size={17}/>:<ArrowLeft size={17}/>}<span className="ws-nav-label">{leave}</span></Link>{!isFrappeMode&&<span className="demo-environment"><span className="demo-dot"/><span className="ws-nav-label">{t('Fictional agency workspace','النموذج التفاعلي فقط')}</span></span>}</div>

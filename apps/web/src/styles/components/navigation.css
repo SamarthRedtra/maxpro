@@ -12,12 +12,12 @@ html[dir="rtl"] .prototype-main .lucide-arrow-left { transform:scaleX(-1); }
 .px-toggle-group button {
   padding: 0 12px;
   background: white;
-  color: #87968d;
+  color: var(--muted);
   border: 0;
 }
 
 .px-toggle-group button.active {
-  background: #e6eee7;
+  background: var(--primary-soft);
   color: var(--primary);
 }
 

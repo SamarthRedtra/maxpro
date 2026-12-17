@@ -11,20 +11,20 @@
 }
 
 .px-table th {
-  color: #636e66;
+  color: var(--muted);
   font-weight: 720;
   font-size: 13px;
   text-align: start;
   letter-spacing: .045em;
-  background: #f8f9f6;
+  background: var(--canvas);
   white-space: nowrap;
   padding: 15px 18px;
-  border-bottom: 1px solid #e5e9e2;
+  border-bottom: 1px solid var(--line);
 }
 
 .px-table td {
   padding: 17px 18px;
-  color: #596960;
+  color: var(--muted);
   border-bottom: 1px solid var(--surface-soft);
   vertical-align: middle;
   white-space: nowrap;
@@ -35,12 +35,12 @@
 }
 
 .px-table td b,.px-table td strong {
-  color: #233730;
+  color: var(--ink);
 }
 
 .px-table td small {
   display: block;
-  color: #647167;
+  color: var(--muted);
   max-width: 270px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -86,8 +86,8 @@ main:has(.oa-nav) .px-table-scroll:focus-visible {
 .px-table thead th {
   font-size: 13px;
   letter-spacing: .025em;
-  background: #f8f9f5;
-  color: #56675b;
+  background: var(--canvas);
+  color: var(--muted);
 }
 
 .px-table td small {
@@ -102,7 +102,7 @@ main:has(.oa-nav) .px-table-scroll:focus-visible {
 
 .px-table-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #b7c4b6 #f6f7f2;
+  scrollbar-color: var(--line-strong) var(--line);
 }
 
 .px-table-scroll:focus-visible {

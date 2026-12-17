@@ -17,4 +17,15 @@ The licence of the three rawpixel photos was read from the Openverse index, beca
 
 Before launch, also ask a lawyer about the three skyline photos: Wikimedia Commons reports that Qatar has no general permission for commercial photos of buildings.
 
-`aqarpro-logo-dark.webp` is `demo-media/aqarpro-logo.webp` with the dark lettering changed to white, for dark backgrounds. Replace it when an official version exists.
+## Brand files
+
+Cut from page 1 of the AqarPro brand guidelines v1.0 (December 2026), because the PDF holds pictures and no vector logo. Replace them when the owner supplies SVG files; keep the names.
+
+| File | Use |
+|---|---|
+| aqarpro-logo.webp, .png | White or Mist backgrounds. Same drawing as the cover, with Deep Green lettering |
+| aqarpro-logo-dark.webp, .png | Deep Green backgrounds, photos with a dark overlay |
+| icon-192.png | Pin alone: Android icon and the collapsed workspace sidebar |
+| share.png | 1200 × 630 image for shared links |
+
+The website uses the WebP files. The PNG files are for email signatures and documents.
