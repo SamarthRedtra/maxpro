@@ -49,10 +49,9 @@ export async function LivePlans({locale}:{locale:MarketingLocale}){
 }
 
 /** Home page: the first plan of each group, plus the plan agreed with AqarPro. */
-export async function LiveHomePrices({locale}:{locale:MarketingLocale}){
- const t=(en:string,ar:string)=>pick(locale,[en,ar]),plans=await livePlans();
+export async function LiveHomePlans({locale}:{locale:MarketingLocale}){
+ const plans=await livePlans();
  if(!plans?.length)return null;
  const owner=plans.find(plan=>plan.audience==='Owner'),agency=plans.find(plan=>plan.audience==='Agency'&&plan.selfService!==false),agreed=plans.find(plan=>plan.selfService===false);
- const rows=[[t('Owners','الملاك'),owner],[t('Agencies','الوكالات'),agency],[agreed?t(agreed.label,agreed.label):'',agreed]] as const;
- return <div className="mx-prices">{rows.map(([name,plan])=>plan&&<div key={plan.id}><span>{name}</span><strong><bdi>{planPrice(plan,locale)}</bdi></strong><small>{t('per month','شهريًا')}</small></div>)}</div>;
+ return <div className="mk-live-grid">{[owner,agency,agreed].map(plan=>plan&&<PlanCard key={plan.id} plan={plan} locale={locale}/>)}</div>;
 }

@@ -1,6 +1,6 @@
 import {modeText} from './live-copy';
 /** Working public identity: preserve the supplied logo; final naming requires approval. */
-export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp'};
+export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp',logoOnDark:'/site/aqarpro-logo-dark.webp'};
 export type MarketingLocale='en'|'ar';
 export type Bilingual=readonly [string,string];
 export const pick=(locale:string,value:Bilingual)=>modeText(value[0],value[1],locale==='ar');

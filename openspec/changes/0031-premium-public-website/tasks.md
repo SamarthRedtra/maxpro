@@ -1,0 +1,13 @@
+# Tasks
+- [x] Baseline: `marketing`, `public-experience`, `website-polish`, `roadmap` specs, 84 passed (demo mode, 2026-12-17).
+- [x] Baseline: `stability` spec. Ten failures also occur on the untouched commit `7e6b43c8`: `invite/[token]` (EN, AR), `workspace/setup` (EN, AR) and lead routing, on both browsers.
+- [x] Owner approved the photo shortlist (2026-12-17).
+- [x] Photos, sources file and logo for dark backgrounds.
+- [x] Home page, header and footer. 84 of 84 public-page tests pass; `website-polish` now scrolls to the product picture before reading it, because the section is lower on the page.
+- [ ] Owner reviews the home page on desktop, mobile and in Arabic.
+- [ ] New product pictures: the current ones are small, and the enquiry one shows demo wording.
+- [ ] Property list and detail (live mode).
+- [ ] Agency directory and profile (live mode).
+- [ ] Other public pages through shared components.
+- [ ] Tests for filters, gallery and agency grouping.
+- [ ] Type-check, lint, build, five specs, screenshots, visual review and code review.

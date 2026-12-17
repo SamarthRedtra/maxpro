@@ -40,10 +40,3 @@ export function RoadmapPage({locale}: {locale: MarketingLocale}) {
     <FinalCTA locale={locale}/>
   </MarketingLayout>;
 }
-
-/** The six areas in short, on the home page. */
-export function RoadmapTeaser({locale}: {locale: MarketingLocale}) {
-  const t = (en: string, ar: string) => pick(locale, [en, ar]);
-  return <section className="mk-section container"><div className="mx-section-intro"><SectionHeading index={t('WHAT COMES NEXT', 'ما القادم')} title={t('Six areas, built in order.', 'ستة مجالات، نبنيها بالترتيب.')}/><TextLink href="/roadmap">{t('See what works today', 'شاهد ما يعمل اليوم')}</TextLink></div>
-    <ol className="mk-road-teaser">{roadmapAreas.map((area, i) => <li key={area.id}><span className="mk-road-number" aria-hidden="true">{i + 1}</span><b>{pick(locale, area.title)}</b><small>{pick(locale, area.audience)}</small></li>)}</ol></section>;
-}

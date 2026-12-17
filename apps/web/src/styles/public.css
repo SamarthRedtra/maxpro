@@ -1546,3 +1546,91 @@ html[dir="rtl"] .px-public-detail-title p {
 .px-media-card:hover strong { text-decoration:underline; text-underline-offset:3px; }
 .px-media-card span { color:var(--muted); font-size:15px; line-height:1.5; }
 .px-media-card .px-media-price { color:var(--ink); font-size:16px; font-weight:600; }
+
+/* Published listing card, shared by the home page and the listing pages. */
+.px-home-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 32px 20px;
+}
+
+.px-home-card {
+  align-content: start;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.px-home-card .px-home-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-block-end: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.px-home-photo img {
+  object-fit: cover;
+}
+
+.px-home-photo > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.px-home-card.save-home-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.px-home-card.save-home-card .px-home-price {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.px-home-card.save-home-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.px-home-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.px-home-card h3 a:focus-visible {
+  outline: none;
+}
+
+.px-home-card:has(h3 a:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.px-home-card:hover h3 a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .px-home-photo img {
+    transition: transform 500ms ease;
+  }
+
+  .px-home-card:hover .px-home-photo img {
+    transform: scale(1.03);
+  }
+}

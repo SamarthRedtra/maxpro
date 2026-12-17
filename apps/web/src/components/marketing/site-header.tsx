@@ -2,7 +2,7 @@
 import {modeText} from '@/lib/live-copy';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowUpRight,ChevronDown,Globe2,Menu,X} from 'lucide-react';
+import {ChevronDown,Globe2,Menu,X} from 'lucide-react';
 import {useLocale} from 'next-intl';
 import {usePathname,useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
@@ -10,8 +10,8 @@ import {Link as LocaleLink} from '@/i18n/navigation';
 import {isFrappeMode} from '@/lib/data-mode';
 import {featureLinks,pick,publicBrand} from '@/lib/marketing-content';
 import {useSession} from '@/lib/session-store';
-export function BrandMark({compact=false}:{compact?:boolean}){
- return <span className={`brand${compact?' brand-compact':''}`}><Image className="brand-logo" src={publicBrand.logo} alt={publicBrand.logoAlt} width={1356} height={330} sizes="164px"/></span>;
+export function BrandMark({compact=false,onDark=false}:{compact?:boolean;onDark?:boolean}){
+ return <span className={`brand${compact?' brand-compact':''}`}><Image className="brand-logo" src={onDark?publicBrand.logoOnDark:publicBrand.logo} alt={publicBrand.logoAlt} width={1356} height={330} sizes="164px"/></span>;
 }
 export function LanguageLink(){const locale=useLocale(),pathname=usePathname(),router=useRouter(),nextLocale=locale==='ar'?'en':'ar';const path=pathname.replace(/^\/(en|ar)(?=\/|$)/,`/${nextLocale}`);return <Link href={path} className="language-link" lang={nextLocale} onClick={e=>{e.preventDefault();router.push(`${path}${window.location.search}${window.location.hash}`)}} aria-label={nextLocale==='ar'?'Switch to Arabic':'Switch to English'}><Globe2 size={16}/>{nextLocale==='ar'?'العربية':'English'}</Link>}
 export function SiteHeader(){
@@ -30,8 +30,8 @@ export function SiteHeader(){
    <nav className="desktop-nav" aria-label={t('Main navigation','التنقل الرئيسي')}>
     <details className="mk-nav-disclosure"><summary aria-current={pathname.includes('/features/')||pathname.includes('/solutions')?'true':undefined}>{t('Platform','المنصة')}<ChevronDown size={14}/></summary><div>{link('/solutions',t('Platform overview','نظرة على المنصة'))}{featureLinks.map(f=><span key={f.slug}>{link(`/features/${f.slug}`,pick(locale,f.title))}</span>)}{link('/solutions/agencies',t('For agencies','للوكالات'))}{link('/roadmap',t('What comes next','ما القادم'))}</div></details>
     {link('/how-it-works',t('How it works','كيف تعمل المنصة'))}
-    {link('/features/ai-assistance',t('AI capabilities','قدرات المساعدة الذكية'))}{link('/integrations',t('Integrations','التكاملات'))}{link('/pricing',t('Pricing','الأسعار'))}
-   </nav><div className="header-actions"><LanguageLink/>{isFrappeMode?<><LocaleLink href={signedIn?'/account':'/sign-in'} className="header-sign-in">{signedIn?t('Account','حسابي'):t('Sign in','الدخول')}</LocaleLink><LocaleLink href={member?'/workspace':signedIn?'/account':'/register?as=advertise'} className="mk-button mk-primary header-cta">{member?t('Workspace','مساحة العمل'):t('List a property','أعلن عن عقار')}<ArrowUpRight size={16}/></LocaleLink></>:<><LocaleLink href="/sign-in" className="header-sign-in">{t('Sign in','الدخول')}</LocaleLink><LocaleLink href="/sign-in" className="mk-button mk-primary header-cta">{t('Explore demo','استكشف التجربة')}<ArrowUpRight size={16}/></LocaleLink></>}<button ref={trigger} type="button" className="mobile-menu-toggle" onClick={()=>setExpanded(true)} aria-label={t('Open navigation','فتح القائمة')} aria-haspopup="dialog" aria-expanded={expanded} aria-controls="marketing-mobile-menu"><Menu size={23}/></button></div>
+    {link('/features/ai-assistance',t('AI capabilities','قدرات المساعدة الذكية'))}{link('/integrations',t('Integrations','التكاملات'))}{link('/pricing',t('Pricing','الأسعار'))}{isFrappeMode&&link('/properties',t('Browse homes','تصفح العقارات'))}
+   </nav><div className="header-actions"><LanguageLink/>{isFrappeMode?<><LocaleLink href={signedIn?'/account':'/sign-in'} className="header-sign-in">{signedIn?t('Account','حسابي'):t('Sign in','الدخول')}</LocaleLink><LocaleLink href={member?'/workspace':signedIn?'/account':'/register?as=advertise'} className="mk-button mk-primary header-cta">{member?t('Workspace','مساحة العمل'):t('List a property','أعلن عن عقار')}</LocaleLink></>:<><LocaleLink href="/sign-in" className="header-sign-in">{t('Sign in','الدخول')}</LocaleLink><LocaleLink href="/sign-in" className="mk-button mk-primary header-cta">{t('Explore demo','استكشف التجربة')}</LocaleLink></>}<button ref={trigger} type="button" className="mobile-menu-toggle" onClick={()=>setExpanded(true)} aria-label={t('Open navigation','فتح القائمة')} aria-haspopup="dialog" aria-expanded={expanded} aria-controls="marketing-mobile-menu"><Menu size={23}/></button></div>
   </div>
   <dialog ref={dialog} id="marketing-mobile-menu" className="mk-mobile-dialog" aria-label={t('Mobile navigation','قائمة التنقل')} onKeyDown={e=>{if(e.key!=='Tab')return;const controls=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('a[href],button:not([disabled])'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}} onCancel={e=>{e.preventDefault();setExpanded(false)}} onClick={e=>{if(e.target===e.currentTarget)setExpanded(false)}}>
    <div className="mk-mobile-top"><BrandMark/><button type="button" autoFocus aria-label={t('Close navigation','إغلاق القائمة')} onClick={()=>setExpanded(false)}><X size={24}/></button></div>
