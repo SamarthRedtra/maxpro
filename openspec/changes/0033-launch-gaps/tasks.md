@@ -1,0 +1,15 @@
+# Tasks
+- [x] Compare the review with the code and find what is already on `main`.
+- [x] Baseline of the browser suites.
+- [x] Search engine settings, sitemap, structured data, workspace title.
+- [x] Readable listing addresses.
+- [x] Listing page, with a map.
+- [x] Roles, country, broker wording, channel lists, roadmap wording.
+- [x] Terms on the Setup page.
+- [x] Invoices page.
+- [x] Server: public fields, report, country, roles, terms, assistant facts, demo ids. Tests are written but **not run**.
+- [x] Checks: type-check, lint, build, browser suites, screenshots, independent review.
+- [ ] Server tests on a site the owner allows.
+- [ ] Owner decisions: agent visibility and read-only role, payment provider, projects and units, test portal.
+- [ ] Approved Terms and Privacy texts, then raise `POLICY_VERSION`.
+- [ ] On the live server: `NEXT_PUBLIC_SITE_URL` at build, `/files` route, remove the demo listings, Google and Apple keys.
