@@ -44,7 +44,8 @@ export type FeedInfo = {destination: ConnectorId; formats: string[]; urls: Recor
 export type Entitlements = {plan: PlanId; terms: PlanTerms; usage: {listings: number; portals: number; seats: number; credits: number; campaigns: number}; subscription: {status: string | null; periodStart: string | null; periodEnd: string | null; gateway: string | null}; invoices: unknown[]};
 export type ListingCopyProposal = {propertyId: string; propertyRevision: number; provider: string; model: string; proposal: {titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string}; references: string[]; credits: {used: number; limit: number | null}};
 export type InviteInfo = {organizationName: string; email: string; role: string; fullName: string; userExists: boolean; signedInAs: string | null};
-export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; furnishing?: string | null; amenities?: string[] | null; advertiser: {name: string}};
+export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; furnishing?: string | null; amenities?: string[] | null; latitude?: string | null; longitude?: string | null; permit?: string | null; floor_plans?: string[] | null; advertiser: {name: string; license?: string; verified?: boolean; whatsapp?: string | null}};
+export type ReportReason = 'details' | 'unavailable' | 'photos' | 'fraud' | 'other';
 
 export type AccountType = 'seeker' | 'landlord' | 'agency' | 'developer' | 'property-manager';
 export type AuthOptions = {mobile: boolean; providers: ('google' | 'apple')[]; whatsapp: string | null; support: string | null; testCode: string | null};
@@ -71,7 +72,7 @@ type CardTitle = {id: string; title: string; titleAr: string};
 type CardFacts = {propertyType: string; purpose: string; price: number; frequency: 'month' | 'year'; beds: number; place: {en: string; ar: string}; image: string | null};
 export type AssistantCard =
   | ({kind: 'property'; state: 'draft' | 'reviewed' | 'archived' | 'published'; missing: number} & CardTitle & CardFacts)
-  | ({kind: 'home'} & CardTitle & CardFacts)
+  | ({kind: 'home'; reference?: string} & CardTitle & CardFacts)
   | ({kind: 'enquiry'; name: string; source: string; stage: string; waiting: boolean; assigned: boolean; at: string} & CardTitle);
 export type AssistantAnswer = {
   text: string; ai: boolean; cards: AssistantCard[]; pages: string[]; changed: boolean;
@@ -114,6 +115,8 @@ export const frappeApi = {
   removeItem: (kind: SavedItem['kind'], reference: string) => post<{ok: boolean}>('account.remove_item', {kind, reference}),
 
   onboardingChecklist: (organization: string) => get<OnboardingChecklist>('onboarding.get_checklist', {organization}),
+  acceptTerms: (organization: string, source_page: string) => post<OnboardingChecklist>('onboarding.accept_terms', {organization, source_page}),
+  reportListing: (name: string, reason: ReportReason, details: string) => post<{ok: boolean}>('public.report_property', {name, reason, details}),
   dismissOnboardingChecklist: () => post<{ok: boolean}>('onboarding.dismiss_checklist'),
   provisionConnectors: (organization: string) => post<{created: string[]}>('connectors.provision_connectors', {organization}),
   testConnector: (organization: string, connector_id: string) => post('connectors.test_connector_for_org', {organization, connector_id}),

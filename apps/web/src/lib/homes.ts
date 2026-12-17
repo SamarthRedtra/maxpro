@@ -5,6 +5,40 @@ import {westernDigits} from './identifier';
 import type {Bilingual} from './marketing-content';
 import {placeName} from './place-names';
 
+/** The district, then the city, without saying the same name twice. */
+export const homePlaces = (p: PublicProperty): string[] => [...new Set([p.district, p.city].filter(Boolean))];
+
+/** Where the home is on a map, when the advertiser gave a usable point. */
+export function homePoint(p: PublicProperty): [number, number] | null {
+  // An empty position is stored as 0, 0; every listing is in or near Qatar.
+  const latitude = Number(p.latitude || NaN), longitude = Number(p.longitude || NaN);
+  return latitude > 24 && latitude < 27 && longitude > 50 && longitude < 52.5 ? [latitude, longitude] : null;
+}
+
+/** OpenStreetMap's own embeddable map, with a pin on the home: about 1.5 km across. It needs no key. */
+export function mapAddress([latitude, longitude]: [number, number]): string {
+  const box = [longitude - .008, latitude - .004, longitude + .008, latitude + .004].map(edge => edge.toFixed(5));
+  return `https://www.openstreetmap.org/export/embed.html?${new URLSearchParams({bbox: box.join(','), layer: 'mapnik', marker: `${latitude},${longitude}`})}`;
+}
+
+export function propertyPrice(p: PublicProperty, ar: boolean): string {
+  if (!p.price_qar) return ar ? 'السعر عند الطلب' : 'Price on request';
+  const amount = p.price_qar.toLocaleString('en-US'), price = ar ? `${amount} ر.ق` : `QAR ${amount}`;
+  if (p.purpose !== 'rent') return price;
+  return ar ? `${price} / ${p.rental_frequency === 'year' ? 'سنة' : 'شهر'}` : `${price} / ${p.rental_frequency ?? 'month'}`;
+}
+
+export const arabicCount = (n: number, [one, two, few, many]: readonly [string, string, string, string]) => n === 1 ? one : n === 2 ? two : `${n} ${n <= 10 ? few : many}`;
+export const homeFacts = (p: PublicProperty, ar: boolean): string[] => [
+  p.bedrooms ? (ar ? arabicCount(p.bedrooms, ['غرفة واحدة', 'غرفتان', 'غرف', 'غرفة']) : `${p.bedrooms} bed`) : '',
+  p.bathrooms ? (ar ? arabicCount(p.bathrooms, ['حمام واحد', 'حمامان', 'حمامات', 'حمامًا']) : `${p.bathrooms} bath`) : '',
+  p.area_sqm ? `${p.area_sqm} ${ar ? 'م²' : 'm²'}` : '',
+].filter(Boolean);
+
+const furnishings: ReadonlyMap<string, string> = new Map([['Furnished', 'مفروش'], ['Semi-furnished', 'شبه مفروش'], ['Unfurnished', 'غير مفروش']]);
+/** Empty when the advertiser did not say, so the page never guesses. */
+export const furnishingName = (p: PublicProperty, ar: boolean): string => {const arabic = furnishings.get(p.furnishing ?? ''); return arabic ? (ar ? arabic : p.furnishing!) : '';};
+
 export const homeSorts = ['price-low', 'price-high'] as const;
 export type HomeQuery = {
   purpose?: 'rent' | 'sale'; q?: string; type?: string; beds?: number; max?: number; sort?: typeof homeSorts[number];
@@ -84,8 +118,23 @@ export const homeAdvertisers = (homes: PublicProperty[]) => groupBy(homes, p => 
   id, name: list[0].advertiser?.name || id, count: list.length, areas: [...new Set(list.map(p => p.district).filter(Boolean))],
 }));
 
-/** Amenities a quick search asks for, as the results page names them. */
-export const amenityNames: ReadonlyMap<string, Bilingual> = new Map([['pool', ['Pool', 'مسبح']], ['covered parking', ['Covered parking', 'موقف مغطى']], ['gym', ['Gym', 'نادٍ رياضي']]] as const);
+/** Amenities as both languages name them. One that is not here keeps the advertiser's words. */
+export const amenityNames: ReadonlyMap<string, Bilingual> = new Map([
+  ['pool', ['Pool', 'مسبح']], ['covered parking', ['Covered parking', 'موقف مغطى']], ['gym', ['Gym', 'نادٍ رياضي']], ['parking', ['Parking', 'موقف سيارات']],
+  ['security', ['Security', 'أمن']], ['central ac', ['Central AC', 'تكييف مركزي']], ['balcony', ['Balcony', 'شرفة']], ['elevator', ['Elevator', 'مصعد']],
+  ['maid room', ['Maid room', 'غرفة خادمة']], ['pets allowed', ['Pets allowed', 'يُسمح بالحيوانات الأليفة']], ['sea view', ['Sea view', 'إطلالة بحرية']], ['concierge', ['Concierge', 'خدمة استقبال']],
+] as const);
+export const amenityName = (name: string, ar: boolean): string => ar ? amenityNames.get(name.trim().toLowerCase())?.[1] ?? name : name;
+
+/** Homes someone looking at this one may also want: the same purpose, then the same area, or the same type with one bedroom
+ *  more or less. Nothing is added to fill the row. */
+export function similarHomes(p: PublicProperty, homes: PublicProperty[], limit = 4): PublicProperty[] {
+  const price = comparablePrice(p) || 0, near = (home: PublicProperty) => !!p.district && home.district === p.district;
+  return homes
+    .filter(home => home.id !== p.id && home.purpose === p.purpose && (near(home) || (home.property_type === p.property_type && Math.abs(home.bedrooms - p.bedrooms) <= 1)))
+    .sort((a, b) => Number(near(b)) - Number(near(a)) || Math.abs((comparablePrice(a) || 0) - price) - Math.abs((comparablePrice(b) || 0) - price))
+    .slice(0, limit);
+}
 
 const ideas: {query: HomeQuery; title: Bilingual; body: Bilingual}[] = [
   {query: {furnished: true}, title: ['Furnished homes', 'عقارات مفروشة'], body: ['Move in without buying furniture first.', 'انتقل دون شراء الأثاث أولًا.']},

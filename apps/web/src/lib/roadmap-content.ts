@@ -35,9 +35,10 @@ export const roadmapAreas: readonly RoadmapArea[] = [
     body: ['Homes from advertisers we have checked, in English and Arabic.', 'عقارات من معلنين تحققنا منهم، بالعربية والإنجليزية.'],
     items: [
       ['now', 'Homes from verified advertisers', 'عقارات من معلنين موثقين'],
+      ['now', 'Search by area, type, bedrooms and price', 'البحث حسب المنطقة والنوع وغرف النوم والسعر'],
       ['now', 'Saved homes and direct enquiries', 'حفظ العقارات والاستفسار المباشر'],
       ['connect', 'Search in your own words', 'البحث بكلماتك'],
-      ['planned', 'Filters, map and comparison', 'التصفية والخريطة والمقارنة'],
+      ['planned', 'Map search and comparison', 'البحث على الخريطة والمقارنة'],
       ['planned', 'Saved searches with alerts', 'حفظ البحث مع التنبيهات'],
       ['planned', 'Viewing requests and agency profiles', 'طلبات المعاينة وصفحات الوكالات'],
     ],

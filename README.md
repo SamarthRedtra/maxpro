@@ -80,6 +80,7 @@ The workspace can run against the AqarPro Frappe app instead of browser-local da
    - `NEXT_PUBLIC_MAXPRO_DATA_MODE=frappe`
    - `FRAPPE_URL=http://127.0.0.1:8009`
    - optionally `AQARPRO_WEBHOOK_SECRET=<same value as aqarpro_webhook_secret in site_config.json>`
+   - on a real website `NEXT_PUBLIC_SITE_URL=https://<your domain>`, before `pnpm build`: search engines, shared links and the sitemap use it
 3. Run `pnpm dev`, open `http://localhost:3000/en/register` and create an organization.
 
 Use `localhost`, not `127.0.0.1`: Next 16 dev mode blocks dev assets for other hostnames.

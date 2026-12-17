@@ -19,7 +19,7 @@ import {usePrototypeCopy} from '@/components/prototype/use-prototype-copy';
 import {useGeminiDemo} from '@/components/gemini/demo-provider';
 import {PropertyUnavailable} from '@/components/gemini/property-state';
 import {findProperty,propertyListing,sharingApprovalContext,usableMedia,type CanonicalProperty} from '@/lib/canonical-property';
-import {getConnector,type ConnectorId} from '@/lib/gemini-product';
+import {getConnector,isOffered,type ConnectorId} from '@/lib/gemini-product';
 import {approvalContext,destinationReadiness,publishingQuotaErrors,jobDisplayStatus,jobStatusLabel} from '@/lib/syndication-engine';
 import {activeOrganizationId} from '@/lib/organization-engine';
 import {blankCampaignInput,campaignBlockers,type CampaignInput,type CampaignRole,type CampaignCommand} from '@/lib/campaign-engine';
@@ -53,9 +53,10 @@ function PromoteSession({initialId,initialGoal,initialChannels,initialActive,lau
  useEffect(()=>{if(!goal)return;const url=new URL(window.location.href);url.searchParams.set('property',initialId);url.searchParams.set('goal',goal);url.searchParams.set('channels',selected.join(','));if(active)url.searchParams.set('channel',active);else url.searchParams.delete('channel');window.history.replaceState(null,'',url);try{sessionStorage.setItem(`maxpro-promotion-${organizationId}-${initialId}`,JSON.stringify({goal,channels:selected.join(','),channel:active}));}catch{}},[initialId,goal,selected,active,organizationId]);
  if(!p)return <><Intro title={t('Publish & Promote','النشر والترويج')} description={t('Add a property first, then choose where it should go.','أضف عقاراً أولاً ثم اختر قنواته.')}/><Link href="/workspace/inventory/new" className="px-button px-button-dark">{t('Add property','إضافة عقار')}</Link></>;
  const listing=propertyListing(p,ar);
+ const offered=(channels:Channel[])=>channels.filter(channel=>isOffered(channel,state.preparedConnectors));
  const goals:{id:Goal;en:string;ar:string;description:string;descriptionAr:string;channels:Channel[];icon:typeof Monitor}[]=[
-  {id:'portals',en:'List on property portals',ar:'النشر في البوابات العقارية',description:'Prepare separate listings and checks for each portal.',descriptionAr:'جهّز إعلاناً وفحوصات مستقلة لكل بوابة.',channels:['property-finder','qatar-living','bayut-dubizzle'],icon:Monitor},
-  {id:'advertising',en:'Run paid advertising',ar:'تشغيل إعلان مدفوع',description:'Create a campaign with its own budget and approvals.',descriptionAr:'أنشئ حملة بميزانية وموافقات خاصة بها.',channels:['meta-ads','google-ads','whatsapp-ad'],icon:Share2},
+  {id:'portals',en:'List on property portals',ar:'النشر في البوابات العقارية',description:'Prepare separate listings and checks for each portal.',descriptionAr:'جهّز إعلاناً وفحوصات مستقلة لكل بوابة.',channels:offered(['property-finder','qatar-living','bayut-dubizzle']),icon:Monitor},
+  {id:'advertising',en:'Run paid advertising',ar:'تشغيل إعلان مدفوع',description:'Create a campaign with its own budget and approvals.',descriptionAr:'أنشئ حملة بميزانية وموافقات خاصة بها.',channels:offered(['meta-ads','google-ads','whatsapp-ad']),icon:Share2},
   {id:'direct',en:'Share or message directly',ar:'المشاركة أو المراسلة المباشرة',description:'Prepare a link or message. No advertising budget.',descriptionAr:'جهّز رابطاً أو رسالة دون ميزانية إعلانية.',channels:['share','message'],icon:MessageSquare},
  ];
  const chosenGoal=goals.find(g=>g.id===goal),visibleSelection=selected.filter(c=>chosenGoal?.channels.includes(c));

@@ -6,6 +6,7 @@ import {useLocale} from 'next-intl';
 import {ArrowRight, Check} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {Intro} from '@/components/prototype/primitives';
+import {AcceptTerms} from './accept-terms';
 import {activeOrganizationId} from '@/lib/organization-engine';
 import {frappeApi, type OnboardingChecklist} from '@/lib/frappe-repository';
 import {primaryGoLiveAction} from '@/lib/onboarding-groups';
@@ -66,7 +67,8 @@ export function FrappeSetupPage() {
         {data.steps.map((s, i) => (
           <li key={s.id} className={s.done ? 'complete' : ''}>
             <span aria-hidden="true">{s.done ? <Check size={16}/> : i + 1}</span>
-            <Link href={s.href}>{modeText(s.label,s.label,ar)}{!s.done && <small>{t('To do', 'للتنفيذ')}</small>}</Link>
+            {s.id === 'consent' ? <AcceptTerms label={modeText(s.label, s.label, ar)} done={s.done} organizationId={organizationId} onAccepted={next => setResult({id: organizationId, data: next})}/>
+              : <Link href={s.href}>{modeText(s.label,s.label,ar)}{!s.done && <small>{t('To do', 'للتنفيذ')}</small>}</Link>}
           </li>
         ))}
       </ol>

@@ -2,7 +2,7 @@
 
 import {useEffect, useState} from 'react';
 import {canonicalPreflight, type CanonicalProperty} from '@/lib/canonical-property';
-import type {ConnectorId} from '@/lib/gemini-product';
+import {isOffered, type ConnectorId} from '@/lib/gemini-product';
 import {frappeApi} from '@/lib/frappe-repository';
 import {isFrappeMode} from '@/lib/data-mode';
 
@@ -20,6 +20,9 @@ export const DESTINATION_LABELS: Record<string, [string, string]> = {
   'bayut-dubizzle': ['Bayut / Dubizzle', 'Bayut / Dubizzle'],
   'meta-catalog': ['Meta catalog', 'كتالوج ميتا'],
 };
+
+/** The portals to show to this company. */
+export const preflightDestinations = (prepared: readonly string[]) => PREFLIGHT_DESTINATIONS.filter(id => isOffered(id, prepared));
 
 /** Client-side mirror while the draft is unsaved. Server preflight is authoritative after save. */
 export function draftPreflightByDestination(property: CanonicalProperty) {

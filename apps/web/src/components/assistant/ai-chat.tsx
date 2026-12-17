@@ -8,6 +8,7 @@ import {ArrowUp, Check, ChevronRight, Copy, House, RotateCcw, Sparkles, Square, 
 import {Link} from '@/i18n/navigation';
 import {AssistantFrame, AssistantLauncher} from '@/components/agency/assistant-frame';
 import {FrappeError, mediaSrc} from '@/lib/frappe/client';
+import {homeId, homePath} from '@/lib/home-address';
 import {frappeApi, type AssistantAnswer, type AssistantCard, type AssistantPage} from '@/lib/frappe-repository';
 
 export type Task = {id: string; label: string};
@@ -56,7 +57,7 @@ const askPublic = (messages: {role: string; content: string}[], page: AssistantP
 export function VisitorAssistant() {
   const {t} = useT(), path = usePathname();
   const home = path.match(/^\/(?:en|ar)\/properties\/([^/]+)/)?.[1];
-  return <Chat ask={askPublic} page={{home: home && decodeURIComponent(home)}}
+  return <Chat ask={askPublic} page={{home: home && homeId(decodeURIComponent(home))}}
     tasks={[
       {id: 'homes', label: t('Show me the newest homes', 'اعرض أحدث العقارات')},
       {id: 'join', label: t('How do I join?', 'كيف أنضم؟')},
@@ -187,10 +188,11 @@ function Card({card}: {card: AssistantCard}) {
     <ChevronRight size={16}/></Link>;
   const price = card.price > 0 ? `${card.price.toLocaleString(ar ? 'ar-QA' : 'en-QA')} ${t('QAR', 'ر.ق')}${card.purpose === 'rent' ? card.frequency === 'year' ? t(' / year', ' / سنة') : t(' / month', ' / شهر') : ''}` : '';
   const facts = [price, card.beds > 0 && t(`${card.beds} bed`, `${card.beds} غرف`), ar ? card.place.ar : card.place.en].filter(Boolean).join(' · ');
-  return <Link className="aic-card" href={card.kind === 'home' ? `/properties/${encodeURIComponent(card.id)}` : `/workspace/inventory/${encodeURIComponent(card.id)}`}>
+  return <Link className="aic-card" href={card.kind === 'home' ? homePath({id: card.id, title_en: card.title}) : `/workspace/inventory/${encodeURIComponent(card.id)}`}>
     {/* eslint-disable-next-line @next/next/no-img-element -- files come from the Frappe site through the same-origin proxy */}
     <span className="aic-thumb">{card.image ? <img src={mediaSrc(card.image)} alt="" loading="lazy"/> : <House size={20}/>}</span>
     <span><strong dir="auto">{title || t('Untitled draft', 'مسودة دون عنوان')}</strong><small>{facts}</small>
+      {card.kind === 'home' && card.reference && <small>{t('Listing', 'إعلان')} <bdi>{card.reference}</bdi></small>}
       {card.kind === 'property' && <span className="aic-tags"><em data-tone={card.state === 'published' ? 'good' : undefined}>{({draft: t('Draft', 'مسودة'), reviewed: t('Reviewed', 'تمت المراجعة'), archived: t('Archived', 'مؤرشف'), published: t('Published', 'منشور')})[card.state]}</em>{card.missing > 0 && <em data-tone="warn">{t(`${card.missing} missing`, `ينقصه ${card.missing}`)}</em>}</span>}</span>
     <ChevronRight size={16}/></Link>;
 }

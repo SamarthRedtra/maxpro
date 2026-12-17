@@ -34,6 +34,7 @@ export function primaryGoLiveAction(data: OnboardingChecklist, t: (en: string, a
   const next = goLive.find(s => !s.done);
   if (next) return {href: next.href, label: modeText(next.label, next.label, ar)};
   const any = data.steps.find(s => !s.done);
+  if (any?.id === 'consent') return {href: '/workspace/setup#terms', label: t('Accept the terms', 'وافق على الشروط')};
   if (any) return {href: any.href, label: modeText(any.label, any.label, ar)};
   return {href: '/workspace/inventory', label: t('View your properties', 'عرض عقاراتك')};
 }

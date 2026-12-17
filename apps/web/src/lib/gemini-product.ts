@@ -1,3 +1,4 @@
+import {isFrappeMode} from './data-mode';
 import {listings} from './prototype-data';
 /** Contract-aligned demo definitions from the Gemini-supplied PRD.
  * Commercial terms and third-party capabilities are illustrative until approved.
@@ -82,4 +83,7 @@ export function initialCanonicalDraft(id:string):CanonicalDraft{
  return {titleEn:x.title,titleAr:x.arTitle,descriptionEn:`Sample description for ${x.title}. Human verification required.`,descriptionAr:ready?.descriptionAr?'وصف عقاري توضيحي للمراجعة البشرية.':'',propertyType:x.category,purpose:x.unit==='sale'?'sale':'rent',priceQar:x.price,depositQar:0,cheques:1,areaSqm:x.area,beds:x.beds,baths:x.baths,city:x.city,district:x.locality,latitude:ready?.hasCoordinates?'25.291':'',longitude:ready?.hasCoordinates?'51.542':'',permit:ready?.permitApproved?x.permit:'',permitExpiry:'',ownerApproved:!!ready?.permitApproved,amenities:['Parking','Security'],rentalFrequency:'month',furnishing:'Unspecified',...blankOverview};
 }
 export const portalDestinationIds:ConnectorId[]=['property-finder','qatar-living','bayut-dubizzle','meta-catalog'];
+/** Not part of the launch. The live site names them only to a company that already set one up; empty the list to offer them again. */
+const laterChannels:ReadonlySet<string>=new Set(isFrappeMode?['bayut-dubizzle','google-ads']:[]);
+export const isOffered=(id:string,prepared:readonly string[]=[]):boolean=>!laterChannels.has(id)||prepared.includes(id);
 export function getConnector(id:ConnectorId){return connectorCatalog.find(c=>c.id===id)!;}
