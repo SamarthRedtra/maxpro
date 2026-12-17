@@ -126,11 +126,11 @@ html[dir="rtl"] .workspace-sidebar {
 
 .topbar-leading {
   font-size: 13px;
-  color: #666e6a;
+  color: var(--muted);
 }
 
 .topbar-leading strong {
-  color: #25352f;
+  color: var(--ink);
   font-weight: 690;
 }
 
@@ -140,14 +140,14 @@ html[dir="rtl"] .workspace-sidebar {
   position: relative;
   display: grid;
   place-items: center;
-  color: #62736a;
+  color: var(--muted);
 }
 
 .topbar-utility i {
   height: 6px;
   width: 6px;
   border-radius: 50%;
-  background: #b77c4d;
+  background: var(--primary);
   position: absolute;
   right: 5px;
   top: 5px;
@@ -167,12 +167,12 @@ html[dir="rtl"] .workspace-sidebar {
 }
 
 .prototype-app-footer {
-  border-top: 1px solid #e3e5e0;
+  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  color: #626b64;
+  color: var(--muted);
 }
 
 @media (max-width:1050px) {
@@ -204,7 +204,7 @@ html[dir="rtl"] .workspace-sidebar {
   .sidebar-scrim {
     position: fixed;
     inset: 0;
-    background: #1c2c28a8;
+    background: #04211ea8;
     z-index: 43;
     display: block;
     border: 0;
@@ -287,16 +287,16 @@ html[dir="rtl"] .prototype-sidebar {
   grid-template-columns: var(--ws-sidebar-collapsed) minmax(0,1fr);
 }
 
+/* Taller than the top bar, without its line: the logo needs 18px of clear space. */
 .workspace-sidebar-header {
-  block-size: var(--ws-header-height);
-  min-block-size: var(--ws-header-height);
+  block-size: 78px;
+  min-block-size: 78px;
   padding-inline: 24px;
+  border-block-end: 0;
 }
 
 .workspace-sidebar-header .brand-logo {
-  inline-size: 154px;
-  max-inline-size: 100%;
-  block-size: auto;
+  inline-size: 140px;
 }
 
 .ws-compact-brand,.ws-nav-tooltip {
@@ -411,7 +411,7 @@ html[dir="rtl"] .prototype-sidebar {
 
 .ws-breadcrumbs li+li:before {
   content: '/';
-  color: #8a968d;
+  color: var(--muted);
 }
 
 .ws-breadcrumbs li a,.ws-breadcrumbs li span {
@@ -546,7 +546,6 @@ html[dir="rtl"] .prototype-sidebar {
   }
   .sidebar-collapsed .ws-compact-brand {
     display: block;
-    color: var(--ws-primary);
   }
   .sidebar-collapsed .agency-identity {
     margin: 16px 12px;
@@ -639,7 +638,7 @@ html[dir="rtl"] .prototype-sidebar {
     display: block;
     position: fixed;
     inset: 0;
-    background: #1b292d66;
+    background: #04211e66;
     z-index: 40;
   }
   .mobile-open,.mobile-close {
@@ -652,9 +651,6 @@ html[dir="rtl"] .prototype-sidebar {
   }
   .workspace-sidebar-header {
     padding-inline: 16px;
-  }
-  .workspace-sidebar-header .brand-logo {
-    inline-size: 150px;
   }
   .ws-collapse {
     display: none;

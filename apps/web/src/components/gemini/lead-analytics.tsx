@@ -1,11 +1,14 @@
 'use client';
+import {viewingTime} from '@/lib/live-copy';
+import {useLocale} from 'next-intl';
 import {NativeSelect} from '@/components/ui/field';
 import {usePrototypeCopy} from '@/components/prototype/use-prototype-copy';
 import {useState} from 'react';
 import {Link} from '@/i18n/navigation';
 import {Intro, Notice, Section, Pill} from '@/components/prototype/primitives';
 import {
-  crmAgents,
+  availableMember,
+  crmAgentNames,
   leadSources,
   leadMetrics,
   selectLeads,
@@ -429,9 +432,11 @@ export function ChannelAnalytics() {const copyText=usePrototypeCopy();
 }
 export function ViewingsPage({initialLead}: {initialLead?: string}) {const copyText=usePrototypeCopy();
   const {state, hydrated, crmCommand} = useGeminiDemo();
+  const ar = useLocale() === 'ar';
   const t = useCrmCopy();
   const [selected, setSelected] = useState(initialLead ?? '');
-  const [agent, setAgent] = useState('Fatima Noor');
+  const [agent, setAgent] = useState('');
+  const agents = crmAgentNames(state), chosenAgent = agents.includes(agent) ? agent : agents.find(a => availableMember(state, a) && !state.crm.unavailableAgents.includes(a)) ?? '';
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [feedback, setFeedback] = useState<{
@@ -492,7 +497,7 @@ export function ViewingsPage({initialLead}: {initialLead?: string}) {const copyT
                   leadId: lead.id,
                   date,
                   time,
-                  agent,
+                  agent: chosenAgent,
                 });
                 setFeedback({
                   ...r,
@@ -557,10 +562,10 @@ export function ViewingsPage({initialLead}: {initialLead?: string}) {const copyT
                 <label className="px-field">
                   {copyText(t('Viewing agent', 'مسؤول المعاينة'))}
                   <NativeSelect
-                    value={agent}
+                    value={chosenAgent}
                     onChange={(e) => setAgent(e.target.value)}
                   >
-                    {crmAgents.map((a) => (
+                    {agents.map((a) => (
                       <option
                         key={a}
                         disabled={state.crm.unavailableAgents.includes(a)}
@@ -625,7 +630,7 @@ export function ViewingsPage({initialLead}: {initialLead?: string}) {const copyT
                       </Link>
                     </td>
                     <td>
-                      {copyText(v.date)} · {copyText(v.time)} +03
+                      {viewingTime(v.date, v.time, ar)}
                     </td>
                     <td>{copyText(v.agent)}</td>
                     <td>

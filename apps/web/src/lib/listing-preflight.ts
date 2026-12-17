@@ -30,14 +30,15 @@ export function draftPreflightByDestination(property: CanonicalProperty) {
   return out;
 }
 
-export function useListingPreflight(propertyId: string, revision: number) {
+export function useListingPreflight(propertyId: string, revision: number, saving = false) {
   const [server, setServer] = useState<Record<string, string[]> | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [checked, setChecked] = useState('');
+  const key = `${propertyId}:${revision}`, waits = isFrappeMode && !!propertyId && !saving;
 
   useEffect(() => {
-    if (!isFrappeMode || !propertyId) return;
+    // While a change is on its way the server still has the old version, or no property at all yet.
+    if (!waits) return;
     let cancelled = false;
-    setLoading(true);
     frappeApi
       .getPreflight(propertyId, PREFLIGHT_DESTINATIONS)
       .then(data => {
@@ -47,12 +48,12 @@ export function useListingPreflight(propertyId: string, revision: number) {
         if (!cancelled) setServer(null);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setChecked(key);
       });
     return () => {
       cancelled = true;
     };
-  }, [propertyId, revision]);
+  }, [propertyId, key, waits]);
 
-  return {server, loading};
+  return {server, loading: waits && checked !== key};
 }

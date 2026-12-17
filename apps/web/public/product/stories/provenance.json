@@ -1,5 +1,6 @@
 {
-  "baseline": "cf0b187aec5cf7b804b0152b771e829d8f42c72a",
+  "baseline": "49ad09da92ce60984982923dfa65e4385c362a35",
+  "change": "0032-brand-guidelines, applied on top of the baseline",
   "records": [
     {
       "locale": "en",
@@ -17,8 +18,8 @@
         "height": 414
       },
       "file": "en-hero.webp",
-      "sha256": "89e3cb428b6c679b2b69d8ab2d1e52d8e4e476f9cb89354127c1812ca1a9d8ef",
-      "sourceSha256": "8ddd55c26dd240bbc0aff155f733be4c0d393eb12d5231052787df5ca6fd4c16",
+      "sha256": "646d314d19a18d4208a1b905537b6bd677cf0d1a3ea747c079b5e252780c9d7f",
+      "sourceSha256": "04e9c27271b6d31bf403dd2f4d909467268d03e692ac3e4885f4287ab82e8d7d",
       "crop": {
         "left": 0,
         "top": 0,
@@ -43,8 +44,8 @@
         "height": 412
       },
       "file": "en-property.webp",
-      "sha256": "0fec6dfd63deca600bfe0d3a01347cf5241943aa007a277c16e6197035b01933",
-      "sourceSha256": "1be7c4b54ca8df05406deba23f01bc476e54db6b1b75506235ef96adfbb8907a",
+      "sha256": "6b7731a33257d4389a5657ab80223f3bd0ada03fb837c00ccabc435d2a9df6ce",
+      "sourceSha256": "8ea13f3d40e508b646a17e7990fd2f191ad381f7d2c02c762cb52157fd3ffbca",
       "crop": {
         "left": 0,
         "top": 0,
@@ -69,8 +70,8 @@
         "height": 294
       },
       "file": "en-prepare.webp",
-      "sha256": "b27cc9ebbd1c32c1031301305c3ed318a9c28b8676deefa4d7824da578642c33",
-      "sourceSha256": "91d979f932bad12d72441106ab4ef3f83ee794a5fa6525ff0e636630e01ce673",
+      "sha256": "b413b514a9d684c2be6207a3fbbec9763aa1dc336a1d02f9ee49cc6b9d4de4b1",
+      "sourceSha256": "67e6d57166e6ad521c192516d6934a276d964c633b47d6d7e67354ba2679cbcb",
       "crop": {
         "left": 0,
         "top": 0,
@@ -90,13 +91,13 @@
       "selector": ".ag-channel-workflow>div:first-child",
       "rectangle": {
         "x": 297,
-        "y": 1213.25,
+        "y": 1213.84375,
         "width": 535,
         "height": 365
       },
       "file": "en-promote.webp",
-      "sha256": "79d32bd02287de40e7a455d31e47025a17854931ab74d1a93ff230c23a737513",
-      "sourceSha256": "3362a316530d21f4d625bbb6a6a4397faa65c8ece0fc68fdffa55661920b642c",
+      "sha256": "6a2fadbb4928f3ada097bceb1f9a8c0b67b37453d612cfd4b6a012f8208c643f",
+      "sourceSha256": "c3fe3bffeb6770d658d3fc81f65ae65b7958d0a88a62c74d5f46c1eb209f6341",
       "crop": {
         "left": 0,
         "top": 0,
@@ -121,8 +122,8 @@
         "height": 360
       },
       "file": "en-follow.webp",
-      "sha256": "8e846b4591a58076db811d3cce8bf55fb9c4d58e948e2e7a0fd9f1b043002306",
-      "sourceSha256": "3c7750a06c61a72e850e26fb8cf17abd449ff0ecf9c51c409e79e2a954739184",
+      "sha256": "74d9dae48c75fddb0b36da3a7a8235d45f6f23363e85d6559d34f0bc18b310ce",
+      "sourceSha256": "3882e7565d41aa0b7f3aa0fc9b4583967672a6cd80b22612c8d463beb4144c67",
       "crop": {
         "left": 0,
         "top": 0,
@@ -142,13 +143,13 @@
       "selector": ".ag-property-overview",
       "rectangle": {
         "x": 16,
-        "y": 263.09375,
+        "y": 296.6875,
         "width": 343,
         "height": 330
       },
       "file": "en-hero-mobile.webp",
-      "sha256": "897436bc24ce6ce82895cf87a6d886ce9ce6078be6d394529cb48581f97a68ea",
-      "sourceSha256": "cd62967e478aa5b59cada3ae7bb0c4e9bdd63da3be965a4e3fe8195ac621df0d",
+      "sha256": "67d804bece1f8552cd3ae158438bad467e69c5d0b113f4711d76bfb20c518965",
+      "sourceSha256": "85473f82dea3d95f332183b4e0f8b1782abf9bd43c3c9bb0d5b01d97f0b72b1b",
       "crop": {
         "left": 0,
         "top": 0,
@@ -168,18 +169,18 @@
       "selector": ".ag-property-facts",
       "rectangle": {
         "x": 17,
-        "y": 484.09375,
+        "y": 517.6875,
         "width": 341,
-        "height": 425
+        "height": 449
       },
       "file": "en-property-mobile.webp",
-      "sha256": "3a4530b6962103416701eed668ec5f56515822c2d65592bf84397408c66906c6",
-      "sourceSha256": "bc2b747b01ffcb9537a1cd8da96387d3cc0e0ba996ca93c7587db17d84d6c743",
+      "sha256": "3f2dbc6b426e1ec683282eb0403f0321ed73e8d771358a8dfaf9dc472166056e",
+      "sourceSha256": "cdc0701e3b77934e947e8316bc38ce563ee76673a454ac138b581f58fcffcf86",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 341,
-        "height": 425
+        "height": 449
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     },
@@ -194,18 +195,18 @@
       "selector": ".ag-proposal section:first-child",
       "rectangle": {
         "x": 16,
-        "y": 287.90625,
+        "y": 288.296875,
         "width": 343,
-        "height": 320
+        "height": 319
       },
       "file": "en-prepare-mobile.webp",
-      "sha256": "7db6a8423bbd78ca3eaacd479f62cf2c97848b95b3d715fb5a63f5eccdbe13ce",
-      "sourceSha256": "e23063bdd641564556c62e25a74be46811be8ffe63c922449d61b8aa6bda0617",
+      "sha256": "b53aecf390869727b4e7130fe8feaaaceb56c2aae91e69c47989d98adadb4d50",
+      "sourceSha256": "b1c9c7c0d8cae8ba99e43ee060febdf8a94dc194a9f0fa56e6040c57b32f0a27",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 343,
-        "height": 320
+        "height": 319
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     },
@@ -220,13 +221,13 @@
       "selector": ".ag-channel-workflow>div:first-child",
       "rectangle": {
         "x": 33,
-        "y": 1145.09375,
+        "y": 1167.625,
         "width": 309,
         "height": 480
       },
       "file": "en-promote-mobile.webp",
-      "sha256": "3f667da1f047580336000b034c3012ebeffdc9ceb2bfcadc6cf24dba5bb8c892",
-      "sourceSha256": "f9c53e3608509bf9758eff6b129e7cf1578064c4350ad031022e1dabf51fd843",
+      "sha256": "d21da17a80bccd0ad46fadb5cc82801213c3b1dbc71c4e3d0df5f056a5f72dd5",
+      "sourceSha256": "9676ce228ca6c2f741a02226753affcd9ed0241ea8937455005a8c09328aca96",
       "crop": {
         "left": 0,
         "top": 0,
@@ -246,13 +247,13 @@
       "selector": ".px-chat-context",
       "rectangle": {
         "x": 17,
-        "y": 1409.84375,
+        "y": 1379.84375,
         "width": 341,
         "height": 339
       },
       "file": "en-follow-mobile.webp",
-      "sha256": "7268626629ed1735898935ca47255129836c386b397828a31722ed4e8c966474",
-      "sourceSha256": "911cced80fb68e8db613b4854e2c62d8d10a2cde14dfd12e6e60cda9658e91b0",
+      "sha256": "8d7f1d84fc85ee24a0799145a65cf7230b53275b81d777cfc206851ca9f106e5",
+      "sourceSha256": "3079f19769c193bd950a83cbccb1f066e577593bee081769a2bfc6aedc5abd56",
       "crop": {
         "left": 0,
         "top": 0,
@@ -277,8 +278,8 @@
         "height": 391
       },
       "file": "ar-hero.webp",
-      "sha256": "88df70427be84ffea5fcb031d4970acc1a50d5cdc7d226ee0ac2015dd1c859fc",
-      "sourceSha256": "f4dd94042b47097659e0c30e710cd355a42d5c5ac9bf4e5e5a525e447cd51e69",
+      "sha256": "99f69a5903b1275f1b252358803b0eb4af3e9418ee15454290a77d9809d2615d",
+      "sourceSha256": "aa26bfb21c55a5e516fc95873e08885a741e618e6a520a9c455d35d941a9f539",
       "crop": {
         "left": 0,
         "top": 0,
@@ -303,8 +304,8 @@
         "height": 389
       },
       "file": "ar-property.webp",
-      "sha256": "b8af61aa9eb71a84843a502e086e7cf27c68d5d09d3b4695fc80aef95aeca45b",
-      "sourceSha256": "ce50d0f6268a9c41097560fb23cae16a2fa5419ee47f48892f5130dc82481b82",
+      "sha256": "366f75b7f8a73019b962a4f189669464168d6004b9f287549175607c3f6402ab",
+      "sourceSha256": "74e7848295df6bf3e07e168e8f3bbe83d825e7ef7abc2574237cd36e6819cb0a",
       "crop": {
         "left": 0,
         "top": 0,
@@ -324,18 +325,18 @@
       "selector": ".ag-proposal section:first-child",
       "rectangle": {
         "x": 24,
-        "y": 420.40625,
+        "y": 433.15625,
         "width": 511,
-        "height": 294
+        "height": 269
       },
       "file": "ar-prepare.webp",
-      "sha256": "151c364fc48f806806e852b40706198d0aee1fc7eded1a9458a475653ffacf38",
-      "sourceSha256": "7b4158df795b6116c8f7963e3dc8a307ef824509a930d24c14699988fb27d2a0",
+      "sha256": "2fb216a8977d7d046e93fad3a6f1029c67a148ae3b009e2df3690ae16c8b4880",
+      "sourceSha256": "5a18e25f50adc3b80a55624373b7c1c7a64841d3bb9ec05224e71e3040d81e57",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 511,
-        "height": 294
+        "height": 269
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     },
@@ -350,13 +351,13 @@
       "selector": ".ag-channel-workflow>div:first-child",
       "rectangle": {
         "x": 608,
-        "y": 1179.546875,
+        "y": 1178.953125,
         "width": 535,
         "height": 365
       },
       "file": "ar-promote.webp",
-      "sha256": "c3e6f9992753b545e6a315175c52f73452c74f81c3ce8e019fcca0bfed0850e4",
-      "sourceSha256": "8a312c6d130b64c2832ef1215d2a1df4125bd78d381fb180ec0953781176a5ec",
+      "sha256": "bddd4550e861eb5aca2e348d242997cbaadea67bd77d9766c30918f303f52635",
+      "sourceSha256": "0507154b2e95b135f728929303619371716a4af76fbd4f01c42f3c5281fecacc",
       "crop": {
         "left": 0,
         "top": 0,
@@ -381,8 +382,8 @@
         "height": 440
       },
       "file": "ar-follow.webp",
-      "sha256": "6f817e276d9f4eb7385eca3e303526642b6f8e87b321666ed84701ab58327f42",
-      "sourceSha256": "98a65c3e0c03a7e75598ad63612906138391b4eb9b61983baa17c1407d76a8d4",
+      "sha256": "57529036a2873171c001ec46fc2183a3ac57573a3890c99263fe871d1c794f3c",
+      "sourceSha256": "13018a21f60dc6dea4614cc9e5ac3e06f127afa6cb8bb017653d05b307310f4b",
       "crop": {
         "left": 0,
         "top": 0,
@@ -407,8 +408,8 @@
         "height": 330
       },
       "file": "ar-hero-mobile.webp",
-      "sha256": "c16c31319eae0e0429f4865aa5e9380b1484758c33fb16906565b1f9994bc1c1",
-      "sourceSha256": "6b6a695da7aa1f3a30d55856fa1b31cec4239cd31bcd321d735c77f2ad7ac219",
+      "sha256": "27cc2c071cfdcb4e2b7fefcd8d1394d15641d8e2578c900fb8949a52184c878e",
+      "sourceSha256": "8fb86d253f0ec059208b290dc7d8215be4e24fdcaf068fd1703806451ee3421d",
       "crop": {
         "left": 0,
         "top": 0,
@@ -430,16 +431,16 @@
         "x": 17,
         "y": 492.5,
         "width": 341,
-        "height": 390
+        "height": 425
       },
       "file": "ar-property-mobile.webp",
-      "sha256": "e4579f69fee8d0d38a34a7555be8214c031758784a32d2ec7c74b5eac3c2e3cd",
-      "sourceSha256": "5d45a6428e9da4da8e9c760deeeb1dc967b90827f86764c6ea065b866c581b09",
+      "sha256": "550b85ade50ed9960cc24bdddb6a61da177358659f9d6ce84d02d9f593e2040e",
+      "sourceSha256": "7af5f674d539b40e6a626d08fbcbc69dfeedaff827df05e7c7480c2e49446b04",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 341,
-        "height": 390
+        "height": 425
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     },
@@ -454,18 +455,18 @@
       "selector": ".ag-proposal section:first-child",
       "rectangle": {
         "x": 16,
-        "y": 288.15625,
+        "y": 301.15625,
         "width": 343,
-        "height": 319
+        "height": 294
       },
       "file": "ar-prepare-mobile.webp",
-      "sha256": "4fd97c599c81655d46ae21e731074a67d897fd4d0d09f52ca97abd01d3d683a0",
-      "sourceSha256": "e57d4daa4815485ec7a331b4db68b2d0e511a9e3f0d40849a5e3c70e176cd1cb",
+      "sha256": "6729833e35e06e5d192275a15021b757cbc569ab0acc37baa0fdc87d3b466c53",
+      "sourceSha256": "88932cbd961b6a6552ceb7faea6d63933dacee065ea082688b26ce6be215aa5b",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 343,
-        "height": 319
+        "height": 294
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     },
@@ -480,13 +481,13 @@
       "selector": ".ag-channel-workflow>div:first-child",
       "rectangle": {
         "x": 33,
-        "y": 1165.453125,
+        "y": 1212,
         "width": 309,
         "height": 480
       },
       "file": "ar-promote-mobile.webp",
-      "sha256": "86a3a5709237d66fb0aca8b5aa9e9efd9345abf135464ce5017d3172a20242f7",
-      "sourceSha256": "d487bd5d36d2cb7ab3784389d320c4ea8e9ea98675e314216bd7c06745a8a20f",
+      "sha256": "0ccb728ca859fb3c4026c1b1addb4a1457a5e2bd2885124f80cd9bd540d9c9fb",
+      "sourceSha256": "57465e101284a7e95d77e756ab5867d801cef475fb4899fe37c9f440f4bbccf1",
       "crop": {
         "left": 0,
         "top": 0,
@@ -506,18 +507,18 @@
       "selector": ".px-chat-context",
       "rectangle": {
         "x": 17,
-        "y": 1371.65625,
+        "y": 1341.65625,
         "width": 341,
-        "height": 339
+        "height": 338
       },
       "file": "ar-follow-mobile.webp",
-      "sha256": "3ac5f03a8f796a6744a610c30959fbd289789c9b731c58a1fd7e39d93a220c37",
-      "sourceSha256": "d7892c796048ea1dc098fc18e290c0cf7a579c4a8ae16cc150ede8a4b1b37dac",
+      "sha256": "97c70d70c514f2dcdbdacaa20a8e3c4b7d25928c3e79fc0a2085db10653532e9",
+      "sourceSha256": "ae3839ad92bffc7e4dc5954e7b859317d8b0e5d96564bd0fa256367cae0e60c1",
       "crop": {
         "left": 0,
         "top": 0,
         "width": 341,
-        "height": 339
+        "height": 338
       },
       "method": "Native Playwright element screenshot followed by exact top detail crop and WebP encoding. No drawing or compositing. Shell topbar, utility assistant launcher and development indicator omitted for unobstructed evidence; workflow styling untouched. Fictional canonical sample in fresh context."
     }

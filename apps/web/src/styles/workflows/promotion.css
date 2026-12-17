@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 17px 22px;
-  border-block-end: 1px solid #e7eadd;
+  border-block-end: 1px solid var(--line);
 }
 
 .ag-channel-status strong {
@@ -23,7 +23,7 @@
   gap: 20px;
   align-items: center;
   background: white;
-  border: 1px solid #dce3d4;
+  border: 1px solid var(--line);
   padding: 18px 22px;
   margin-block-end: 35px;
 }
@@ -40,7 +40,7 @@
 }
 
 .ag-channel-choice input {
-  accent-color: #4d6d43;
+  accent-color: var(--primary);
   inline-size: 17px;
   block-size: 17px;
   margin-block-start: 2px;
@@ -48,8 +48,8 @@
 }
 
 .ag-channel-choice.chosen {
-  border-color: #839c78;
-  background: #edf2e6;
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .ag-channel-choice strong {
@@ -85,7 +85,7 @@
 .ag-channel-tabs button {
   padding: 12px 16px;
   white-space: nowrap;
-  border: 1px solid #d3ddca;
+  border: 1px solid var(--line);
   font-size: 13px;
   background: white;
 }
@@ -115,7 +115,7 @@
 .ag-channel-setup p {
   font-size: 13px;
   line-height: 1.8;
-  color: #63735c;
+  color: var(--muted);
   margin-block: 10px;
 }
 
@@ -170,7 +170,7 @@
 
 .ag-result-row details {
   flex-basis: 100%;
-  color: #627457;
+  color: var(--muted);
 }
 
 .ag-result-row summary {
@@ -192,7 +192,7 @@
 }
 
 .ag-steps button:focus-visible,.ag-channel-tabs button:focus-visible,.ag-channel-choice:has(input:focus-visible) {
-  outline: 2px solid #43653d;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -277,7 +277,7 @@
   inline-size: 26px;
   block-size: 26px;
   flex-shrink: 0;
-  border: 1px solid #b7c6b9;
+  border: 1px solid var(--line-strong);
   border-radius: 50%;
   font-size: 13px;
 }
@@ -421,7 +421,7 @@
 
 .ag-promotion-page .ag-channel-setup {
   margin-block-end: 20px;
-  padding-block: 16px;
+  padding: 16px 20px;
   display: flex;
   gap: 12px 24px;
   flex-wrap: wrap;
@@ -592,11 +592,110 @@
 
 .ag-channel-setup {
   margin-block-end: 28px;
-  padding-block: 23px;
-  border-block: 1px solid #dce3d3;border-radius:10px;background:var(--surface-soft);border-color:var(--line);}
+  padding: 23px;
+  border-block: 1px solid var(--line);border-radius:10px;background:var(--surface-soft);border-color:var(--line);}
 
 .ag-promotion-page .ag-channel-tabs~div>.px-section {padding:24px;border-radius:14px;}
 
 .ag-promotion-page .ag-channel-workflow>div:last-child {background:var(--canvas);padding:24px;border:1px solid var(--line);border-radius:12px;}
 
 @media (max-width:650px) {.ag-promotion-page .ag-channel-tabs~div>.px-section,.ag-promotion-page .ag-channel-workflow>div:last-child,.ag-promotion-page .ag-promotion-property {padding:16px;}}
+
+/* Agency verification page and admin review (verification-kyc.tsx) */
+.ag-kyc-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 20px 20px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-status p {
+  margin-block: 4px 0;
+  color: var(--muted);
+}
+
+.ag-kyc-status.good {
+  border-color: color-mix(in srgb, var(--success, var(--primary)) 35%, transparent);
+  color: var(--success, var(--primary));
+}
+
+.ag-kyc-status.pending,
+.ag-kyc-status.bad {
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  color: var(--warning);
+}
+
+.ag-kyc-form {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 640px;
+}
+
+.ag-kyc-document {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-document legend {
+  padding-inline: 4px;
+  font-weight: 600;
+}
+
+.ag-kyc-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  position: relative;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.ag-kyc-upload input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.ag-kyc-upload:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ag-kyc-review {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ag-kyc-review h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.ag-kyc-status svg {
+  flex: none;
+}
+
+.ag-kyc-form + .gm-error,
+.ag-kyc-status ~ p {
+  margin: 16px 20px 20px;
+}
+
+.ag-kyc-form .px-button {
+  justify-self: start;
+}

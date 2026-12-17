@@ -1,0 +1,20 @@
+# Tasks
+- [x] Baseline: `marketing`, `public-experience`, `website-polish`, `roadmap` specs, 84 passed (demo mode, 2026-12-17).
+- [x] Baseline: `stability` spec. Ten failures also occur on the untouched commit `7e6b43c8`: `invite/[token]` (EN, AR), `workspace/setup` (EN, AR) and lead routing, on both browsers.
+- [x] Owner approved the photo shortlist (2026-12-17).
+- [x] Photos, sources file and logo for dark backgrounds.
+- [x] Home page, header and footer. 84 of 84 public-page tests pass; `website-polish` now scrolls to the product picture before reading it, because the section is lower on the page.
+- [x] Owner chose "homes first, agencies on their own page" and "same layout, real data" (2026-12-17).
+- [x] Baseline before the homes-first change: `marketing`, `public-experience`, `website-polish`, `roadmap`, `client-reference`, 98 passed, 2 skipped (demo mode).
+- [x] Homes-first home page, search, results page, `/for-agencies`, live header and footer. `homes` spec added.
+- [x] Checks for the homes-first change (2026-12-17): `homes` 24 passed in live mode against a stand-in API; `marketing`, `public-experience`, `website-polish`, `roadmap`, `client-reference`, `homes` 110 passed, 14 skipped (demo mode); connector smoke 12 passed; type-check, lint and build clean. One visual and one code review, findings fixed or listed.
+- [ ] Left from those reviews: the assistant button can cover a card on phones; the "For agencies" block is small; the footer still has many product links; homes cannot be sorted by first publication until the API gives that date.
+- [ ] Owner reviews the home page on desktop, mobile and in Arabic. Arabic copy needs a native reader.
+- [ ] Area photos: owner approves free-licence photos for areas other than West Bay.
+- [ ] New product pictures: the current ones are small, and the enquiry one shows demo wording.
+- [x] Property list (live mode).
+- [ ] Property detail (live mode).
+- [ ] Agency directory and profile (live mode).
+- [ ] Other public pages through shared components.
+- [ ] Tests for filters, gallery and agency grouping.
+- [ ] Type-check, lint, build, five specs, screenshots, visual review and code review.

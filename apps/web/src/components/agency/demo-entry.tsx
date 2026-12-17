@@ -1,4 +1,5 @@
 'use client';
+import {modeText} from '@/lib/live-copy';
 import {SearchCombobox} from '@/components/ui/search-combobox';
 import {NativeSelect} from '@/components/ui/field';
 
@@ -11,7 +12,7 @@ import {useGeminiDemo} from '@/components/gemini/demo-provider';
 import {activeOrganizationId,type OrganizationProfile} from '@/lib/organization-engine';
 
 export function DemoEntry({register=false}:{register?:boolean}) {
- const ar=useLocale()==='ar';const t=(en:string,arabic:string)=>ar?arabic:en;
+ const ar=useLocale()==='ar';const t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const {state,hydrated,organizationCommand,storageWarning}=useGeminiDemo();const router=useRouter();
  const [name,setName]=useState(''),[type,setType]=useState<OrganizationProfile['type']>('agency'),[country,setCountry]=useState<OrganizationProfile['country']>('QA'),[alias,setAlias]=useState('Demo Agency Owner'),[selected,setSelected]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  function enter(){

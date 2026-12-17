@@ -1,19 +1,23 @@
 'use client';
+import {modeText} from '@/lib/live-copy';
+import dynamic from 'next/dynamic';
 import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {usePathname} from 'next/navigation';
 import {ArrowRight} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {AssistantComposer,AssistantFrame,AssistantLauncher} from '@/components/agency/assistant-frame';
+import {isFrappeMode} from '@/lib/data-mode';
 import {publicAssistance,type PublicAnswer} from '@/lib/public-assistance';
 
+const VisitorAssistant=dynamic(()=>import('@/components/assistant/ai-chat').then(m=>m.VisitorAssistant),{ssr:false});
 export function PublicAssistant(){
  const path=usePathname();
  // Unmount public memory at the workspace boundary. No DemoProvider is imported.
- return /\/(?:en|ar)\/workspace(?:\/|$)/.test(path)?null:<PublicSession/>;
+ return /\/(?:en|ar)\/workspace(?:\/|$)/.test(path)?null:isFrappeMode?<VisitorAssistant/>:<PublicSession/>;
 }
 function PublicSession(){
- const ar=useLocale()==='ar',locale=ar?'ar':'en',t=(en:string,arabic:string)=>ar?arabic:en;
+ const ar=useLocale()==='ar',locale=ar?'ar':'en',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const [open,setOpen]=useState(false),[input,setInput]=useState(''),[turns,setTurns]=useState<{question:string;answer:PublicAnswer}[]>([]);
  function ask(question:string){setTurns(previous=>[...previous.slice(-19),{question,answer:publicAssistance(question,locale)}]);setInput('');}
  const latest=turns.at(-1),result=useRef<HTMLElement>(null);

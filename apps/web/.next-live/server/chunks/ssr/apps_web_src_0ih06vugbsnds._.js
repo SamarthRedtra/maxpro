@@ -1,3 +1,0 @@
-module.exports=[58730,a=>{"use strict";var b=a.i(85782);a.S([b,"default,WorkspaceLoading"],58730)},72282,function(a){a.n(a.i(58730))},31338,a=>{"use strict";let b=(0,a.i(38987).registerClientReference)(function(){throw Error("Attempted to call WorkspaceLoading() from the server but WorkspaceLoading is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/apps/web/src/components/prototype/loading-state.tsx","WorkspaceLoading");a.s(["WorkspaceLoading",0,b])},85782,a=>{"use strict";var b=a.i(31338);a.n(b)}];
-
-//# sourceMappingURL=apps_web_src_0ih06vugbsnds._.js.map

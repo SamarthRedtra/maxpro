@@ -1,7 +1,7 @@
 # V3 UX direction and acceptance criteria
 
 ## Product character
-MaxPro is an **operational tool for brokers and agencies**, not a generic AI dashboard. Interface metaphor: a calm, editorial property dossier with efficient operating tables, contextual inspectors and publish workflows. Preserve the v2 Atelier direction (warm stone #f6f6f2, deep eucalyptus #263f37, brass accents) but reduce repeated KPI cards and over-prominent decorative gradients.
+MaxPro is an **operational tool for brokers and agencies**, not a generic AI dashboard. Interface metaphor: a calm, editorial property dossier with efficient operating tables, contextual inspectors and publish workflows. Colours, type, buttons and logo follow the AqarPro brand guidelines v1.0 in `docs/02-design-system.md` (since 2026-12-17; this replaces the v2 Atelier palette). Avoid repeated KPI cards and decorative gradients.
 
 ## Interaction composition by task
 | Task | Preferred composition | Anti-pattern to avoid |
@@ -18,7 +18,7 @@ MaxPro is an **operational tool for brokers and agencies**, not a generic AI das
 | Admin | Incident/authorization/connector health table | Marketing-style dashboard for operational support |
 
 ## Component library and tokens
-Use existing `px-*` primitives and `gm-*` workflows. Next.js App Router + TypeScript. Don't add a second default component library or arbitrary gradients/icons to every view. Rounded corners 2–4px for operations, stronger editorial photo treatment only on the public website. Medium text density, strong contrast, visible keyboard focus, descriptive empty states and precise units/currency.
+Use existing `px-*` primitives and `gm-*` workflows. Next.js App Router + TypeScript. Don't add a second default component library or arbitrary gradients/icons to every view. Buttons have 12px corners; stronger editorial photo treatment only on the public website. Medium text density, strong contrast, visible keyboard focus, descriptive empty states and precise units/currency.
 
 ## Acceptance gates (manual, screenshot required)
 1. At **1440px, 1024px, 768px and 375px** no overlap, cut-off controls or unwanted horizontal scroll on the key workflows.

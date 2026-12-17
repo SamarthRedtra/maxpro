@@ -1,3 +1,4 @@
+import {isFrappeMode} from './data-mode';
 import {activeOrganizationId} from './organization-engine';
 import type {OrganizationRepository} from './organization-engine';
 /** Internal fictional contracts only. No provider webhook/API or production authorization. */
@@ -76,7 +77,7 @@ export type CanonicalLead = {
       campaign: string | null;
     }[];
   };
-  identity: {alias: string; email: string};
+  identity: {alias: string; email: string; mobile?: string};
   consent: {at: string; replyAllowed: boolean; preferred: LeadSource};
   stage: LeadStage;
   priority: 'Normal' | 'High';
@@ -273,9 +274,10 @@ function normalize(
 export function crmAgentNames(host: Pick<CrmHost,'organization'>): string[]{
  return host.organization ? host.organization.members.filter(m=>m.organizationId===activeOrganizationId(host.organization)).map(m=>m.alias) : [...crmAgents];
 }
+/** On the server the stand-in takes enquiries even when they are not in the rotation. */
 export function availableMember(host: CrmHost,alias:string):boolean{
  const m=host.organization?.members.find(m=>m.organizationId===activeOrganizationId(host.organization)&&m.alias===alias);
- return !host.organization || !!m&&m.status==='active-demo'&&m.available;
+ return !host.organization || !!m&&m.status==='active-demo'&&(m.available||isFrappeMode&&host.fallbackAgent===alias);
 }
 export function nextAssignment(host: CrmHost): {
   agent: string | null;

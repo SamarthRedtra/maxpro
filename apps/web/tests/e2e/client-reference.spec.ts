@@ -20,8 +20,8 @@ for(const locale of ['en','ar']){
   expect(mutations).toEqual([]);
  });
  test(`client reference ${locale}: compact navigation, fonts, keyboard and reduced motion`,async({page})=>{
-  await page.setViewportSize({width:1440,height:1000});await page.goto(`/${locale}`);await page.evaluate(async()=>{await Promise.all([document.fonts.load('16px Manrope'),document.fonts.load('16px "IBM Plex Sans Arabic"')]);await document.fonts.ready;});
-  expect(await page.evaluate(()=>document.fonts.check('16px Manrope'))).toBe(true);expect(await page.evaluate(()=>document.fonts.check('16px "IBM Plex Sans Arabic"'))).toBe(true);
+  await page.setViewportSize({width:1440,height:1000});await page.goto(`/${locale}`);await page.evaluate(async()=>{await Promise.all([document.fonts.load('16px Poppins'),document.fonts.load('16px Cairo')]);await document.fonts.ready;});
+  expect(await page.evaluate(()=>document.fonts.check('16px Poppins'))).toBe(true);expect(await page.evaluate(()=>document.fonts.check('16px Cairo'))).toBe(true);
   await expect(page.locator('.desktop-nav>details,.desktop-nav>a')).toHaveCount(5);
   const platform=page.locator('.mk-nav-disclosure summary');await platform.focus();await page.keyboard.press('Enter');await expect(page.locator('.mk-nav-disclosure')).toHaveAttribute('open','');await page.keyboard.press('Escape');await expect(platform).toBeFocused();
   await page.locator('.header-cta').click();await expect(page).toHaveURL(new RegExp(`/${locale}/sign-in$`));await expect(page.getByRole('combobox',{name:/persona|شخصية/})).toHaveCount(0);

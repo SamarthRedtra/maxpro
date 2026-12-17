@@ -1,12 +1,12 @@
 /* workflows/organization — semantic style owner. */
 .oa-persona {
-  border-block-end: 1px solid var(--px-line,#ddd);
+  border-block-end: 1px solid var(--px-line,var(--line));
 }
 
 .oa-persona p {
   font-size: 13px;
   max-width: 650px;
-  color: #555;
+  color: var(--muted);
 }
 
 .oa-permission-surface {
@@ -34,7 +34,7 @@
 .oa-muted {
   display: block;
   font-size: 13px;
-  color: #5b5b56;
+  color: var(--muted);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -69,7 +69,7 @@
 }
 
 .oa-details dt {
-  color: #575750;
+  color: var(--muted);
 }
 
 .oa-inspector-toolbar {
@@ -97,7 +97,7 @@
 
 .oa-review-receipt {
   padding: 16px;
-  background: #f2f2eb;
+  background: var(--surface-soft);
   margin-block: 20px;
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -108,12 +108,12 @@
 }
 
 .oa-review-receipt small {
-  color: #555;
+  color: var(--muted);
 }
 
 .oa-change-preview {
   padding: 18px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--line);
   margin-block-start: 12px;
 }
 

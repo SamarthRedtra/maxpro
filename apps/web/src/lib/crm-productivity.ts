@@ -9,6 +9,7 @@ export const dueFollowUps = (lead: CanonicalLead, now = Date.now()) => (lead.fol
 export const nextFollowUp = (lead: CanonicalLead) => (lead.followUps ?? []).filter(task => task.status === 'open').sort((a,b) => followUpTime(a)-followUpTime(b))[0];
 export const emptyRequirements = (): LeadRequirements => ({purpose:null, location:'', maxBudgetQar:null, budgetPeriod:null, propertyType:'', bedrooms:null, moveIn:'', viewingInterest:null, contactMethod:''});
 export const propertyTypes = ['Apartment','Villa','Townhouse','Penthouse','Compound','Commercial office','Studio','Land'] as const;
+export const propertyTypeAr: Readonly<Record<string,string>> = {'Apartment':'شقة','Villa':'فيلا','Townhouse':'تاون هاوس','Penthouse':'بنتهاوس','Compound':'مجمع','Commercial office':'مكتب تجاري','Studio':'استوديو','Land':'أرض'};
 
 export function validRequirements(v: unknown): v is LeadRequirements {
  if (!isRecord(v)) return false;
@@ -70,7 +71,7 @@ export function matchProperties(lead:CanonicalLead, properties:Record<string,Can
   const f=property.facts,reasons:string[]=[];
   if(r.purpose){if(f.purpose!==r.purpose)return [];reasons.push(t(f.purpose==='rent'?'For rent':'For sale',f.purpose==='rent'?'للإيجار':'للبيع'));}
   if(r.location){if(![f.city,f.district].some(v=>normalize(v)===normalize(r.location)))return [];reasons.push([f.district,f.city].filter(Boolean).join(', '));}
-  if(r.propertyType){if(f.propertyType!==r.propertyType)return [];reasons.push(t(f.propertyType,({'Apartment':'شقة','Villa':'فيلا','Townhouse':'تاون هاوس','Penthouse':'بنتهاوس','Compound':'مجمع','Commercial office':'مكتب تجاري','Studio':'استوديو','Land':'أرض'} as Record<string,string>)[f.propertyType]??f.propertyType));}
+  if(r.propertyType){if(f.propertyType!==r.propertyType)return [];reasons.push(t(f.propertyType,propertyTypeAr[f.propertyType]??f.propertyType));}
   if(r.bedrooms!==null){if(f.beds!==r.bedrooms)return [];reasons.push(`${f.beds} ${t('bedrooms','غرف نوم')}`);}
   if(r.maxBudgetQar!==null){
    if(f.priceQar<=0||!r.purpose||f.purpose!==r.purpose)return [];

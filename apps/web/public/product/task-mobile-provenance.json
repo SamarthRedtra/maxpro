@@ -1,5 +1,5 @@
 {
-  "captureBuild": "Phase 19 Webpack production preview",
+  "captureBuild": "Production build",
   "records": [
     {
       "locale": "en",
@@ -9,7 +9,7 @@
         "height": 812
       },
       "file": "en-inbox-task-mobile.webp",
-      "sha256": "a8e17e3416f5d5418ac8ef0f1a75d87b7e1170b03f0bc9547e08ff6f10f6ee44"
+      "sha256": "31507a162c4b3d9e875b37f284c3d8e6ce6e2bdc69b33e2f63364c0371d6bc5a"
     },
     {
       "locale": "en",
@@ -19,7 +19,7 @@
         "height": 812
       },
       "file": "en-campaign-task-mobile.webp",
-      "sha256": "802ce8a1db44e3e33148ec513833c36bc151f189636fc152ab8dc13d3c3347e4"
+      "sha256": "7b00056914fa7bd06b7aa5a86a1cdedaf9075accbecfb6680718ab11fcebb748"
     },
     {
       "locale": "ar",
@@ -29,7 +29,7 @@
         "height": 812
       },
       "file": "ar-inbox-task-mobile.webp",
-      "sha256": "46b4b140c5a64a7fd13d747125caf7253e9161cf50851017cadedb69c97ed332"
+      "sha256": "643e15f77ab5e840699bd676f44fcf751aba7b98f399b8a9131fc7729180cc9d"
     },
     {
       "locale": "ar",
@@ -39,7 +39,7 @@
         "height": 812
       },
       "file": "ar-campaign-task-mobile.webp",
-      "sha256": "c625ff15a74c92e4eb3da7c59793d16622b827d704a1ab5dc225f4d25c7f5319"
+      "sha256": "00809b2ad828a3e48b95d368855d9e424d6798dff5c2f2f2c4f28f1cf9df7ca6"
     }
   ]
 }

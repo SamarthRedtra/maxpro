@@ -17,7 +17,7 @@ import {FrappeError, refreshCsrf} from '@/lib/frappe/client';
 import {frappeApi, frappeRepository, organizationCommandToServer} from '@/lib/frappe-repository';
 import type {DemoState} from './demo-provider';
 
-type Snapshot = {state: DemoState; hydrated: boolean; storageWarning: string};
+type Snapshot = {state: DemoState; hydrated: boolean; storageWarning: string; saving?: boolean};
 type LocalApi = {
   organizationCommand: (c: OrganizationCommand, syncPool?: boolean) => {error: string | null; id?: string};
   campaignCommand: (c: CampaignCommand) => {error: string | null; id?: string; leadId?: string};
@@ -71,18 +71,31 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
   };
   const refresh = (organization?: string | null) => {
     clearTimeout(timer);
-    timer = setTimeout(() => void load(organization), 120);
+    // Remembered, because the refresh after the last write would otherwise load the previous organization again.
+    if (organization) organizationId = organization;
+    timer = setTimeout(() => void load(), 120);
   };
+  // One write at a time: an edit must not reach the server before the property it belongs to. The workspace is read
+  // again after the last one, so an older answer never replaces what was just typed.
+  let writes: Promise<unknown> = Promise.resolve();
+  let waiting = 0;
   const run = (work: () => Promise<unknown>, after?: (result: unknown) => void) => {
-    work()
+    if (!waiting++) access.set({...access.get(), saving: true});
+    clearTimeout(timer);
+    generation++;
+    writes = writes
+      .then(work)
       .then(result => {
         if (access.get().storageWarning) notice('');
         after?.(result);
-        refresh();
       })
       .catch(e => {
         if (e instanceof FrappeError && e.code === 'unauthenticated') return signInRedirect();
         notice(messageOf(e));
+      })
+      .then(() => {
+        if (--waiting) return;
+        access.set({...access.get(), saving: false});
         refresh();
       });
   };
@@ -104,7 +117,7 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
         else if (c.type === 'create' && id) {void frappeApi.selectOrganization(id).then(() => refresh(id));}
         else if (c.type === 'invite') {
           const url = (result as {inviteUrl?: string} | undefined)?.inviteUrl;
-          if (url) notice(`Invitation sent to ${c.alias}. Share this link if email is not configured: ${url}`);
+          if (url) notice(`Invitation sent to ${c.alias}. You can also give them this link yourself: ${url}`);
         }
       });
       return {error: null, id: c.type === 'select' ? c.organizationId : undefined};
@@ -126,7 +139,8 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
     },
     createProperty: (initial?: Partial<CanonicalDraft>) => {
       const id = local.createProperty(initial);
-      if (id) run(() => frappeApi.createProperty(org(), id));
+      const facts = access.get().state.properties[id]?.facts;
+      if (id) run(() => frappeApi.createProperty(org(), id, facts));
       return id;
     },
     saveProperty: (id: string, revision: number, changes: PropertyChanges, action: string, approved = false) => {
@@ -166,6 +180,7 @@ export function withServer<T extends LocalApi>(local: T, access: {get: () => Sna
         run(() => frappeApi.updateRouting(org(), next.assignMethod, next.fallbackAgent, next.activeAgents));
       }
     },
+    dismissNotice: () => notice(''),
     reset: () => notice('Reset is not available for live organization data.'),
   };
   return {...api, repository: frappeRepository(org(), () => access.get().state)};

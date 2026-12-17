@@ -1,104 +1,22 @@
 'use client';
-/** Authentication screens for Frappe mode: sign-in, organization signup, invitation acceptance,
- * (full page loads after auth changes are deliberate: they reset the workspace store and cookie state)
- * and the workspace session bar that replaces the fictional persona switcher. */
+/** Frappe mode: invitation acceptance and the workspace session bar that replaces the fictional persona
+ * switcher. Signing in and joining live in auth-flow.tsx. Full page loads after auth changes are deliberate:
+ * they reset the workspace store and cookie state. */
 import {useEffect, useState} from 'react';
 import {useLocale} from 'next-intl';
-import {useSearchParams} from 'next/navigation';
 import {LogOut} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
-import {FrappeError, login} from '@/lib/frappe/client';
+import {FrappeError} from '@/lib/frappe/client';
 import {frappeApi, type InviteInfo, type SessionInfo} from '@/lib/frappe-repository';
+import {AuthFrame} from './auth-page';
+import {ConsentBoxes, consentPayload, noConsents} from './consent-boxes';
 import {useGeminiDemo} from '@/components/gemini/demo-provider';
 import {activeOrganizationId} from '@/lib/organization-engine';
 
+const ROLE_NAMES: Record<string, [string, string]> = {agent: ['an agent', 'وكيل'], manager: ['a manager', 'مدير'], owner: ['an owner', 'مالك'], broker: ['a broker', 'وسيط'], landlord: ['a property owner', 'مالك عقار']};
+
 const useAr = () => useLocale() === 'ar';
 const errorText = (e: unknown) => (e instanceof FrappeError || e instanceof Error ? e.message : String(e));
-
-function safeNext(next: string | null, locale: string) {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : `/${locale}/workspace`;
-}
-
-function Shell({title, intro, children}: {title: string; intro: string; children: React.ReactNode}) {
-  return (
-    <main id="main-content">
-      <section className="px-public-heading"><div className="container"><h1>{title}</h1><p>{intro}</p></div></section>
-      <div className="container px-information-layout">
-        <div className="px-info-editorial"><section><p>{intro}</p></section></div>
-        {children}
-      </div>
-    </main>
-  );
-}
-
-export function SignInForm() {
-  const ar = useAr();
-  const locale = useLocale();
-  const params = useSearchParams();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  return (
-    <Shell title={ar ? 'تسجيل الدخول' : 'Sign in'} intro={ar ? 'ادخل إلى مساحة عمل مؤسستك. تُدار الجلسة بملف تعريف آمن من خادم MaxPro.' : 'Access your organization workspace. Sessions use a secure HTTP-only cookie issued by the MaxPro server.'}>
-      <form className="px-info-form" onSubmit={async e => {
-        e.preventDefault();
-        setBusy(true); setError('');
-        try {
-          await login(email.trim(), password);
-          window.location.href = safeNext(params.get('next'), locale);
-        } catch (err) {setError(errorText(err)); setBusy(false);}
-      }}>
-        <h2>{ar ? 'تسجيل الدخول' : 'Sign in'}</h2>
-        <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Email'}<input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)}/></label>
-        <label className="px-field">{ar ? 'كلمة المرور' : 'Password'}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>
-        {error && <p role="alert" className="px-form-feedback">{error}</p>}
-        <button className="px-button px-button-dark" disabled={busy}>{busy ? (ar ? 'جار الدخول…' : 'Signing in…') : (ar ? 'دخول' : 'Sign in')}</button>
-        <p className="px-form-feedback">{ar ? 'ليس لديك حساب؟ ' : 'New to MaxPro? '}<Link href="/register">{ar ? 'إنشاء حساب' : 'Create an account'}</Link></p>
-      </form>
-    </Shell>
-  );
-}
-
-export function SignUpForm() {
-  const ar = useAr();
-  const locale = useLocale();
-  const [form, setForm] = useState({full_name: '', email: '', password: '', organization_name: '', organization_name_ar: '', organization_type: 'agency', country: 'QA'});
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({...form, [k]: e.target.value});
-  return (
-    <Shell title={ar ? 'إنشاء مؤسسة' : 'Create your organization'} intro={ar ? 'ينشئ التسجيل حسابك ومؤسستك وعضويتك كمالك وتجربة باقة المبتدئ. يمكنك دعوة الفريق لاحقاً.' : 'Signup creates your account, organization, owner membership and a Starter trial. You can invite your team afterwards.'}>
-      <form className="px-info-form" onSubmit={async e => {
-        e.preventDefault();
-        setBusy(true); setError('');
-        try {
-          await frappeApi.signup({...form, email: form.email.trim().toLowerCase()});
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload resets store/session after auth change
-          window.location.href = `/${locale}/workspace`;
-        } catch (err) {setError(errorText(err)); setBusy(false);}
-      }}>
-        <h2>{ar ? 'التسجيل' : 'Sign up'}</h2>
-        <label className="px-field">{ar ? 'الاسم الكامل' : 'Full name'}<input required maxLength={140} autoComplete="name" value={form.full_name} onChange={set('full_name')}/></label>
-        <label className="px-field">{ar ? 'البريد الإلكتروني' : 'Work email'}<input type="email" required autoComplete="email" value={form.email} onChange={set('email')}/></label>
-        <label className="px-field">{ar ? 'كلمة المرور (10 أحرف على الأقل)' : 'Password (min. 10 characters)'}<input type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={set('password')}/></label>
-        <label className="px-field">{ar ? 'اسم المؤسسة' : 'Organization name'}<input required maxLength={160} value={form.organization_name} onChange={set('organization_name')}/></label>
-        <label className="px-field">{ar ? 'اسم المؤسسة بالعربية' : 'Organization name (Arabic)'}<input dir="rtl" maxLength={160} value={form.organization_name_ar} onChange={set('organization_name_ar')}/></label>
-        <label className="px-field">{ar ? 'نوع المؤسسة' : 'Organization type'}<select value={form.organization_type} onChange={set('organization_type')}>
-          <option value="agency">{ar ? 'وكالة عقارية' : 'Real estate agency'}</option>
-          <option value="broker">{ar ? 'وسيط مستقل' : 'Independent broker'}</option>
-          <option value="landlord">{ar ? 'مالك خاص' : 'Private landlord'}</option>
-        </select></label>
-        <label className="px-field">{ar ? 'الدولة' : 'Country'}<select value={form.country} onChange={set('country')}>
-          <option value="QA">{ar ? 'قطر' : 'Qatar'}</option><option value="AE">{ar ? 'الإمارات' : 'UAE'}</option><option value="SA">{ar ? 'السعودية' : 'Saudi Arabia'}</option>
-        </select></label>
-        {error && <p role="alert" className="px-form-feedback">{error}</p>}
-        <button className="px-button px-button-dark" disabled={busy}>{busy ? (ar ? 'جار الإنشاء…' : 'Creating…') : (ar ? 'إنشاء المؤسسة' : 'Create organization')}</button>
-        <p className="px-form-feedback">{ar ? 'لديك حساب؟ ' : 'Already have an account? '}<Link href="/sign-in">{ar ? 'سجّل الدخول' : 'Sign in'}</Link></p>
-      </form>
-    </Shell>
-  );
-}
 
 export function InviteAccept({token}: {token: string}) {
   const ar = useAr();
@@ -106,6 +24,7 @@ export function InviteAccept({token}: {token: string}) {
   const [invite, setInvite] = useState<InviteInfo | null>(null);
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
+  const [consents, setConsents] = useState(noConsents);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -113,29 +32,32 @@ export function InviteAccept({token}: {token: string}) {
   }, [token]);
   const needsSignIn = invite?.userExists && invite.signedInAs !== invite.email;
   return (
-    <Shell title={ar ? 'قبول الدعوة' : 'Accept invitation'} intro={invite ? (ar ? `انضم إلى ${invite.organizationName} بدور ${invite.role}.` : `Join ${invite.organizationName} as ${invite.role}.`) : (ar ? 'جار التحقق من الدعوة…' : 'Checking your invitation…')}>
-      <form className="px-info-form" onSubmit={async e => {
-        e.preventDefault();
-        setBusy(true); setError('');
-        try {
-          await frappeApi.acceptInvite(token, fullName, password);
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload resets store/session after auth change
-          window.location.href = `/${locale}/workspace`;
-        } catch (err) {setError(errorText(err)); setBusy(false);}
-      }}>
-        <h2>{invite?.email ?? '…'}</h2>
-        {needsSignIn ? (
-          <p className="px-form-feedback">{ar ? 'لديك حساب بالفعل. ' : 'You already have an account. '}<Link href={`/sign-in?next=${encodeURIComponent(`/${locale}/invite/${token}`)}`}>{ar ? 'سجّل الدخول للقبول' : 'Sign in to accept'}</Link></p>
-        ) : invite && !invite.userExists ? (
-          <>
-            <label className="px-field">{ar ? 'الاسم الكامل' : 'Full name'}<input required maxLength={140} value={fullName} onChange={e => setFullName(e.target.value)}/></label>
-            <label className="px-field">{ar ? 'كلمة المرور (10 أحرف على الأقل)' : 'Choose a password (min. 10 characters)'}<input type="password" required minLength={10} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></label>
-          </>
-        ) : null}
-        {error && <p role="alert" className="px-form-feedback">{error}</p>}
-        {invite && !needsSignIn && <button className="px-button px-button-dark" disabled={busy}>{ar ? 'قبول والانضمام' : 'Accept and join'}</button>}
-      </form>
-    </Shell>
+    <AuthFrame>
+      <div className="auth-flow">
+        <header className="auth-head"><h1>{invite ? (ar ? `انضم إلى ${invite.organizationName}` : `Join ${invite.organizationName}`) : (ar ? 'دعوة الفريق' : 'Team invitation')}</h1>
+          <p>{invite ? <>{ar ? `بصفة ${ROLE_NAMES[invite.role]?.[1] ?? invite.role}، باستخدام ` : `As ${ROLE_NAMES[invite.role]?.[0] ?? invite.role}, with `}<bdi dir="ltr">{invite.email}</bdi></> : error ? null : (ar ? 'جار التحقق من الدعوة…' : 'Checking your invitation…')}</p></header>
+        <form className="auth-form" onSubmit={async e => {
+          e.preventDefault();
+          if (!invite?.userExists && !consents.terms) {setError(ar ? 'وافق على الشروط وسياسة الخصوصية للمتابعة.' : 'Accept the Terms and Privacy policy to continue.'); return;}
+          setBusy(true); setError('');
+          try {
+            await frappeApi.acceptInvite({token, full_name: fullName, password, locale, ...(invite?.userExists ? {} : {consents: consentPayload(consents)})});
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload resets store/session after auth change
+            window.location.href = `/${locale}/workspace`;
+          } catch (err) {setError(errorText(err)); setBusy(false);}
+        }}>
+          {invite && !invite.userExists && <>
+            <label className="auth-field">{ar ? 'اسمك' : 'Your name'}<span className="auth-input"><input required maxLength={140} autoComplete="name" dir="auto" value={fullName} onChange={e => setFullName(e.target.value)}/></span></label>
+            <label className="auth-field"><span>{ar ? 'كلمة مرور من 10 أحرف أو أكثر' : 'Password, 10 characters or more'} <small>{ar ? 'اختياري' : 'optional'}</small></span><span className="auth-input"><input type="password" dir="ltr" minLength={10} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)}/></span></label>
+            <ConsentBoxes value={consents} onChange={v => {setConsents(v); setError('');}}/>
+          </>}
+          {error && <p role="alert" className="auth-alert">{error}</p>}
+          {invite && (needsSignIn
+            ? <Link className="auth-submit" href={`/sign-in?email=${encodeURIComponent(invite.email)}&next=${encodeURIComponent(`/${locale}/invite/${token}`)}`}>{ar ? 'سجّل الدخول للقبول' : 'Sign in to accept'}</Link>
+            : <button className="auth-submit" disabled={busy}>{ar ? 'قبول والانضمام' : 'Accept and join'}</button>)}
+        </form>
+      </div>
+    </AuthFrame>
   );
 }
 
@@ -145,7 +67,13 @@ export function SessionBar() {
   const locale = useLocale();
   const {state, organizationCommand, hydrated} = useGeminiDemo();
   const [session, setSession] = useState<SessionInfo | null>(null);
-  useEffect(() => {frappeApi.session().then(setSession).catch(() => setSession(null));}, []);
+  useEffect(() => {
+    frappeApi.session().then(s => {
+      setSession(s);
+      // People who only look for homes have no workspace; their page is the account.
+      if (s.authenticated && !s.memberships.length && !s.user?.platformAdmin) window.location.replace(`/${locale}/account`);
+    }).catch(() => setSession(null));
+  }, [locale]);
   const active = activeOrganizationId(state.organization);
   const roleLabel = state.organization.actor;
   return (

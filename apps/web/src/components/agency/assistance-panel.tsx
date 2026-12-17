@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useEffect,useId,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {useLocale} from 'next-intl';
@@ -14,7 +15,7 @@ export function AssistancePanel({title,sourceKey,sources,fields,acceptLabel,onAc
  title:string;sourceKey:string;sources:AssistanceSource[];fields:AssistanceField[];acceptLabel:string;
  onAccept:(values:Record<string,string>)=>boolean|void;onClose:()=>void;emptyMessage?:string;warnings?:string[];
 }){
- const ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en,id=useId();const dialog=useRef<HTMLDialogElement>(null);
+ const ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar),id=useId();const dialog=useRef<HTMLDialogElement>(null);
  const [snapshot]=useState(()=>({sourceKey,sources,fields,warnings}));
  const [values,setValues]=useState(()=>Object.fromEntries(fields.map(f=>[f.key,f.after]))),[editing,setEditing]=useState(false),[error,setError]=useState('');
  const stale=snapshot.sourceKey!==sourceKey;

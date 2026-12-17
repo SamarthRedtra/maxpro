@@ -7,7 +7,7 @@
 .cm-workflow-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-block: 1px solid var(--px-line, #deded6);
+  border-block: 1px solid var(--px-line, var(--line));
   margin-block: 16px 28px;
 }
 
@@ -15,7 +15,7 @@
   padding: 15px 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #425a50;
+  color: var(--muted);
   letter-spacing: 0.02em;
 }
 
@@ -37,10 +37,10 @@
 .cm-disclosure {
   display: flex;
   gap: 10px;
-  border-block-start: 1px solid #d7dbd3;
+  border-block-start: 1px solid var(--line);
   margin-block-start: 30px;
   padding-block: 18px;
-  color: #56655b;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -60,7 +60,7 @@
   gap: 20px;
   align-items: center;
   padding-block: 16px;
-  border-block: 1px solid #daddd5;
+  border-block: 1px solid var(--line);
 }
 
 .cm-record-bar > div {
@@ -71,13 +71,13 @@
 
 .cm-record-bar > div > span:last-child {
   font-size: 13px;
-  color: #59665e;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
 .cm-role-note {
   font-size: 13px;
-  color: #58675f;
+  color: var(--muted);
   line-height: 1.6;
   margin-block: 12px 18px;
 }
@@ -98,7 +98,7 @@
   align-items: start;
   gap: 8px;
   padding: 14px 7px;
-  color: #53625a;
+  color: var(--muted);
   font-size: 13px;
   text-align: start;
   cursor: pointer;
@@ -179,7 +179,7 @@
   justify-content: space-between;
   gap: 15px;
   padding-block: 9px;
-  border-block-end: 1px solid #e0e3dc;
+  border-block-end: 1px solid var(--line);
 }
 
 .cm-fact-dossier dd {
@@ -210,7 +210,7 @@
 .cm-proposal {
   margin-block-start: 20px;
   padding-block-start: 16px;
-  border-block-start: 1px solid #d2d9d0;
+  border-block-start: 1px solid var(--line);
 }
 
 .cm-proposal > small {
@@ -258,12 +258,12 @@
   flex-wrap: wrap;
   margin-block-start: 28px;
   padding-block-start: 20px;
-  border-block-start: 1px solid #d4dad1;
+  border-block-start: 1px solid var(--line);
 }
 
 .cm-editor-actions > span {
   font-size: 13px;
-  color: #56655c;
+  color: var(--muted);
 }
 
 .cm-secondary-actions {
@@ -288,9 +288,9 @@
 
 .cm-creative {
   display: block;
-  border: 1px solid #d2d8ce;
+  border: 1px solid var(--line);
   cursor: pointer;
-  background: #fafaf6;
+  background: var(--canvas);
   padding: 7px;
   min-width: 0;
 }
@@ -303,13 +303,13 @@
 }
 
 .cm-creative-metadata {
-  background: #e9ece4;
+  background: var(--surface-soft);
   display: grid;
   place-content: center;
   text-align: center;
   gap: 8px;
   font-size: 13px;
-  color: #5b685f;
+  color: var(--muted);
 }
 
 .cm-creative > span {
@@ -374,7 +374,7 @@
   gap: 8px;
   font-size: 13px;
   line-height: 1.7;
-  color: #285342;
+  color: var(--primary);
 }
 
 .cm-check-ok svg {
@@ -383,7 +383,7 @@
 
 .cm-budget-ledger {
   margin-block: 20px;
-  background: #eef0e8;
+  background: var(--surface-soft);
   padding: 18px;
 }
 
@@ -392,7 +392,7 @@
   justify-content: space-between;
   gap: 20px;
   padding-block: 12px;
-  border-block-end: 1px solid #d7ddd2;
+  border-block-end: 1px solid var(--line);
   font-size: 13px;
 }
 
@@ -413,7 +413,7 @@
   height: 30px;
   display: grid;
   place-content: center;
-  border: 1px solid #b8c5b8;
+  border: 1px solid var(--line-strong);
   flex-shrink: 0;
   font-size: 13px;
 }
@@ -428,7 +428,7 @@
   overflow-wrap: anywhere;
   font-size: 13px;
   margin-block-start: 5px;
-  color: #53655a;
+  color: var(--muted);
 }
 
 .cm-approval-chain > div > span:last-child,
@@ -439,7 +439,7 @@
 .cm-simulation {
   margin-block: 30px;
   padding-block: 24px;
-  border-block: 1px solid #cbd5c8;
+  border-block: 1px solid var(--line);
 }
 
 .cm-simulation h3 {
@@ -485,13 +485,13 @@
   display: flex;
   gap: 16px;
   padding-block: 15px;
-  border-block-end: 1px solid #dfe3d9;
+  border-block-end: 1px solid var(--line);
 }
 
 .cm-timeline-dot {
   width: 7px;
   height: 7px;
-  background: #4a6b58;
+  background: var(--primary);
   flex-shrink: 0;
   margin-block-start: 6px;
 }
@@ -538,13 +538,13 @@
 
 .cm-report-bars i {
   height: 9px;
-  background: #dfe5d9;
+  background: var(--surface-soft);
   display: block;
 }
 
 .cm-report-bars b {
   height: 9px;
-  background: #4b6a58;
+  background: var(--primary);
   display: block;
 }
 
@@ -676,7 +676,7 @@ main:has(.cm-nav) .px-notice-warning {
 }
 
 .cm-steps button > span {
-  color: #56665b;
+  color: var(--muted);
 }
 
 main:has(.cm-nav) :is(input, textarea)::placeholder {

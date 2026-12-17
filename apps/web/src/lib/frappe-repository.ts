@@ -3,9 +3,10 @@
 import type {DemoState} from '@/components/gemini/demo-provider';
 import type {CampaignCommand} from './campaign-engine';
 import type {CrmCommand} from './lead-crm';
-import type {ConnectorId, PlanId} from './gemini-product';
+import type {CanonicalDraft, ConnectorId, PlanId} from './gemini-product';
 import type {OrganizationCommand, OrganizationProfile, PlanTerms} from './organization-engine';
 import type {CommandEnvelope, DataError, DataResult, MaxProRepository, PropertyChanges, PropertyCommand, PublishingCommand} from './prototype-repository';
+import {propertyReference} from './property-storage';
 import {FRAPPE_BASE, FrappeError, newIdempotencyKey, rpc, uploadToMethod} from './frappe/client';
 
 const M = 'aqarpro.api';
@@ -32,7 +33,7 @@ export type OnboardingChecklist = {
 
 export type SessionInfo = {
   authenticated: boolean;
-  user: {id: string; fullName: string; email: string; platformAdmin: boolean} | null;
+  user: {id: string; fullName: string; email: string | null; mobile: string | null; emailVerified: boolean; mobileNeeded: boolean; twoFactor: boolean; platformAdmin: boolean} | null;
   memberships: {id: string; organizationId: string; organizationName: string; role: string}[];
   defaultOrganizationId?: string | null;
   organization?: {id: string; status: string; verification: string; type: string; country: string; capabilities: OrgCapabilities} | null;
@@ -43,46 +44,96 @@ export type FeedInfo = {destination: ConnectorId; formats: string[]; urls: Recor
 export type Entitlements = {plan: PlanId; terms: PlanTerms; usage: {listings: number; portals: number; seats: number; credits: number; campaigns: number}; subscription: {status: string | null; periodStart: string | null; periodEnd: string | null; gateway: string | null}; invoices: unknown[]};
 export type ListingCopyProposal = {propertyId: string; propertyRevision: number; provider: string; model: string; proposal: {titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string}; references: string[]; credits: {used: number; limit: number | null}};
 export type InviteInfo = {organizationName: string; email: string; role: string; fullName: string; userExists: boolean; signedInAs: string | null};
-export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; advertiser: {name: string}};
+export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; furnishing?: string | null; amenities?: string[] | null; advertiser: {name: string}};
 
-export type KycKind = 'cr' | 'computer_card' | 'trade_license';
-export type KycSubmissionArgs = {organization: string; revision: number; business_name: string; cr_number: string; computer_card_number: string; trade_license_number: string; cr_document: string; computer_card_document: string; trade_license_document: string; notes?: string};
+export type AccountType = 'seeker' | 'landlord' | 'agency' | 'developer' | 'property-manager';
+export type AuthOptions = {mobile: boolean; providers: ('google' | 'apple')[]; whatsapp: string | null; support: string | null; testCode: string | null};
+export type CodeSent = {channel: 'email' | 'mobile'; identifier: string; masked: string; expiresIn: number; resendIn: number};
+export type TwoFactorSetup = {secret: string; uri: string; qr: string};
+export type AuthStep =
+  | {status: 'signed-in'; home: string; isNew?: boolean; organizationId?: string | null; recoveryCodes?: string[]}
+  | {status: 'second-step'; ticket: string}
+  | ({status: 'enrol-second-step'; ticket: string} & TwoFactorSetup)
+  | {status: 'new'; ticket: string; email: string | null; mobile: string | null; fullName: string; invites: {organizationName: string; role: string}[]};
+export type SavedItem = {id: string; kind: 'favourite' | 'search'; reference: string; title: string; details: unknown; alert: boolean};
+export type Account = {
+  fullName: string; locale: 'en' | 'ar'; email: string | null; emailVerified: boolean; mobile: string | null; hasPassword: boolean; canSetPassword: boolean; twoFactor: boolean;
+  providers: ('google' | 'apple')[]; choices: {marketing: boolean; whatsapp_contact: boolean}; advertiser: boolean;
+  enquiries: {id: string; at: string; agency: string; propertyId: string | null; title: string | null; source: string | null}[]; saved: SavedItem[];
+};
+
+export type KycKind = 'cr' | 'computer_card' | 'trade_license' | 'id' | 'ownership';
+export type KycSubmissionArgs = {organization: string; revision: number; business_name?: string; name_ar?: string; cr_number?: string; computer_card_number?: string; trade_license_number?: string; id_number?: string; cr_document?: string; computer_card_document?: string; trade_license_document?: string; id_document?: string; ownership_document?: string; notes?: string};
+
+export type AssistantPage = {property?: string; enquiry?: string; home?: string};
+export type ListingTexts = {titleEn?: string; titleAr?: string; descriptionEn?: string; descriptionAr?: string};
+type CardTitle = {id: string; title: string; titleAr: string};
+type CardFacts = {propertyType: string; purpose: string; price: number; frequency: 'month' | 'year'; beds: number; place: {en: string; ar: string}; image: string | null};
+export type AssistantCard =
+  | ({kind: 'property'; state: 'draft' | 'reviewed' | 'archived' | 'published'; missing: number} & CardTitle & CardFacts)
+  | ({kind: 'home'} & CardTitle & CardFacts)
+  | ({kind: 'enquiry'; name: string; source: string; stage: string; waiting: boolean; assigned: boolean; at: string} & CardTitle);
+export type AssistantAnswer = {
+  text: string; ai: boolean; cards: AssistantCard[]; pages: string[]; changed: boolean;
+  proposal: {propertyId: string; revision: number; texts: ListingTexts} | null;
+  reply: {enquiryId: string; name: string; text: string} | null;
+};
 
 export const frappeApi = {
   uploadVerificationDocument: (organization: string, kind: KycKind, file: File) => uploadToMethod<{file_url: string; name: string}>(`${M}.organizations.upload_verification_document`, file, {organization, kind}),
   submitVerification: (args: KycSubmissionArgs) => post<{id: string; organization: OrganizationProfile}>('organizations.submit_verification', args),
-  decideVerification: (organization: string, status: 'verified' | 'rejected', note: string) => post<{id: string; organization: OrganizationProfile}>('admin.decide_verification', {organization, status, note}),
+  decideVerification: (organization: string, status: 'verified' | 'rejected' | 'info-requested', note: string) => post<{id: string; organization: OrganizationProfile}>('admin.decide_verification', {organization, status, note}),
   verificationDocumentUrl: (organization: string, kind: KycKind) => `${FRAPPE_BASE}/api/method/${M}.admin.verification_document?${new URLSearchParams({organization, kind})}`,
   session: () => get<SessionInfo>('session.get_session'),
   logout: () => post<{ok: boolean}>('session.logout'),
   selectOrganization: (organization: string) => post('session.select_organization', {organization}),
   bootstrap: (organization?: string | null) => get<DemoState>('workspace.bootstrap', organization ? {organization} : {}),
 
-  launchConfig: () => get<{launchCountry: string | null; policyVersion: string}>('onboarding.get_launch_config'),
-  signup: (args: {
-    email: string;
-    full_name: string;
-    password: string;
-    organization_name: string;
-    organization_type: string;
-    country: string;
-    organization_name_ar?: string;
-    plan_code?: string;
-    consents?: Record<string, boolean>;
-  }) => post<{ok: boolean; organizationId: string; onboarding?: {nextStep: string}}>('organizations.signup', args),
+  authOptions: () => get<AuthOptions>('auth.options'),
+  authStart: (identifier: string) => post<CodeSent>('auth.start', {identifier}),
+  authVerify: (identifier: string, code: string) => post<AuthStep>('auth.verify', {identifier, code}),
+  authPassword: (identifier: string, password: string) => post<AuthStep>('auth.password_login', {identifier, password}),
+  authSecondStep: (ticket: string, code: string) => post<AuthStep>('auth.second_step', {ticket, code}),
+  authResume: (ticket: string) => post<AuthStep>('auth.resume', {ticket}),
+  authComplete: (args: {ticket: string; full_name: string; account_type: AccountType; organization_name?: string; consents: Record<string, boolean>; locale: string; source_page: string}) => post<AuthStep>('auth.complete', args),
+  becomeAdvertiser: (args: {account_type: AccountType; organization_name?: string; source_page: string}) => post<{organizationId: string; home: string}>('auth.become_advertiser', args),
+  socialUrl: (provider: string, next: string, locale: string) => `${FRAPPE_BASE}/api/method/${M}.social.begin?${new URLSearchParams({provider, next, locale})}`,
+
+  account: () => get<Account>('account.get_account'),
+  updateAccount: (full_name: string, locale: string) => post<{ok: boolean}>('account.update_account', {full_name, locale}),
+  setChoice: (purpose: 'marketing' | 'whatsapp_contact', granted: boolean, source_page: string) => post<{granted: boolean}>('account.set_choice', {purpose, granted, source_page}),
+  addContact: (identifier: string) => post<CodeSent>('account.add_contact', {identifier}),
+  confirmContact: (identifier: string, code: string) => post<{ok: boolean}>('account.confirm_contact', {identifier, code}),
+  setPassword: (password: string, current_password: string) => post<{ok: boolean}>('account.set_password', {password, current_password}),
+  signOutOtherDevices: () => post<{ok: boolean}>('account.sign_out_other_devices'),
+  beginTwoFactor: () => post<TwoFactorSetup>('account.begin_two_factor'),
+  confirmTwoFactor: (code: string) => post<{recoveryCodes: string[]}>('account.confirm_two_factor', {code}),
+  turnOffTwoFactor: (code: string) => post<{ok: boolean}>('account.turn_off_two_factor', {code}),
+  savedItems: () => get<SavedItem[]>('account.list_saved'),
+  saveItem: (kind: SavedItem['kind'], reference: string, title: string) => post<{id: string}>('account.save_item', {kind, reference, title}),
+  removeItem: (kind: SavedItem['kind'], reference: string) => post<{ok: boolean}>('account.remove_item', {kind, reference}),
+
   onboardingChecklist: (organization: string) => get<OnboardingChecklist>('onboarding.get_checklist', {organization}),
   dismissOnboardingChecklist: () => post<{ok: boolean}>('onboarding.dismiss_checklist'),
   provisionConnectors: (organization: string) => post<{created: string[]}>('connectors.provision_connectors', {organization}),
   testConnector: (organization: string, connector_id: string) => post('connectors.test_connector_for_org', {organization, connector_id}),
   createOrganization: (args: {name: string; organization_type: string; country: string; name_ar?: string}) => post<{id: string}>('organizations.create_organization', args),
   getInvite: (token: string) => get<InviteInfo>('organizations.get_invite', {token}),
-  acceptInvite: (token: string, full_name: string, password: string) => post<{ok: boolean; organizationId: string}>('organizations.accept_invite', {token, full_name, password}),
+  acceptInvite: (args: {token: string; full_name: string; password: string; consents?: Record<string, boolean>; locale: string}) => post<{ok: boolean; organizationId: string}>('organizations.accept_invite', args),
   inviteMember: (organization: string, email: string, role: string, full_name = '') => post<{id: string; inviteUrl: string}>('organizations.invite_member', {organization, email, role, full_name}),
+  assistantStatus: () => get<{connected: boolean}>('assistant.status'),
+  // No idempotency key: one question may save several things, each with its own checks.
+  askAssistant: (organization: string, messages: {role: string; content: string}[], page: AssistantPage, task: string | undefined, locale: string, signal?: AbortSignal) =>
+    rpc<AssistantAnswer>(`${M}.assistant.ask`, {organization, messages, page, task, locale}, {signal}),
+  askPublicAssistant: (messages: {role: string; content: string}[], page: AssistantPage, task: string | undefined, locale: string, signal?: AbortSignal) =>
+    rpc<AssistantAnswer>(`${M}.assistant.ask_public`, {messages, page, task, locale}, {signal}),
   assistantContact: () => get<{whatsapp: string | null}>('public.get_assistant_contact'),
 
-  createProperty: (organization: string, client_id: string) => post<{id: string}>('property.create', {organization, client_id}),
+  createProperty: (organization: string, client_id: string, facts?: CanonicalDraft) => post<{id: string}>('property.create', {organization, client_id, facts}),
   reviseProperty: (name: string, expected_revision: number, changes: PropertyChanges, action: string, approved = false) => post<{id: string}>('property.revise', {name, expected_revision, changes, action, approved}),
   attachMedia: (name: string, expected_revision: number, file_url: string, room: string, kind: string, label: string) => post<{id: string}>('property.attach_media', {name, expected_revision, file_url, room, kind, label}),
+  // Only the texts are sent; the server keeps every other fact.
+  acceptTexts: (name: string, expected_revision: number, texts: ListingTexts) => post<{id: string}>('property.revise', {name, expected_revision, changes: {facts: texts}, action: 'AqarPro AI text accepted'}),
   generateListingCopy: (property_name: string, expected_revision: number, tone = 'professional') => post<ListingCopyProposal>('ai.generate_listing_copy', {property_name, expected_revision, tone}),
 
   getPreflight: (name: string, destinations?: ConnectorId[]) =>
@@ -150,7 +201,7 @@ export function frappeRepository(organizationId: string, read: () => DemoState):
     organization: (e: CommandEnvelope<OrganizationCommand>) => asResult(() => organizationCommandToServer(e.command, read().organization.organizations, read().organization.members)),
     property: (e: CommandEnvelope<PropertyCommand>) => asResult(async () => {
       const c = e.command;
-      if (c.type === 'create') return frappeApi.createProperty(organizationId, `PRP-${crypto.randomUUID()}`);
+      if (c.type === 'create') return frappeApi.createProperty(organizationId, propertyReference());
       return frappeApi.reviseProperty(c.id, e.expectedRevision ?? c.revision, c.changes, c.action, c.approved);
     }),
     publishing: (e: CommandEnvelope<PublishingCommand>) => asResult(async () => {

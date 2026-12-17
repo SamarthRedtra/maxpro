@@ -1,4 +1,5 @@
 "use client";
+import {modeText} from '@/lib/live-copy';
 import {campaignStatusLabel} from '@/lib/campaign-presentation';
 import {SearchCombobox} from '@/components/ui/search-combobox';
 import {NativeSelect} from '@/components/ui/field';
@@ -49,7 +50,7 @@ import {
 } from "@/lib/campaign-engine";
 const useCopy = () => {
   const ar = useLocale() === "ar";
-  return (en: string, arabic: string) => (ar ? arabic : en);
+  return (en: string, arabic: string) => modeText(en,arabic,ar);
 };
 export function CampaignDisclosure() {const copyText=usePrototypeCopy();
   const t = useCopy();

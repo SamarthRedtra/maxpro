@@ -1,4 +1,5 @@
 import type {CampaignStatus} from './campaign-engine';
+import {modeText} from './live-copy';
 
 /** Human-facing labels shared by campaign, property and promotion workspaces. */
 export function campaignStatusLabel(s: CampaignStatus, ar = false) {
@@ -19,5 +20,5 @@ export function campaignStatusLabel(s: CampaignStatus, ar = false) {
     cancelled: ["Cancelled locally", "ملغى محلياً"],
     rejected: ["Rejected locally", "مرفوض محلياً"],
   };
-  return labels[s][ar ? 1 : 0];
+  return modeText(...labels[s], ar);
 }

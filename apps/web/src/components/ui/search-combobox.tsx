@@ -1,5 +1,6 @@
 'use client';
 
+import {modeText} from '@/lib/live-copy';
 import {useEffect,useLayoutEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import {Check,ChevronDown,Search,X} from 'lucide-react';
@@ -12,7 +13,7 @@ type Props=FieldFeedback&{id?:string;label:string;value:string;options:readonly 
 /** APG editable list autocomplete: DOM focus stays on the input; only explicit
  * Enter/click commits. Escape/Tab/outside dismissal retain the controlled value. */
 export function SearchCombobox({id:givenId,label,value,options,onValueChange,disabled,readOnly,required,clearable,placeholder,helperText,error,loading}:Props){
- const generated=useId(),id=givenId||generated,listId=`${id}-choices`,ar=useLocale()==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+ const generated=useId(),id=givenId||generated,listId=`${id}-choices`,ar=useLocale()==='ar',t=(en:string,arabic:string)=>modeText(en,arabic,ar);
  const root=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null),popup=useRef<HTMLDivElement>(null);
  const [open,setOpen]=useState(false),[query,setQuery]=useState(''),[active,setActive]=useState(-1),[position,setPosition]=useState<CSSProperties>({}),[portalHost,setPortalHost]=useState<HTMLElement|null>(null);
  const selected=options.find(o=>o.value===value),filtered=options.filter(o=>`${o.label} ${o.description||''} ${o.value}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));

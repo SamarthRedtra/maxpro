@@ -1,6 +1,7 @@
 'use client';
 
-import {useCallback, useEffect, useState} from 'react';
+import {modeText} from '@/lib/live-copy';
+import {useEffect, useState} from 'react';
 import {useLocale} from 'next-intl';
 import {ArrowRight, Check} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
@@ -17,16 +18,17 @@ export function FrappeSetupPage() {
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const {state, hydrated} = useGeminiDemo();
   const organizationId = activeOrganizationId(state.organization);
-  const [data, setData] = useState<OnboardingChecklist | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<{id: string; data: OnboardingChecklist | null} | null>(null);
 
-  const load = useCallback(() => {
-    if (!isFrappeMode || !organizationId) return;
-    setLoading(true);
-    frappeApi.onboardingChecklist(organizationId).then(setData).catch(() => setData(null)).finally(() => setLoading(false));
-  }, [organizationId]);
-
-  useEffect(() => {load();}, [load]);
+  useEffect(() => {
+    if (!isFrappeMode || !hydrated || !organizationId || organizationId === 'LOADING') return;
+    let cancelled = false;
+    const done = (data: OnboardingChecklist | null) => {if (!cancelled) setResult({id: organizationId, data});};
+    frappeApi.onboardingChecklist(organizationId).then(done, () => done(null));
+    return () => {cancelled = true;};
+  }, [hydrated, organizationId]);
+  const loading = result?.id !== organizationId;
+  const data = loading ? null : result?.data ?? null;
 
   if (!isFrappeMode) return null;
   if (!hydrated || loading) return <p role="status">{t('Loading setup…', 'جارٍ تحميل الإعداد…')}</p>;
@@ -40,7 +42,7 @@ export function FrappeSetupPage() {
       <Intro
         eyebrow={t('SETUP', 'الإعداد')}
         title={data.complete ? t('Setup complete', 'اكتمل الإعداد') : t('Finish setup', 'أكمل الإعداد')}
-        description={t(
+        description={data.capabilities.canPublishPortals ? t('Complete each item below. You can use AqarPro meanwhile.', 'أكمل كل بند أدناه. يمكنك استخدام عقار برو في هذه الأثناء.') : t(
           'Complete each item below. Verification unlocks portal syndication; you can still add properties and connect WhatsApp.',
           'أكمل كل بند أدناه. يفعّل التحقق النشر على البوابات؛ يمكنك إضافة العقارات وربط واتساب الآن.',
         )}
@@ -64,15 +66,9 @@ export function FrappeSetupPage() {
         {data.steps.map((s, i) => (
           <li key={s.id} className={s.done ? 'complete' : ''}>
             <span aria-hidden="true">{s.done ? <Check size={16}/> : i + 1}</span>
-            <Link href={s.href}>{s.label}{!s.done && <small>{t('To do', 'للتنفيذ')}</small>}</Link>
+            <Link href={s.href}>{modeText(s.label,s.label,ar)}{!s.done && <small>{t('To do', 'للتنفيذ')}</small>}</Link>
           </li>
         ))}
-        {!data.emailVerified && (
-          <li>
-            <span aria-hidden="true">!</span>
-            <span>{t('Confirm your email from your inbox', 'أكّد بريدك من صندوق الوارد')}</span>
-          </li>
-        )}
       </ol>
     </div>
   );

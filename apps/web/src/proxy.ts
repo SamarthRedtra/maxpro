@@ -9,7 +9,7 @@ const frappeMode = process.env.NEXT_PUBLIC_MAXPRO_DATA_MODE === 'frappe';
 export default function proxy(request: NextRequest) {
   if (frappeMode) {
     // UX guard only: Frappe re-authorizes every request. Frappe sets sid=Guest after logout.
-    const match = request.nextUrl.pathname.match(/^\/(en|ar)\/workspace(\/|$)/);
+    const match = request.nextUrl.pathname.match(/^\/(en|ar)\/(?:workspace|account)(\/|$)/);
     const sid = request.cookies.get('sid')?.value;
     if (match && (!sid || sid === 'Guest')) {
       const url = request.nextUrl.clone();

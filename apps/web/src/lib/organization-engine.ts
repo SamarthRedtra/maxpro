@@ -1,10 +1,13 @@
 /** Fictional browser-local workflows. This matrix is UX simulation, never security. */
 import {demoOrganizationId, type CanonicalProperty, type DemoJob} from './canonical-property';
+import {isFrappeMode} from './data-mode';
 import {geminiPlans, getConnector, type PlanDefinition, type PlanId, type ConnectorId} from './gemini-product';
 import {isRecord} from './property-storage';
 import type {Campaign} from './campaign-engine';
 
 export const organizationTypes=['landlord','broker','agency'] as const;
+/** The live backend also knows developers and property managers (AQP-UJ-001, account types). */
+export type OrganizationType=typeof organizationTypes[number]|'developer'|'property-manager';
 export const roles=['landlord','broker','agent','manager','owner','super-admin'] as const;
 export type OrganizationRole=typeof roles[number];
 export const permissions=['property.edit','publish','lead.work','lead.assign','campaign.edit','campaign.approve','billing','team','profile','moderate','admin'] as const;
@@ -16,14 +19,14 @@ export const permissionMatrix:Record<OrganizationRole,readonly Permission[]>={
 };
 /** The agency's latest KYC submission (serializers.kyc_dto). Documents are private files of the organization. */
 export type KycDocument={url:string;name:string}|null;
-export type KycSubmission={status:'pending-review'|'approved'|'rejected'|'changes-requested'|'verification-pending';note:string;submittedAt:string|null;reviewedAt:string|null;crNumber:string;computerCardNumber:string;tradeLicenseNumber:string;documents:{cr:KycDocument;computerCard:KycDocument;tradeLicense:KycDocument}};
-export type OrganizationProfile={id:string;revision:number;name:string;nameAr:string;type:typeof organizationTypes[number];country:'QA'|'AE'|'SA';businessName:string;license:string;brand:string;domain:string;domainPreview:boolean;plan:PlanId;status:'onboarding'|'active-demo'|'suspended-demo';verification:'verification-pending'|'submitted-demo'|'verified'|'rejected';kyc?:KycSubmission|null;settings:{approvalRequired:boolean;locale:'en'|'ar';leadNotifications:boolean}};
+export type KycSubmission={status:'pending-review'|'approved'|'rejected'|'changes-requested'|'verification-pending';note:string;submittedAt:string|null;reviewedAt:string|null;crNumber:string;computerCardNumber:string;tradeLicenseNumber:string;idNumber?:string;documents:{cr:KycDocument;computerCard:KycDocument;tradeLicense:KycDocument;id?:KycDocument;ownership?:KycDocument}};
+export type OrganizationProfile={id:string;revision:number;name:string;nameAr:string;type:OrganizationType;country:'QA'|'AE'|'SA';businessName:string;license:string;brand:string;domain:string;domainPreview:boolean;plan:PlanId;status:'onboarding'|'active-demo'|'suspended-demo';verification:'verification-pending'|'submitted-demo'|'verified'|'rejected';kyc?:KycSubmission|null;/** Sent to AqarPro staff, who do not load every company's members. */seats?:number;settings:{approvalRequired:boolean;locale:'en'|'ar';leadNotifications:boolean}};
 export type Membership={id:string;organizationId:string;alias:string;role:Exclude<OrganizationRole,'super-admin'>;status:'invited-demo'|'active-demo'|'suspended-demo';available:boolean;revision:number};
 export const reviewStatuses=['pending-review','approved-demo','changes-requested','rejected','verification-pending'] as const;
 export type ReviewStatus=typeof reviewStatuses[number];
 export type ModerationReview={propertyId:string;propertyRevision:number;status:ReviewStatus;note:string;actor:string;at:string};
 export type AuditEvent={id:string;organizationId:string;actor:string;role:OrganizationRole;action:string;target:string;revision:number|null;at:string;outcome:'applied-demo'|'denied-demo';note:string;details?:{alias?:string;source?:string;assignee?:string}};
-export type PlanTerms=Pick<PlanDefinition,'monthlyQar'|'listingLimit'|'connectorLimit'|'aiCredits'|'seats'>;
+export type PlanTerms=Pick<PlanDefinition,'monthlyQar'|'listingLimit'|'connectorLimit'|'aiCredits'|'seats'|'priceFrom'|'onWebsite'>;
 export type OrganizationRepository={version:1;activeOrganizationId?:string;organizations:OrganizationProfile[];members:Membership[];actor:OrganizationRole;reviews:ModerationReview[];audit:AuditEvent[];planOverrides:Partial<Record<PlanId,PlanTerms>>;operational:{maintenance:boolean;reviewNoteRequired:boolean}};
 export type OrganizationHost={organization:OrganizationRepository;plan:PlanId;properties:Record<string,CanonicalProperty>;preparedConnectors:ConnectorId[];jobs:DemoJob[];campaigns:Campaign[];workspaces?:Record<string,{jobs:DemoJob[];preparedConnectors:ConnectorId[];campaigns:Campaign[]}>};
 const now=()=>new Date().toISOString();
@@ -44,8 +47,20 @@ export function audit(r:OrganizationRepository,action:string,target:string,revis
  return {...r,audit:[{id:uid(),organizationId,actor:`Fictional ${r.actor}`,role:r.actor,action,target,revision,at:now(),outcome,note,...(details?{details}:{})},...r.audit].slice(0,1000)};
 }
 export function effectivePlan(s:{plan:PlanId;organization?:OrganizationRepository}):PlanDefinition{
- const base=geminiPlans.find(p=>p.id===s.plan)!;return {...base,...s.organization?.planOverrides[s.plan]};
+ const base=geminiPlans.find(p=>p.id===s.plan)??{id:s.plan,label:'',monthlyQar:null,listingLimit:null,connectorLimit:null,aiCredits:null,seats:null,audience:''};return {...base,...s.organization?.planOverrides[s.plan]};
 }
+/** Every plan there is, in the order to show them. */
+export function allPlans(s:{organization:OrganizationRepository}):PlanDefinition[]{
+ return isFrappeMode?(Object.keys(s.organization.planOverrides) as PlanId[]).map(plan=>effectivePlan({...s,plan})):geminiPlans.map(p=>effectivePlan({...s,plan:p.id}));
+}
+/** The plans made for this company's kind of account, and the one it has. */
+export function companyPlans(s:{plan:PlanId;organization:OrganizationRepository}):PlanDefinition[]{
+ if(!isFrappeMode)return allPlans(s);
+ const type=workspaceOrganization(s.organization)?.type,audience=type==='landlord'?'Owner':type==='broker'?'Freelancer':'Agency';
+ return allPlans(s).filter(p=>p.id===s.plan||p.audience===audience);
+}
+export const includesMeta=(s:{plan:PlanId;organization?:OrganizationRepository})=>effectivePlan(s).meta??s.plan!=='starter';
+const knownPlan=(r:OrganizationRepository,id:PlanId)=>geminiPlans.some(p=>p.id===id)||id in r.planOverrides;
 export function usage(s:OrganizationHost,orgId=activeOrganizationId(s.organization)){
  const slice=orgId===activeOrganizationId(s.organization)?s:s.workspaces?.[orgId];const jobs=slice?.jobs??[];const campaigns=slice?.campaigns??[];
  return {listings:new Set(jobs.filter(j=>j.status==='queued-demo').map(j=>j.listingId)).size,portals:new Set([...(slice?.preparedConnectors??[]),...jobs.filter(j=>j.status==='queued-demo').map(j=>j.destination)].filter(id=>getConnector(id).entitlement==='portal-quota')).size,seats:s.organization.members.filter(m=>m.organizationId===orgId&&m.status!=='suspended-demo').length,credits:campaigns.reduce((n,c)=>n+c.proposals.length,0),campaigns:campaigns.length};
@@ -83,10 +98,10 @@ export function applyOrganizationCommand(s:OrganizationHost,c:OrganizationComman
  if(r.actor!=='super-admin'&&workspaceOrganization(r).status==='suspended-demo')return fail('Organization is suspended in this local demo.');
  if(c.type==='create'){
   if(c.alias!==undefined&&(!/^Demo [\p{L}\p{N} _-]+$/u.test(c.alias)||c.alias.length>80))return fail('Use a fictional identity beginning with Demo.');
-  if(!short(c.name)||c.nameAr.length>160||!organizationTypes.includes(c.organizationType)||!['QA','AE','SA'].includes(c.country))return fail('Enter a name, valid organization type and country.');
+  if(!short(c.name)||c.nameAr.length>160||!(organizationTypes as readonly string[]).includes(c.organizationType)||!['QA','AE','SA'].includes(c.country))return fail('Enter a name, valid organization type and country.');
   if(r.organizations.length>=50||r.members.length>=500)return fail('Local organization capacity reached.');
   const id=`ORG-DEMO-${uid()}`;const base=workspaceOrganization(seedOrganization());
-  r={...r,organizations:[...r.organizations,{...base,id,revision:1,name:c.name.trim(),nameAr:c.nameAr.trim(),brand:c.name.trim(),businessName:'Fictional business',license:'',domain:'',domainPreview:false,type:c.organizationType,country:c.country,plan:'starter',status:'onboarding',verification:'verification-pending'}],members:[...r.members,{id:`MEM-${uid()}`,organizationId:id,alias:c.alias?.trim()||'Demo Organization Owner',role:c.organizationType==='agency'?'owner':c.organizationType,status:'active-demo',available:c.organizationType!=='agency',revision:1}]};return done('organization-created',id,1,'Independent empty browser-local workspace created.',id);
+  r={...r,organizations:[...r.organizations,{...base,id,revision:1,name:c.name.trim(),nameAr:c.nameAr.trim(),brand:c.name.trim(),businessName:'Fictional business',license:'',domain:'',domainPreview:false,type:c.organizationType,country:c.country,plan:'starter',status:'onboarding',verification:'verification-pending'}],members:[...r.members,{id:`MEM-${uid()}`,organizationId:id,alias:c.alias?.trim()||'Demo Organization Owner',role:c.organizationType==='landlord'||c.organizationType==='broker'?c.organizationType:'owner',status:'active-demo',available:c.organizationType!=='agency',revision:1}]};return done('organization-created',id,1,'Independent empty browser-local workspace created.',id);
  }
  if(c.type==='invite'){
   const org=r.organizations.find(o=>o.id===c.organizationId);if(!org)return fail('Organization not found.');
@@ -109,12 +124,12 @@ export function applyOrganizationCommand(s:OrganizationHost,c:OrganizationComman
   r={...r,members:r.members.map(x=>x.id===m.id?{...m,role:c.role,status:c.status,available:c.status==='active-demo'&&c.available,revision:m.revision+1}:x)};return done('membership-updated',m.id,m.revision+1,`${c.role} / ${c.status}`,m.organizationId);
  }
  if(c.type==='plan'){
-  const org=r.organizations.find(o=>o.id===c.organizationId);if(!org||!geminiPlans.some(p=>p.id===c.plan))return fail('Unknown organization or plan.');
+  const org=r.organizations.find(o=>o.id===c.organizationId);if(!org||!knownPlan(r,c.plan))return fail('Unknown organization or plan.');
   if(org.id===activeOrganizationId(r))plan=c.plan;
   r={...r,organizations:r.organizations.map(o=>o.id===org.id?{...o,plan:c.plan,revision:o.revision+1}:o)};return done('plan-selected',org.id,org.revision+1,`Illustrative ${c.plan}; no purchase. Overages: ${planBlockers(s,c.plan,org.id).join(', ')||'none'}`,org.id);
  }
  if(c.type==='configure-plan'){
-  if(!geminiPlans.some(p=>p.id===c.plan)||!isRecord(c.terms)||(['monthlyQar','listingLimit','connectorLimit','aiCredits','seats'] as const).some(k=>{const v=c.terms[k];return v!==null&&(!Number.isInteger(v)||v<0||v>1000000);}))return fail('Plan terms must be bounded whole numbers or negotiated (empty).');
+  if(!knownPlan(r,c.plan)||!isRecord(c.terms)||(['monthlyQar','listingLimit','connectorLimit','aiCredits','seats'] as const).some(k=>{const v=c.terms[k];return v!==null&&(!Number.isInteger(v)||v<0||v>1000000);}))return fail('Plan terms must be bounded whole numbers or negotiated (empty).');
   r={...r,planOverrides:{...r.planOverrides,[c.plan]:{monthlyQar:c.terms.monthlyQar,listingLimit:c.terms.listingLimit,connectorLimit:c.terms.connectorLimit,aiCredits:c.terms.aiCredits,seats:c.terms.seats}}};return done('plan-configured',c.plan,null,'Illustrative pending business approval.');
  }
  if(c.type==='review'){
@@ -127,7 +142,7 @@ export function applyOrganizationCommand(s:OrganizationHost,c:OrganizationComman
  const o=r.organizations.find(x=>x.id===c.id);if(!o||o.revision!==c.revision)return fail('Organization changed or was not found. Reload.');
  let next={...o,revision:o.revision+1};
  if(c.type==='profile'){
-  if(!short(c.name)||c.nameAr.length>160||c.businessName.length>160||c.license.length>100||!organizationTypes.includes(c.organizationType)||!['QA','AE','SA'].includes(c.country))return fail('Check organization name, country, type and licensing fields.');
+  if(!short(c.name)||c.nameAr.length>160||c.businessName.length>160||c.license.length>100||!(organizationTypes as readonly string[]).includes(c.organizationType)||!['QA','AE','SA'].includes(c.country))return fail('Check organization name, country, type and licensing fields.');
   next={...next,name:c.name.trim(),nameAr:c.nameAr.trim(),type:c.organizationType,country:c.country,businessName:c.businessName.trim(),license:c.license.trim(),verification:'verification-pending'};
  }else if(c.type==='branding'){
   if(!short(c.brand)||c.domain.length>200||(c.domain!==''&&!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+example$/.test(c.domain)))return fail('Use a fictional domain ending in .example and a brand name.');

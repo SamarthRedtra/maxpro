@@ -1,8 +1,9 @@
-/** Working public identity: preserve the supplied logo; final naming requires approval. */
-export const publicBrand={name:'MaxPro / AqarPro',logoAlt:'AqarPro',logo:'/demo-media/aqarpro-logo.webp'};
+import {modeText} from './live-copy';
+/** Brand guidelines v1.0: the bilingual logo, its reverse version for dark backgrounds, and the pin where the full logo would be under 140px wide. */
+export const publicBrand={name:'AqarPro',logoAlt:'AqarPro',logo:'/site/aqarpro-logo.webp',logoOnDark:'/site/aqarpro-logo-dark.webp',icon:'/site/icon-192.png'};
 export type MarketingLocale='en'|'ar';
 export type Bilingual=readonly [string,string];
-export const pick=(locale:string,value:Bilingual)=>value[locale==='ar'?1:0];
+export const pick=(locale:string,value:Bilingual)=>modeText(value[0],value[1],locale==='ar');
 export const demoLabel:Bilingual=['Explore interactive demo','استكشف النموذج التفاعلي'];
 export const prototypeNote:Bilingual=['Fictional, browser-local prototype. No live integrations, AI, payments or account authentication.','نموذج خيالي محلي في المتصفح. لا توجد تكاملات أو ذكاء اصطناعي أو مدفوعات أو مصادقة حسابات فعلية.'];
 export const commercialNote:Bilingual=['Plans QAR 179 / 725 / 1,800+ are illustrative pending approval.','الباقات 179 / 725 / +1,800 ر.ق توضيحية بانتظار الموافقة.'];

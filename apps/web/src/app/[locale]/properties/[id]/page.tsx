@@ -19,4 +19,11 @@ export default async function Page({params,searchParams}:{params:Promise<{id:str
   return <PublicProperty id={id}/>;
 }
 
-export async function generateMetadata({params}:{params:Promise<{locale:string;id:string}>}){const {locale,id}=await params;return publicMetadata(locale,`/properties/${encodeURIComponent(id)}`,["Sample property detail", "تفاصيل عقار نموذجي"],['Fictional demonstration record. Identity, availability and commercial facts are unverified.','سجل تجريبي خيالي. الهوية والتوفر والحقائق التجارية غير متحقق منها.'],true);}
+export async function generateMetadata({params}:{params:Promise<{locale:string;id:string}>}){
+  const {locale,id}=await params;
+  if(isFrappeMode){
+    const p=await publicGet<LiveProperty>('aqarpro.api.public.get_property',{name:id}),title=p?.title_en??'Home not found';
+    return publicMetadata(locale,`/properties/${encodeURIComponent(id)}`,[title,p?(p.title_ar||title):'العقار غير موجود'],['Photos, price and facts, with a way to contact the advertiser.','الصور والسعر والتفاصيل، مع وسيلة للتواصل مع المعلن.'],true);
+  }
+  return publicMetadata(locale,`/properties/${encodeURIComponent(id)}`,["Sample property detail", "تفاصيل عقار نموذجي"],['Fictional demonstration record. Identity, availability and commercial facts are unverified.','سجل تجريبي خيالي. الهوية والتوفر والحقائق التجارية غير متحقق منها.'],true);
+}
