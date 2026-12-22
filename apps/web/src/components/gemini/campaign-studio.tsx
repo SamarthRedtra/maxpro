@@ -1,4 +1,5 @@
 "use client";
+import { isOffered } from "@/lib/gemini-product";
 import {modeText} from '@/lib/live-copy';
 import {campaignStatusLabel} from '@/lib/campaign-presentation';
 import {SearchCombobox} from '@/components/ui/search-combobox';
@@ -68,6 +69,7 @@ export function CampaignDisclosure() {const copyText=usePrototypeCopy();
 }
 export function CampaignNavigation() {const copyText=usePrototypeCopy();
   const t = useCopy();
+  const { state } = useGeminiDemo();
   return (
     <nav
       className="px-subnav cm-nav"
@@ -79,9 +81,9 @@ export function CampaignNavigation() {const copyText=usePrototypeCopy();
       <Link href="/workspace/integrations/meta-catalog">
         {copyText(t("Meta catalogue", "كتالوج ميتا"))}
       </Link>
-      <Link href="/workspace/integrations/google-ads">
+      {isOffered("google-ads", state.preparedConnectors) && <Link href="/workspace/integrations/google-ads">
         {copyText(t("Google planning", "تخطيط جوجل"))}
-      </Link>
+      </Link>}
       <Link href="/workspace/ads/attribution">
         {copyText(t("Marketing analytics", "تحليلات التسويق"))}
       </Link>
@@ -188,7 +190,7 @@ export function CampaignPortfolio() {const copyText=usePrototypeCopy();
             >
               <option value="all">{copyText(t("All platforms", "كل المنصات"))}</option>
               <option value="meta-catalog">{copyText("Meta")}</option>
-              <option value="google-ads">{copyText("Google Ads")}</option>
+              {isOffered("google-ads", [...state.preparedConnectors, ...state.campaigns.map((c) => c.input.channel)]) && <option value="google-ads">{copyText("Google Ads")}</option>}
             </NativeSelect>
           </label>
         </div>
@@ -373,7 +375,7 @@ function CampaignEditor({
       ? structuredClone(initial.input)
       : {
           ...blankCampaignInput(initialProperty),
-          ...(initialChannel === "google-ads"
+          ...(initialChannel === "google-ads" && isOffered("google-ads", state.preparedConnectors)
             ? { channel: "google-ads" as const }
             : {}),
         },
@@ -643,9 +645,9 @@ function CampaignEditor({
                       }
                     >
                       <option value="meta-catalog">{copyText("Meta")}</option>
-                      <option value="google-ads">
+                      {isOffered("google-ads", [...state.preparedConnectors, ...(c ? [c.input.channel] : [])]) && <option value="google-ads">
                         {copyText(" Google Ads / PMax (")}{copyText(t("planning only", "تخطيط فقط"))})
-                      </option>
+                      </option>}
                     </NativeSelect>
                   </label>
                   <label className="px-field">

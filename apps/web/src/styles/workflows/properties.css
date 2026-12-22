@@ -2785,6 +2785,11 @@ html:has(.ag-property-editor) {
 .ag-setup-simple-list li>span:first-child {display:grid;place-items:center;inline-size:24px;block-size:24px;flex-shrink:0;border-radius:50%;border:1px solid var(--line-strong);font-size:12px;}
 .ag-setup-simple-list li.complete>span:first-child {background:var(--primary-soft);color:var(--primary);border-color:transparent;}
 .ag-setup-simple-list a {font-weight:600;}
+.ag-setup-terms {display:grid;justify-items:start;gap:10px;min-inline-size:0;scroll-margin-block-start:90px;}
+.ag-setup-terms label {display:flex;align-items:center;gap:10px;min-block-size:44px;cursor:pointer;}
+.ag-setup-terms a {text-decoration:underline;text-underline-offset:4px;}
+.ag-setup-simple-list .ag-setup-terms>.px-button {margin:0;}
+.ag-setup-terms input {flex:none;inline-size:20px;block-size:20px;margin:0;accent-color:var(--primary);}
 .ag-setup-simple-list small {display:block;font-weight:400;color:var(--muted);font-size:12px;}
 .ag-setup-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-block:24px 0;}
 .ag-setup-group {border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surface);}

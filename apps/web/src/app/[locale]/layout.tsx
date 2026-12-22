@@ -1,4 +1,5 @@
-import {marketingOrigin} from '@/lib/marketing-metadata';
+import {siteOrigin} from '@/lib/marketing-metadata';
+import {isFrappeMode} from '@/lib/data-mode';
 import {PublicAssistant} from '@/components/marketing/public-assistant';
 import {publicBrand} from '@/lib/marketing-content';
 import type {Metadata} from 'next';
@@ -8,7 +9,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({locale}));
 }
 
-export const metadata:Metadata={metadataBase:marketingOrigin,title:publicBrand.name,description:'Fictional real-estate agency workspace prototype.',robots:{index:false,follow:false}};
+export const metadata:Metadata={metadataBase:siteOrigin,title:publicBrand.name,description:isFrappeMode?'Homes to rent and buy in Qatar, and one workspace for the agencies and owners behind them.':'Fictional real-estate agency workspace prototype.',robots:{index:false,follow:false}};
 
 export default async function LocaleLayout({children, params}: {
   children: React.ReactNode;

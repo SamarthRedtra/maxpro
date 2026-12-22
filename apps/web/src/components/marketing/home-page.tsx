@@ -2,7 +2,7 @@ import Image from 'next/image';
 import {Globe2, House, Megaphone, MessageCircle, UserCheck} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {isFrappeMode} from '@/lib/data-mode';
-import {geminiPlans} from '@/lib/gemini-product';
+import {geminiPlans,isOffered} from '@/lib/gemini-product';
 import {commercialNote, pick, type MarketingLocale} from '@/lib/marketing-content';
 import {sitePhotos} from '@/lib/site-photos';
 import {AssistanceExample} from './assistance-example';
@@ -23,13 +23,13 @@ export function MarketingHome({locale}: {locale: MarketingLocale}) {
   const reasons = [
     {Icon: House, title: t('One record for each property', 'سجل واحد لكل عقار'), body: t('Facts, photos, price and both languages live together. Every text and advert starts from the same details.', 'تجتمع الحقائق والصور والسعر واللغتان في مكان واحد. ومن هذه التفاصيل يبدأ كل نص وإعلان.')},
     {Icon: Globe2, title: t('Property portals', 'البوابات العقارية'), providers: 'Property Finder · Qatar Living', body: t('Listing facts, media and destination checks. Official partner access required.', 'حقائق العقار والوسائط وفحوص الوجهة. يتطلب وصولاً رسمياً من الشريك.')},
-    {Icon: Megaphone, title: t('Paid advertising', 'الإعلانات المدفوعة'), providers: 'Facebook · Instagram · Google Ads', body: t('Creative, a proposed budget and separate approvals. Account and housing eligibility required.', 'محتوى وميزانية مقترحة وموافقات مستقلة. يتطلب أهلية الحساب والإعلانات العقارية.')},
+    {Icon: Megaphone, title: t('Paid advertising', 'الإعلانات المدفوعة'), providers: isOffered('google-ads') ? 'Facebook · Instagram · Google Ads' : 'Facebook · Instagram', body: t('Creative, a proposed budget and separate approvals. Account and housing eligibility required.', 'محتوى وميزانية مقترحة وموافقات مستقلة. يتطلب أهلية الحساب والإعلانات العقارية.')},
     {Icon: MessageCircle, title: t('Direct sharing', 'المشاركة المباشرة'), providers: `WhatsApp Business · ${t('Property pages', 'صفحات العقارات')}`, body: t('Prepare a property link or reply. Official messaging access and valid consent are required for delivery.', 'جهّز رابط عقار أو رداً. يتطلب التسليم وصولاً رسمياً للمراسلة وموافقة صالحة.')},
     {Icon: UserCheck, title: t('A person approves every step', 'موافقة شخص على كل خطوة'), body: t('Suggested texts, budgets and publishing all wait for your team.', 'تنتظر النصوص المقترحة والميزانيات والنشر موافقة فريقك.')},
   ];
   const audiences = [
     {photo: sitePhotos.owner, role: t('Property owner', 'مالك العقار'), need: t('“I have a property to let.”', '«لديّ عقار للإيجار.»'), body: t('Save the essentials, add photos and review your listing without learning a complicated system.', 'احفظ الأساسيات وأضف الصور وراجع الإعلان بخطوات واضحة.')},
-    {photo: sitePhotos.broker, role: t('Independent broker', 'وسيط مستقل'), need: t('“I need my conversations in order.”', '«أحتاج إلى تنظيم محادثاتي.»'), body: t('Keep listings, enquiries and your next follow-up close, even on your phone.', 'اجمع الإعلانات والاستفسارات والمتابعة التالية، حتى على هاتفك.')},
+    {photo: sitePhotos.broker, role: isFrappeMode ? t('Agent', 'وكيل عقاري') : t('Independent broker', 'وسيط مستقل'), need: t('“I need my conversations in order.”', '«أحتاج إلى تنظيم محادثاتي.»'), body: t('Keep listings, enquiries and your next follow-up close, even on your phone.', 'اجمع الإعلانات والاستفسارات والمتابعة التالية، حتى على هاتفك.')},
     {photo: sitePhotos.manager, role: t('Agency manager', 'مدير وكالة'), need: t('“What needs our attention today?”', '«ما الذي يحتاج انتباهنا اليوم؟»'), body: t('Find reviews, campaign blockers and enquiries that need an owner.', 'اعثر على المراجعات وعوائق الحملات والاستفسارات دون مسؤول.')},
     {photo: sitePhotos.marketing, role: t('Marketing specialist', 'متخصص تسويق'), need: t('“Let’s get this property ready.”', '«لنجهّز هذا العقار.»'), body: t('Prepare channel copy, creative and budgets from the same saved facts.', 'جهّز نصوص القنوات والمحتوى والميزانيات من الحقائق المحفوظة نفسها.')},
   ];
