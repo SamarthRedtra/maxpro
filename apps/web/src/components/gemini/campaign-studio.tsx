@@ -26,6 +26,7 @@ import {
   Pill,
   Empty,
 } from "@/components/prototype/primitives";
+import { SubNav } from "@/components/workspace/sub-nav";
 import {can} from '@/lib/organization-engine';
 import { useGeminiDemo } from "./demo-provider";
 import {
@@ -70,25 +71,12 @@ export function CampaignDisclosure() {const copyText=usePrototypeCopy();
 export function CampaignNavigation() {const copyText=usePrototypeCopy();
   const t = useCopy();
   const { state } = useGeminiDemo();
-  return (
-    <nav
-      className="px-subnav cm-nav"
-      aria-label={copyText(t("Marketing workspace", "مساحة التسويق"))}
-    >
-      <Link href="/workspace/campaigns">
-        {copyText(t("Campaign portfolio", "محفظة الحملات"))}
-      </Link>
-      <Link href="/workspace/integrations/meta-catalog">
-        {copyText(t("Meta catalogue", "كتالوج ميتا"))}
-      </Link>
-      {isOffered("google-ads", state.preparedConnectors) && <Link href="/workspace/integrations/google-ads">
-        {copyText(t("Google planning", "تخطيط جوجل"))}
-      </Link>}
-      <Link href="/workspace/ads/attribution">
-        {copyText(t("Marketing analytics", "تحليلات التسويق"))}
-      </Link>
-    </nav>
-  );
+  return <SubNav className="cm-nav" label={copyText(t("Marketing workspace", "مساحة التسويق"))} links={[
+    {href: "/workspace/campaigns", label: copyText(t("Campaign portfolio", "محفظة الحملات"))},
+    {href: "/workspace/integrations/meta-catalog", label: copyText(t("Meta catalogue", "كتالوج ميتا"))},
+    ...isOffered("google-ads", state.preparedConnectors) ? [{href: "/workspace/integrations/google-ads", label: copyText(t("Google planning", "تخطيط جوجل"))}] : [],
+    {href: "/workspace/ads/attribution", label: copyText(t("Marketing analytics", "تحليلات التسويق"))},
+  ]}/>;
 }
 export function CampaignPortfolio() {const copyText=usePrototypeCopy();
   const t = useCopy();

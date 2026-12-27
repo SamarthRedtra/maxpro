@@ -50,7 +50,8 @@ Use any Qatar mobile that starts with 55 and has 8 digits, for example `5512 000
 | 3 | Signed out, open **/en/properties** and tap a heart. Join in the pop-up. | The page never changes, and the heart is filled when the pop-up closes. The home is in your account. | REG-05, B1 |
 | 4 | Signed out, open a property and send an enquiry. Then press **Keep it in my account**. | The enquiry needs no account. Your number is already filled in. The enquiry is in your account. | REG-01 |
 | 5 | Open **/en/register?as=advertise** and join as **Property owner** with an email. | No company question. You land in the workspace. | REG-07 |
-| 6 | The same, as **Agency**. | One extra question, the company name. Independent broker is not offered. | REG-10 |
+| 6 | The same, as **Agency**. | One extra question, the company name. **Freelancer** and **Developer** are offered too; a developer gets *Projects* in the menu. | REG-10 |
+| 6a | The same, as **Freelancer**. | No company question. The menu shows *Freelancer Free*. | Meeting 17.12, point 4 |
 | 7 | With the person from test 1: Account → **Have a property to rent or sell?** | The same account gets a workspace. No second registration. | REG-08 |
 | 8 | Account → Email → **Add**, then 123456. | Both contacts show *Confirmed*, and both work for signing in. | B4 |
 | 9 | Account → **Add password** (10 characters or more). Sign out, then use **Use a password instead**. | You can sign in with mobile or email plus the password. | B3 |
@@ -64,7 +65,8 @@ Use any Qatar mobile that starts with 55 and has 8 digits, for example `5512 000
 | # | Do this | You should see | Spec |
 |---|---|---|---|
 | 14 | As the owner from test 5: Settings → **Verification**. | Two papers: QID and title deed. | REG-07, B8 |
-| 15 | As the agency from test 6: the same page. | Three papers (CR, Computer Card, trade license) and the company name in Arabic. | REG-10, B8 |
+| 15 | As the agency from test 6: the same page. | Three papers (CR, Computer Card, trade license), the company name in Arabic, and the authorised signatory: name and QID number (a QID copy is optional). | REG-10, B8, point 6 |
+| 15a | As the freelancer from test 6a: the same page. | QID number and QID copy; a broker licence number is optional. | Point 4 |
 | 16 | Fill in either one, upload any photo or PDF, and send. | *Under review by AqarPro*. | B8 |
 | 17 | In another private window, sign in with the password of `admin@demo.maxpro.qa` (`MaxPro-Demo-2026!`). Open **/en/workspace/admin**, search the name, press **Inspect**, write a note, then **Ask for more information**. | The owner sees your note and can send again. | REG-20 |
 | 18 | Send again, then press **Approve** as the reviewer. | *You are verified*. | REG-20 |
@@ -76,9 +78,11 @@ Use any Qatar mobile that starts with 55 and has 8 digits, for example `5512 000
 
 | # | Do this | You should see | Spec |
 |---|---|---|---|
-| 19a | Signed out, open **/en/pricing** and **/ar/pricing**. | Starter QAR 179 for owners; from QAR 499, 999, 1,999 and 4,000 for agencies. | GEM-16 |
+| 19a | Signed out, open **/en/pricing** and **/ar/pricing**. Switch to **Yearly**. | Freelancer Free, Advance QAR 199, Premium QAR 399; Agency Advance QAR 699, Premium QAR 1,299, Custom from QAR 2,499; Developer *Price on request*. Yearly shows ten months' price and *2 months free*. | Blueprint v1 |
 | 19b | As the reviewer, open **/en/workspace/admin/plans**, change a price, save, wait a minute and reload the pricing page twice. | The new price. Put the old one back. | GEM-16 |
-| 19c | As the agency from test 6, open **/en/workspace/billing** and press each plan. | Agency Starter is *Your plan*. Enterprise offers WhatsApp instead of a switch. | GEM-16 |
+| 19c | As the agency from test 6, open **/en/workspace/billing** and press each plan. | Agency Advance is *Your plan*. Agency Custom offers WhatsApp instead of a switch. Choose **Yearly** and apply Agency Premium: the page then says *Agency Premium*. | GEM-16, point 20 |
+| 19c2 | Look at the bottom of the menu, then at the billing page and the dashboard. | The menu shows the plan, this week's AI credits and *Upgrade plan*. Billing shows the shared pool, and the owner sees who used it. The dashboard links to *Invoices & receipts*. | Points 17, 21, 22 |
+| 19c3 | Build the website with `NEXT_PUBLIC_PRICING_PAGE=hidden`. | /en/pricing answers *not found* and no menu, footer or home page links to it. | Point 16 |
 | 19d | Press a WhatsApp button on the sign-in, pricing or contact page. | A chat with **+974 6616 2278** opens. Until that number is connected on Meta, a person has to answer there. | REG-06 |
 
 ## 4. WhatsApp assistant
@@ -98,11 +102,12 @@ bench --site aqarpro.local execute aqarpro.assistant.inbound.simulate --kwargs "
 
 | # | Do this | You should see | Spec |
 |---|---|---|---|
-| 20 | Hello → Get started → Agency → *Test Gulf Homes* → an email → 123456 | The account is ready and you get a sign-in link. | REG-06 |
+| 20 | Hello → Get started → Agency → *Test Gulf Homes* → an email → 123456 → **Accept** the terms | The account is ready and you get a sign-in link. **Decline** instead creates nothing. | REG-06, point 3 |
 | 21 | Open the link in a private window. | You are in the workspace without typing anything. | REG-06 |
 | 22 | Open the same link again in another private window. | *This link has expired*, with two ways to continue. | REG-06 |
 | 23 | On the website, sign in with that phone number and 123456. | The same account. | B3 |
 | 24 | Send `login` from the same number. | A new link. | REG-21 |
+| 24a | Send `login` from a number that has no account yet. | The assistant asks for the email of your account and sends a code to sign you in. | Point 12 |
 | 25 | From a new number: Hello → **Looking for a home**. Open the link. | The sign-in page with the number filled in. | REG-06 |
 | 26 | From the number in test 20, send `STOP`. Then look at Account → *What we may send you*. | The assistant goes quiet and the WhatsApp switch is off. | B6 |
 
@@ -146,7 +151,7 @@ cd ~/aqarpro && bench --site aqarpro.local run-tests --app aqarpro
 # Website, with both servers from section 1 running
 cd ~/aqarpro/maxpro/apps/web
 MAXPRO_LIVE=1 PLAYWRIGHT_PORT=3001 MAXPRO_ADMIN=admin@demo.maxpro.qa MAXPRO_ADMIN_PASSWORD='MaxPro-Demo-2026!' \
-  pnpm exec playwright test live-sign-in live-assistant live-plans
+  pnpm exec playwright test live-sign-in live-assistant live-plans launch-gaps homes
 ```
 
 ## 7. Clean up
@@ -169,8 +174,24 @@ cd ~/aqarpro && bench --site aqarpro.local execute aqarpro.sign_in_test.finish -
 |---|---|
 | Real SMS codes | An SMS gateway in *SMS Settings*. Without one the website asks people to use email. |
 | Real emails | A default outgoing *Email Account*. |
-| Google and Apple buttons | `aqarpro_google` / `aqarpro_apple` keys in the site config. The buttons stay hidden until then. The code has only been tested against stand-ins, never against Google or Apple. |
+| Google and Apple buttons | Google: keys in *Google Settings*; see *Turn on Google* below. Apple: `aqarpro_apple` in the site config. The buttons stay hidden until then. The whole Google flow has been run in a browser against a local stand-in, never against Google or Apple themselves. |
 | WhatsApp from a real phone | A Meta number, its webhook secret in *WA Settings*, and the number in *Aqar Platform Settings*. See [41-whatsapp-ai-assistant.md](41-whatsapp-ai-assistant.md). |
+
+### Turn on Google
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), set up the consent screen, then create an **OAuth client ID** of type **Web application**.
+2. Under **Authorized redirect URIs** add the website address followed by `/frappe/api/method/aqarpro.api.social.callback`. For this guide: `http://localhost:3001/frappe/api/method/aqarpro.api.social.callback`. It must match *Public site URL* in *Aqar Platform Settings* exactly, port included.
+3. In Desk, open **Google Settings**, tick **Enable**, fill in **Client ID** and **Client Secret**, and save. The button appears the next time the sign-in page loads.
+
+While the consent screen is in *Testing*, only the test users listed there can sign in. Do not use Frappe's own *Social Login Key* for this: it signs people in without the terms, consent and two-step checks.
+
+## 8a. Developer projects
+
+Sign in as a member of a **developer** company (choose *Developer* at sign-up), then open *Projects*. The browser test needs that owner's email and leaves its project and enquiry behind, so use a test company:
+
+```bash
+cd ~/aqarpro/maxpro/apps/web && MAXPRO_LIVE=1 MAXPRO_DEVELOPER=owner@example.com PLAYWRIGHT_PORT=3001 pnpm test:e2e live-projects --project=chromium
+```
 
 ## 9. If something looks wrong
 

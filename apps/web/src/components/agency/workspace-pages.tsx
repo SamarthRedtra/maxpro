@@ -7,6 +7,7 @@ import {activeEnquiry,lastLeadActivity,latestPublishingJobs,propertyNextAction,u
 import {ExampleEnquiry} from './example-enquiry';
 import {GettingStarted} from './getting-started';
 import {FrappeWhatsNext} from '@/components/auth/frappe-whats-next';
+import {InvoicesLink} from '@/components/billing/plan-usage';
 import {isFrappeMode} from '@/lib/data-mode';
 import {frappeApi} from '@/lib/frappe-repository';
 import {activeOrganizationId} from '@/lib/organization-engine';
@@ -49,7 +50,7 @@ export function AgencyDashboard(){
  {value:state.jobs.filter(j=>j.status!=='cancelled-demo').length+state.campaigns.filter(c=>c.status!=='cancelled').length,label:t('Local channel records','سجلات القنوات المحلية'),icon:Plug,href:'/workspace/publish'},
  {value:viewings.length,label:t('Upcoming viewings','الزيارات القادمة'),icon:CalendarDays,href:'/workspace/leads/viewings'}].map(item=><Link key={item.href+item.label} href={item.href}><span><item.icon size={18}/>{item.label}</span><b>{item.value}</b><small>{t('View records','عرض السجلات')}<ArrowRight size={13}/></small></Link>)}
  </div>{!properties.length&&<OnboardingGuide/>}
- <nav className="ag-task-shortcuts" aria-label={t('Daily actions','الإجراءات اليومية')}><Link href="/workspace/publish?mode=launch"><Sparkles size={16}/>{t('AI Property Launch','إطلاق العقار بمساعدة AI')}</Link><Link href="/workspace/campaigns/new">{t('Create campaign','إنشاء حملة')}</Link><Link href="/workspace/leads">{t('Review leads','مراجعة الاستفسارات')}</Link><CopilotButton className="px-text-button" prompt={t('What should our agency focus on today?','على ماذا تركز وكالتنا اليوم؟')}/></nav>
+ <nav className="ag-task-shortcuts" aria-label={t('Daily actions','الإجراءات اليومية')}><Link href="/workspace/publish?mode=launch"><Sparkles size={16}/>{t('AI Property Launch','إطلاق العقار بمساعدة AI')}</Link><Link href="/workspace/campaigns/new">{t('Create campaign','إنشاء حملة')}</Link><Link href="/workspace/leads">{t('Review leads','مراجعة الاستفسارات')}</Link><CopilotButton className="px-text-button" prompt={t('What should our agency focus on today?','على ماذا تركز وكالتنا اليوم؟')}/>{isFrappeMode&&<InvoicesLink/>}</nav>
  {properties.length>0&&<><div className="ag-dashboard-grid"><Section title={t('Needs attention','يحتاج إلى اهتمام')} actions={<Link className="px-text-link" href="/workspace/inventory">{t('All properties','كل العقارات')}<ArrowRight size={14}/></Link>}>
  {attention.slice(0,4).map(p=>{const next=propertyNextAction(p,ar);return <Link key={p.id} href={next.href} className="ag-property-row"><PropertyImage listing={propertyListing(p,ar)} aspect="mini"/><span><strong>{(ar?p.facts.titleAr:p.facts.titleEn)||t('Untitled draft','مسودة دون عنوان')}</strong><small>{next.label} · {p.facts.district||t('Add a location','أضف الموقع')}</small></span><ArrowRight size={16}/></Link>;})}
  {!attention.length&&<p className="ag-empty-copy">{properties.length?t('No property drafts need review.','لا توجد مسودات عقارات تحتاج إلى مراجعة.'):t('Add your first property to start your portfolio.','أضف أول عقار لبدء محفظتك.')}</p>}

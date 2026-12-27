@@ -176,6 +176,10 @@ main:has(.oa-nav) .px-pill-warning {
 
 .oa-no-invoices {display:grid;justify-items:center;gap:16px;}
 
+main:has(.oa-nav) .px-section+:is(.px-section,.pj-switch) {
+  margin-block-start: 24px;
+}
+
 main:has(.oa-nav) .px-section>form {
   padding: 22px 24px;
 }
@@ -257,3 +261,15 @@ main:has(.oa-nav) .px-section>:is(.oa-details,.oa-inspector-toolbar,.oa-change-p
     padding-block-end: 16px;
   }
 }
+
+/* Monthly / yearly billing switch on the live billing page (meeting 17.12.26, point 20). */
+.oa-cycle { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; }
+.oa-cycle legend { font-weight: 700; margin-block-end: 6px; }
+.oa-cycle label { display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+.oa-cycle label:has(input:checked) { border-color: var(--accent); background: var(--surface-soft); font-weight: 700; }
+
+/* Share a member invitation on WhatsApp (meeting 17.12.26, point 19). */
+.oa-invite-share { display: grid; gap: 12px; margin-block-start: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-soft); }
+.oa-invite-share p { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 650; }
+.oa-invite-share small { color: var(--muted); }
+.oa-invite-actions { display: flex; flex-wrap: wrap; gap: 8px; }

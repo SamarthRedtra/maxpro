@@ -1,4 +1,5 @@
 /** The live home page, for people looking for a home (GEM-01/02/17). The page for agencies is /for-agencies. */
+import type {ReactNode} from 'react';
 import Image from 'next/image';
 import {ChevronRight} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
@@ -8,7 +9,7 @@ import {HomesUnavailable} from '@/components/public/homes-unavailable';
 import {initials, PropertyCard} from '@/components/public/property-card';
 import {mediaSrc} from '@/lib/frappe/client';
 import type {PublicProperty} from '@/lib/frappe-repository';
-import {filterHomes, homeAdvertisers, homeAreas, homesHref, homeTypes, quickSearches} from '@/lib/homes';
+import {filterHomes, homeAdvertisers, homeAreas, homesHref, homeTypes, newestFirst, portalCounts, quickSearches} from '@/lib/homes';
 import {pick, type MarketingLocale} from '@/lib/marketing-content';
 import {placeName} from '@/lib/place-names';
 import {publicGet, publicHomes} from '@/lib/server/frappe';
@@ -21,9 +22,10 @@ const areaPhotos: ReadonlyMap<string, string> = new Map([['West Bay', sitePhotos
 const ROW = 8, FULL_LINE = 4, TILES = 7;
 const cheapestRent = {purpose: 'rent', sort: 'price-low'} as const;
 
-function Homes({homes, locale, title, body, href, link}: {homes: PublicProperty[]; locale: MarketingLocale; title: string; body: string; href: string; link: string}) {
+function Homes({homes, locale, title, body, href, link, children}: {homes: PublicProperty[]; locale: MarketingLocale; title: string; body: string; href: string; link: string; children?: ReactNode}) {
   return <section className="mk-section hx-homes"><div className="container">
     <div className="mx-section-intro"><SectionHeading title={title} body={body}/><TextLink href={href}>{link}</TextLink></div>
+    {children}
     <HomeRow>{homes.map(p => <li key={p.id}><PropertyCard p={p} ar={locale === 'ar'}/></li>)}</HomeRow>
   </div></section>;
 }
@@ -35,7 +37,7 @@ const More = ({label, links}: {label: string; links: [href: string, name: string
 export async function HomesHome({locale}: {locale: MarketingLocale}) {
   const t = (en: string, ar: string) => pick(locale, [en, ar]);
   const loaded = await publicHomes(), homes = loaded?.homes ?? [];
-  const areas = homeAreas(homes), advertisers = homeAdvertisers(homes), searches = quickSearches(homes);
+  const areas = homeAreas(homes), advertisers = homeAdvertisers(homes), searches = quickSearches(homes), portals = portalCounts(homes);
   const brands = await Promise.all(advertisers.slice(0, ROW).map(async a => ({...a, branding: await publicGet<Branding>('aqarpro.api.public.get_branding', {organization: a.id})})));
   const rent = homes.filter(p => p.purpose === 'rent'), sale = homes.filter(p => p.purpose === 'sale');
   // The server sends a limited number of homes, so a full answer means "at least this many".
@@ -72,7 +74,10 @@ export async function HomesHome({locale}: {locale: MarketingLocale}) {
     </ul></nav>}
 
     {homes.length > 0
-      ? <Homes homes={homes.slice(0, ROW)} locale={locale} title={t('Homes on AqarPro now', 'عقارات على عقار برو الآن')} body={t('Published by the agencies and owners who use AqarPro.', 'تنشرها الوكالات والملاك الذين يستخدمون عقار برو.')} href="/properties" link={t('View all homes', 'كل العقارات')}/>
+      ? <Homes homes={newestFirst(homes).slice(0, ROW)} locale={locale} title={t('Recently added', 'أضيفت مؤخرًا')} body={t('The newest homes from the agencies and owners who use AqarPro.', 'أحدث العقارات من الوكالات والملاك الذين يستخدمون عقار برو.')} href={homesHref({sort: 'newest'})} link={t('All homes, newest first', 'كل العقارات، الأحدث أولًا')}>
+        {portals.length > 0 && <nav className="hx-portals" aria-labelledby="hx-portals"><span id="hx-portals">{t('By platform', 'حسب المنصة')}</span>
+          {portals.map(({id, name, count: added}) => <Link key={id} href={homesHref({portal: id, sort: 'newest'})}><bdi>{name}</bdi> <b><span className="sr-only">{t('Homes:', 'عدد العقارات:')} </span>{count(added)}</b></Link>)}</nav>}
+      </Homes>
       : <section className="mk-section" id="areas"><div className="container" id="agencies">{loaded
         ? <div className="hx-none"><h2>{t('No homes are published right now.', 'لا توجد عقارات منشورة الآن.')}</h2></div>
         : <HomesUnavailable/>}</div></section>}

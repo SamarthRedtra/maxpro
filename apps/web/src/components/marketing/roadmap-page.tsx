@@ -1,4 +1,5 @@
 import {Check, Clock3, Plug} from 'lucide-react';
+import {pricingVisible} from '@/lib/pricing-visibility';
 import {isFrappeMode} from '@/lib/data-mode';
 import {pick, type Bilingual, type MarketingLocale} from '@/lib/marketing-content';
 import {roadmapAgents, roadmapAreas, type RoadmapStatus} from '@/lib/roadmap-content';
@@ -35,7 +36,7 @@ export function RoadmapPage({locale}: {locale: MarketingLocale}) {
         body={t('They answer from your saved records only. They do not make up prices, availability or returns, and nothing is published or sent before a person approves it.', 'يجيبون من سجلاتك المحفوظة فقط، ولا يختلقون أسعارًا أو توفرًا أو عوائد، ولا يُنشر أو يُرسل شيء قبل موافقة شخص.')}/>
       <ul className="mk-road-agents">{roadmapAgents.map(agent => <li key={agent.title[0]}><h3>{pick(locale, agent.title)}</h3><p>{pick(locale, agent.body)}</p><Status status={agent.status} locale={locale}/></li>)}</ul>
       <p className="mk-fine mk-road-note">{t('AqarPro is software for advertising and managing property. It is not a broker.', 'عقار برو برنامج للإعلان عن العقارات وإدارتها، وليس وسيطًا عقاريًا.')}</p>
-      <TextLink href="/pricing">{t('See the plans', 'اطّلع على الباقات')}</TextLink>
+      {pricingVisible && <TextLink href="/pricing">{t('See the plans', 'اطّلع على الباقات')}</TextLink>}
     </div></section>
     <FinalCTA locale={locale}/>
   </MarketingLayout>;

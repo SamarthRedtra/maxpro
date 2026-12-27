@@ -1,12 +1,14 @@
 /** Server-side Frappe access for public pages (no user session; guest-safe endpoints only). */
+import {cache} from 'react';
 import type {PublicProperty} from '@/lib/frappe-repository';
+import type {PublicProject, PublicProjectPage} from '@/lib/projects';
 
 const base = () => (process.env.FRAPPE_URL ?? 'http://127.0.0.1:8009').replace(/\/$/, '');
 
-async function ask<T>(method: string, params: Record<string, string> = {}): Promise<{status: number; message: T | null} | null> {
+async function ask<T>(method: string, params: Record<string, string> = {}, fresh = false): Promise<{status: number; message: T | null} | null> {
   const query = new URLSearchParams(params);
   try {
-    const res = await fetch(`${base()}/api/method/${method}${[...query].length ? `?${query}` : ''}`, {headers: {Accept: 'application/json'}, next: {revalidate: 60}, signal: AbortSignal.timeout(8000)});
+    const res = await fetch(`${base()}/api/method/${method}${[...query].length ? `?${query}` : ''}`, {headers: {Accept: 'application/json'}, ...fresh ? {cache: 'no-store' as const} : {next: {revalidate: 60}}, signal: AbortSignal.timeout(8000)});
     return {status: res.status, message: res.ok ? ((await res.json()) as {message?: T}).message ?? null : null};
   } catch {
     return null;
@@ -29,5 +31,13 @@ export async function publicHomes(): Promise<{homes: PublicProperty[]; more: boo
   const homes = await publicGet<PublicProperty[]>('aqarpro.api.public.list_properties', {limit: String(HOME_LIMIT)});
   return homes && {homes, more: homes.length >= HOME_LIMIT};
 }
+
+/** Published developer projects, or null when the server cannot be reached. */
+export const publicProjects = () => publicGet<PublicProject[]>('aqarpro.api.project.public_projects');
+/** Always read fresh, so a unit that was just sold is never offered; once per request. */
+export const publicProject = cache(async (name: string): Promise<PublicProjectPage | 'missing' | null> => {
+  const answer = await ask<PublicProjectPage>('aqarpro.api.project.public_project', {name}, true);
+  return answer?.status === 404 ? 'missing' : answer?.message ?? null;
+});
 
 export const frappeServerUrl = base;

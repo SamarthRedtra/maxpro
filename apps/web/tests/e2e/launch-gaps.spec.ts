@@ -179,6 +179,8 @@ test.describe('live listing page', () => {
 
   test('the assistant knows which listing is open, names its number and links to the readable address', async ({page}) => {
     const [first, second] = await published(page), asked: {page: {home?: string}}[] = [];
+    // Answered here, so the test does not depend on an AI service being set up on this site.
+    await page.route('**/aqarpro.api.assistant.status', route => route.fulfill({json: {message: {connected: true}}}));
     await page.route('**/aqarpro.api.assistant.ask_public', route => {
       asked.push(route.request().postDataJSON());
       return route.fulfill({json: {message: {text: 'This one fits.', ai: true, pages: [], changed: false, proposal: null, reply: null, cards: [{kind: 'home', id: second.id, reference: second.reference, title: second.title_en, titleAr: '', propertyType: second.property_type, purpose: 'rent', price: 9000, frequency: 'month', beds: 2, place: {en: 'Doha', ar: 'الدوحة'}, image: null}]}}});

@@ -1,10 +1,11 @@
 import type {Metadata} from 'next';
+import {pricingVisible} from '@/lib/pricing-visibility';
 import {isFrappeMode} from './data-mode';
 import {pick,publicBrand,type Bilingual} from './marketing-content';
 /** The public address, fixed when the site is built (NEXT_PUBLIC_SITE_URL). Without it the live site names no address
  *  at all and stays out of search results; only the browser demo falls back to this computer. */
 export const siteOrigin=process.env.NEXT_PUBLIC_SITE_URL?new URL(process.env.NEXT_PUBLIC_SITE_URL):isFrappeMode?null:new URL('http://localhost:3000');
-export const publicMarketingRoutes=['',...(isFrappeMode?['/for-agencies']:[]),'/solutions','/how-it-works','/features/property-management','/features/publish-and-promote','/features/ai-assistance','/features/leads-and-inbox','/integrations','/solutions/agencies','/pricing','/about','/contact','/faq','/resources','/roadmap','/properties',...(isFrappeMode?[]:['/agencies'])];
+export const publicMarketingRoutes=['',...(isFrappeMode?['/for-agencies']:[]),'/solutions','/how-it-works','/features/property-management','/features/publish-and-promote','/features/ai-assistance','/features/leads-and-inbox','/integrations','/solutions/agencies',...(pricingVisible?['/pricing']:[]),'/about','/contact','/faq','/resources','/roadmap','/properties',...(isFrappeMode?['/projects']:['/agencies'])];
 export function publicMetadata(locale:string,path:string,title:Bilingual,description:Bilingual,noindex=false,image='/site/share.png'):Metadata{
  const name=`${pick(locale,title)} | ${publicBrand.name}`,body=pick(locale,description),robots={index:!!process.env.NEXT_PUBLIC_SITE_URL&&!noindex,follow:!noindex};
  if(!siteOrigin)return {title:name,description:body,robots};

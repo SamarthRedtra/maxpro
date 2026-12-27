@@ -4,7 +4,8 @@ import {resolve} from 'node:path';
 import {test,expect} from './fixtures';
 
 const localeRoot=resolve('src/app/[locale]');
-const routes=readdirSync(localeRoot,{recursive:true}).map(String).filter(file=>file.endsWith('page.tsx')).map(file=>{
+// Developer projects exist only in live mode; live-projects.spec.ts covers them.
+const routes=readdirSync(localeRoot,{recursive:true}).map(String).filter(file=>file.endsWith('page.tsx')&&!/^(workspace\/)?projects\//.test(file)).map(file=>{
  const route='/'+file.replace(/\/?page\.tsx$/,'');
  const id=route.startsWith('/workspace/leads/')?'LE-2101':route.startsWith('/workspace/billing/')?'INV-2026-0419':route.startsWith('/workspace/hub/connectors/')?'property-finder':route.startsWith('/agencies/')?'pearl-gate-realty':'AQ-10231';
  return route.replace('[id]',id).replace(/\/$/,'');
@@ -231,3 +232,15 @@ for(const locale of ['en','ar']){
   await expect(opener).toHaveAttribute('aria-expanded','false');
  });
 }
+
+test('the tab of the current page, or of the section it belongs to, is underlined',async({page})=>{
+ for(const [path,name] of [['/workspace/organization','Organization'],['/workspace/settings/domains','Brand & domain'],['/workspace/billing/invoices','Subscription'],['/workspace/leads/LE-2101','Enquiries'],['/workspace/leads/viewings','Viewings'],['/workspace/campaigns','Campaign portfolio']]){
+  await page.goto(`/en${path}`);
+  const current=page.locator('.px-tabs [aria-current]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText(name);
+  const [line,other]=await page.locator('.px-tabs').evaluate(nav=>[nav.querySelector('[aria-current]')!,nav.querySelector('a:not([aria-current])')!].map(a=>getComputedStyle(a).borderBottomColor));
+  expect(line).not.toBe(other);
+  await expect(current).toBeInViewport();
+ }
+});

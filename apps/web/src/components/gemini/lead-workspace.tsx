@@ -14,8 +14,9 @@ import {can} from '@/lib/organization-engine';
 import {useEffect,useRef,useState, type ReactNode} from 'react';
 import {useLocale} from 'next-intl';
 import {useSearchParams} from 'next/navigation';
-import {Link, usePathname} from '@/i18n/navigation';
+import {Link} from '@/i18n/navigation';
 import {Intro, Notice, Pill, Section} from '@/components/prototype/primitives';
+import {SubNav} from '@/components/workspace/sub-nav';
 import {
   crmAgentNames,
   availableMember,
@@ -56,36 +57,13 @@ export const stageAr: Record<LeadStage, string> = {
 };
 export function CrmNavigation() {const copyText=usePrototypeCopy();
   const t = useCrmCopy();
-  const path = usePathname();
-  return (
-    <nav
-      className="px-subnav crm-nav"
-      aria-label={copyText(t('CRM navigation', 'تنقل إدارة العملاء'))}
-    >
-      {[
-        ['/workspace/leads', 'Enquiries', 'الاستفسارات'],
-        ['/workspace/inbox', 'Inbox', 'المحادثات'],
-        ['/workspace/leads/assignment', 'Assignment', 'التوزيع'],
-        ['/workspace/leads/viewings', 'Viewings', 'المعاينات'],
-        ['/workspace/analytics', 'Performance', 'الأداء'],
-      ].map(([href, en, ar]) => (
-        <Link
-          key={href}
-          href={href}
-          className={
-            path === href ||
-            (href === '/workspace/leads' &&
-              /^\/workspace\/leads\/(LE-|unknown)/.test(path))
-              ? 'selected'
-              : undefined
-          }
-          aria-current={path === href ? 'page' : undefined}
-        >
-          {copyText(t(en, ar))}
-        </Link>
-      ))}
-    </nav>
-  );
+  return <SubNav className="crm-nav" label={copyText(t('CRM navigation', 'تنقل إدارة العملاء'))} links={[
+    ['/workspace/leads', 'Enquiries', 'الاستفسارات'],
+    ['/workspace/inbox', 'Inbox', 'المحادثات'],
+    ['/workspace/leads/assignment', 'Assignment', 'التوزيع'],
+    ['/workspace/leads/viewings', 'Viewings', 'المعاينات'],
+    ['/workspace/analytics', 'Performance', 'الأداء'],
+  ].map(([href, en, ar]) => ({href, label: copyText(t(en, ar))}))}/>;
 }
 export function CrmDisclosure() {const copyText=usePrototypeCopy();
   const t = useCrmCopy();
@@ -116,6 +94,15 @@ function Feedback({error, message}: {error?: string | null; message?: string}) {
       {copyText(message)}
     </p>
   ) : null;
+}
+/** What the enquiry is about: a property, a unit in a project, or a project as a whole. */
+function LeadSubject({lead, className}: {lead: CanonicalLead; className?: string}) {
+  const t = useCrmCopy();
+  return <>
+    {lead.project && <Link className={className} href={`/workspace/projects/${lead.project.id}`}>{t('Project', 'مشروع')}: <bdi>{t(lead.project.en, lead.project.ar)}</bdi></Link>}
+    {lead.project && lead.propertyId && !className && ' · '}
+    {lead.propertyId && <Link className={className} href={`/workspace/inventory/${lead.propertyId}`}><PropertyLabel id={lead.propertyId}/></Link>}
+  </>;
 }
 function PropertyLabel({id}: {id: string}) {const copyText=usePrototypeCopy();
   const {state} = useGeminiDemo();
@@ -343,7 +330,7 @@ export function LeadsPage({
 }) {const copyText=usePrototypeCopy();const ar=useLocale()==='ar';
   const {state, hydrated,crmCommand} = useGeminiDemo();
   const t = useCrmCopy();
-  const query=useSearchParams();
+  const query=useSearchParams(),project=query.get('project');
   const [search, setSearch] = useState('');
   const [source, setSource] = useState(query.get('source')??'All');
   const [property, setProperty] = useState(initialProperty ?? 'All');
@@ -361,13 +348,14 @@ export function LeadsPage({
     (l) =>
       (work==='all'||work==='mine'&&l.assignee===currentMember?.alias||work==='due'&&dueFollowUps(l).length>0||work==='closed'&&['Won','Lost'].includes(l.stage)||work==='unanswered'&&activeEnquiry(l)&&unansweredEnquiry(l)||work==='qualified'&&l.qualification==='Qualified'||work==='viewing'&&l.viewings.some(v=>['Requested','Confirmed'].includes(v.status)&&Date.parse(`${v.date}T${v.time}:00+03:00`)>=Date.now())) &&
       (source === 'All' || l.source === source) &&
+      (!project || l.project?.id === project) &&
       (property === 'All' || l.propertyId === property) &&
       (owner === 'All' ||
         (owner === 'Unassigned' ? !l.assignee : l.assignee === owner)) &&
       (stage === 'All' || l.stage === stage) &&
       (priority === 'All' || l.priority === priority) &&
       (qualification === 'All' || l.qualification === qualification) &&
-      `${l.identity.alias} ${l.id} ${l.propertyId} ${state.properties[l.propertyId]?.facts.titleEn} ${state.properties[l.propertyId]?.facts.titleAr} ${l.sourceEventId}`
+      `${l.identity.alias} ${l.id} ${l.propertyId} ${l.project?.en??''} ${l.project?.ar??''} ${state.properties[l.propertyId]?.facts.titleEn} ${state.properties[l.propertyId]?.facts.titleAr} ${l.sourceEventId}`
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   ).sort((a,b)=>lastLeadActivity(b).localeCompare(lastLeadActivity(a))||a.id.localeCompare(b.id));
@@ -573,9 +561,7 @@ export function LeadsPage({
                       <small>{unansweredEnquiry(l)?t('Latest message: inbound','آخر رسالة: واردة'):t('Local conversation','محادثة محلية')}</small>
                     </td>
                     <td data-label={t('Property','العقار')}>
-                      <Link href={`/workspace/inventory/${l.propertyId}`}>
-                        <PropertyLabel id={l.propertyId} />
-                      </Link>
+                      <LeadSubject lead={l}/>
                     </td>
                     <td data-label={t('Stage','المرحلة')}>
                       <Pill
@@ -638,7 +624,7 @@ export function LeadsPage({
                     <div className="crm-lead-tile" key={l.id}><Link href={`/workspace/leads/${l.id}`}>
                       <b>{copyText(l.identity.alias)}</b>
                       <span>{copyText(l.source)}</span>
-                      <small>{copyText(l.propertyId)}</small>
+                      <small>{l.propertyId?copyText(l.propertyId):t(l.project?.en??'',l.project?.ar??'')}</small>
                       <small>{copyText(l.assignee ?? t('Unassigned', 'غير موزع'))}</small>
                     </Link><label className="px-field"><span>{t('Change stage','تغيير المرحلة')} · {l.identity.alias}</span><NativeSelect value={l.stage} disabled={!can(state.organization,'lead.work')} onChange={e=>{const result=crmCommand({type:'stage',leadId:l.id,stage:e.target.value as LeadStage});setStageError(result.error?t('Stage could not be changed. Review the current record.','تعذر تغيير المرحلة. راجع السجل الحالي.'): '');}}>{leadStages.map(stage=><option key={stage} value={stage}>{t(stage,stageAr[stage])}</option>)}</NativeSelect></label></div>
                   ))}
@@ -709,7 +695,7 @@ function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=useProtot
       <Intro
         eyebrow={`CRM / ${l.id}`}
         title={l.identity.alias}
-        description={`${l.source} · ${l.propertyId} · ${t('Fictional identity', 'هوية خيالية')}`}
+        description={`${l.source} · ${l.propertyId||t(l.project?.en??'',l.project?.ar??'')} · ${t('Fictional identity', 'هوية خيالية')}`}
         action={
           <Link
             className="px-button px-button-dark"
@@ -760,9 +746,7 @@ function LeadDossier({lead: l}: {lead: CanonicalLead}) {const copyText=useProtot
             <div className="px-detail-pairs">
               <div>
                 <span>{copyText(t('Canonical property', 'العقار الأساسي'))}</span>
-                <Link href={`/workspace/inventory/${l.propertyId}`}>
-                  <PropertyLabel id={l.propertyId} />
-                </Link>
+                <LeadSubject lead={l}/>
               </div>
               <div>
                 <span>
@@ -1057,7 +1041,7 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
               <span>
                 <strong>{copyText(lead.identity.alias)}</strong>
                 <small>
-                  {copyText(lead.source)} · {t(state.properties[lead.propertyId]?.facts.titleEn||lead.propertyId,state.properties[lead.propertyId]?.facts.titleAr||lead.propertyId)}
+                  {copyText(lead.source)} · {t(state.properties[lead.propertyId]?.facts.titleEn||lead.propertyId||lead.project?.en||'',state.properties[lead.propertyId]?.facts.titleAr||lead.propertyId||lead.project?.ar||'')}
                 </small>
                 <small>{t(lead.stage,stageAr[lead.stage])} · {lead.assignee||t('Unassigned','غير معيّن')}</small><em>{lead.conversation.messages.at(-1)?.text}</em><small><time dateTime={lastLeadActivity(lead)}>{isFrappeMode?copyText(lastLeadActivity(lead)):`${lastLeadActivity(lead).slice(0,16).replace('T',' ')} UTC`}</time></small>
               </span>
@@ -1099,7 +1083,7 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
                   </div>
                 ))}
               </div>
-              <Link className="crm-conversation-property" href={`/workspace/inventory/${l.propertyId}`}>{t('View property','عرض العقار')} · <PropertyLabel id={l.propertyId}/></Link>
+              <LeadSubject lead={l} className="crm-conversation-property"/>
               <LeadAssistance key={l.id} leadId={l.id} onDraft={setDraft} draft={draft}/>
               <form
                 className="px-chat-compose"
@@ -1154,9 +1138,7 @@ export function InboxPage({initialLead}: {initialLead?: string}) {const copyText
                 {copyText(t('CONTEXT / HUMAN HANDOVER', 'السياق / التحويل البشري'))}
               </span>
               <h3>{copyText(t('Linked property', 'العقار المرتبط'))}</h3>
-              <Link href={`/workspace/inventory/${l.propertyId}`}>
-                <PropertyLabel id={l.propertyId} />
-              </Link>
+              <LeadSubject lead={l}/>
               <p>
                 {copyText(l.source)}{!isFrappeMode && <> · {copyText(l.sourceEventId)}</>}
               </p>

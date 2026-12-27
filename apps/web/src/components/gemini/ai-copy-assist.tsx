@@ -2,6 +2,7 @@
 /** Server AI copy proposal (Frappe mode). Uses only saved canonical facts; output is a proposal the
  * human must review and approve. Each request reserves one plan AI credit (refunded on failure). */
 import {useState} from 'react';
+import {aiSentence, refreshEntitlements} from '@/components/billing/plan-usage';
 import {useLocale} from 'next-intl';
 import {Sparkles} from 'lucide-react';
 import {frappeApi, type ListingCopyProposal} from '@/lib/frappe-repository';
@@ -18,8 +19,8 @@ export function AiCopyAssist({propertyId, revision, onProposal}: {propertyId: st
         try {
           const result = await frappeApi.generateListingCopy(propertyId, revision);
           onProposal(result.proposal);
-          const credits = result.credits.limit === null ? `${result.credits.used}` : `${result.credits.used}/${result.credits.limit}`;
-          setStatus(ar ? `مسودة من ${result.provider === 'template' ? 'قالب الحقائق' : result.model} · الأرصدة ${credits}. راجعها قبل الموافقة.` : `Draft from ${result.provider === 'template' ? 'fact template (no model configured)' : result.model} · credits ${credits}. Review before approving.`);
+          refreshEntitlements();
+          setStatus(ar ? `مسودة من ${result.provider === 'template' ? 'قالب الحقائق' : result.model}. ${aiSentence(result.credits, ar)} راجعها قبل الموافقة.` : `Draft from ${result.provider === 'template' ? 'fact template (no model configured)' : result.model}. ${aiSentence(result.credits, ar)} Review before approving.`);
         } catch (e) {
           setStatus(e instanceof Error ? e.message : String(e));
         } finally {setBusy(false);}

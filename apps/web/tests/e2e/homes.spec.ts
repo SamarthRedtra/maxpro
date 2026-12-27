@@ -1,7 +1,7 @@
 /** Finding a home on the public website (GEM-02/17, change 0031). The search rules run everywhere; the pages need a live Frappe site (MAXPRO_LIVE=1). */
 import {expect, test} from '@playwright/test';
 import type {PublicProperty} from '../../src/lib/frappe-repository';
-import {filterHomes, homeAdvertisers, homeAreas, homesHref, quickSearches, readHomeQuery} from '../../src/lib/homes';
+import {filterHomes, homeAdvertisers, homeAreas, homesHref, homePortals, portalCounts, quickSearches, readHomeQuery} from '../../src/lib/homes';
 import {placeName} from '../../src/lib/place-names';
 import {publicHomes} from '../../src/lib/server/frappe';
 
@@ -25,6 +25,16 @@ test('every filter narrows the homes, alone and together', () => {
   expect(ids({agency: 'B'})).toEqual(['3']);
   expect(ids({amenity: 'pool'})).toEqual(['1']);
   expect(ids({purpose: 'sale', type: 'Villa'})).toEqual([]);
+});
+
+test('a home names only the portals the server sent, and can be found by portal', () => {
+  const a = home('a', {portals: [{id: 'qatar-living', live: false}, {id: 'property-finder', live: true}, {id: 'something-else', live: true}]});
+  const b = home('b', {portals: [{id: 'qatar-living', live: true}]}), older = home('c');
+  expect(homePortals(a).map(({name, live}) => [name, live])).toEqual([['Property Finder', true], ['Qatar Living', false]]);
+  expect(homePortals(older)).toEqual([]);
+  expect(portalCounts([a, b, older]).map(({id, count}) => [id, count])).toEqual([['property-finder', 1], ['qatar-living', 2]]);
+  expect(filterHomes([a, b, older], readHomeQuery({portal: 'qatar-living'})).map(p => p.id)).toEqual(['a', 'b']);
+  expect(readHomeQuery({portal: 'constructor'}).portal).toBeUndefined();
 });
 
 test('a yearly rent is compared by the month, and a home without a price never passes a price limit', () => {

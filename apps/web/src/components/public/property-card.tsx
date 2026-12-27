@@ -7,6 +7,7 @@ import type {PublicProperty} from '@/lib/frappe-repository';
 import {homePath} from '@/lib/home-address';
 import {arabicCount, homeFacts, homePlaces, propertyPrice} from '@/lib/homes';
 import {placeName} from '@/lib/place-names';
+import {PortalBadges} from './portal-badges';
 import {SaveHome} from './save-home';
 
 /** The first letters of a company's name, where it has no logo. */
@@ -29,6 +30,7 @@ export function PropertyCard({p, ar}: {p: PublicProperty; ar: boolean}) {
       {facts.length > 0 && <p>{facts.map((text, i) => <span key={text}>{i > 0 && ' · '}<bdi>{text}</bdi></span>)}</p>}
       <p className="px-home-price"><bdi>{propertyPrice(p, ar)}</bdi></p>
       <p>{(ar && propertyTypeAr[p.property_type]) || p.property_type}</p>
+      <PortalBadges p={p} ar={ar}/>
     </div>
     <div className="px-home-contact">
       <span className="hx-mark" aria-hidden="true">{initials(advertiser)}</span><p><bdi>{advertiser}</bdi></p>

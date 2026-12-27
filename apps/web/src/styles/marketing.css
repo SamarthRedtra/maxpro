@@ -590,3 +590,13 @@
 .mk-live-plan .mk-button {inline-size:100%;}
 .mk-live-plan .mk-text-link {justify-content:center;margin-block-start:12px;}
 .mk-site .mk-contact-number {font-size:28px;color:var(--ink);margin-block:20px;}
+
+/* Monthly / yearly switch on the live pricing page; no JavaScript (meeting 17.12.26, point 20). */
+.mk-cycle {display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0;}
+.mk-cycle legend {font-weight:650;margin-block-end:8px;}
+.mk-cycle label {display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding:0 18px;border:1px solid var(--line-strong);border-radius:999px;cursor:pointer;}
+.mk-cycle label:has(input:checked) {border-color:var(--accent);background:var(--surface-soft);font-weight:650;}
+.mk-live-plans .mk-price-annual {display:none;}
+.mk-live-plans:has(.mk-cycle-annual:checked) .mk-price-annual {display:flex;}
+.mk-live-plans:has(.mk-cycle-annual:checked) .mk-price-monthly {display:none;}
+.mk-months-free {color:var(--accent)!important;font-weight:650!important;}

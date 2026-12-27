@@ -19,14 +19,14 @@ export const permissionMatrix:Record<OrganizationRole,readonly Permission[]>={
 };
 /** The agency's latest KYC submission (serializers.kyc_dto). Documents are private files of the organization. */
 export type KycDocument={url:string;name:string}|null;
-export type KycSubmission={status:'pending-review'|'approved'|'rejected'|'changes-requested'|'verification-pending';note:string;submittedAt:string|null;reviewedAt:string|null;crNumber:string;computerCardNumber:string;tradeLicenseNumber:string;idNumber?:string;documents:{cr:KycDocument;computerCard:KycDocument;tradeLicense:KycDocument;id?:KycDocument;ownership?:KycDocument}};
+export type KycSubmission={status:'pending-review'|'approved'|'rejected'|'changes-requested'|'verification-pending';note:string;submittedAt:string|null;reviewedAt:string|null;crNumber:string;computerCardNumber:string;tradeLicenseNumber:string;idNumber?:string;signatoryName?:string;documents:{cr:KycDocument;computerCard:KycDocument;tradeLicense:KycDocument;id?:KycDocument;ownership?:KycDocument}};
 export type OrganizationProfile={id:string;revision:number;name:string;nameAr:string;type:OrganizationType;country:'QA'|'AE'|'SA';businessName:string;license:string;brand:string;domain:string;domainPreview:boolean;plan:PlanId;status:'onboarding'|'active-demo'|'suspended-demo';verification:'verification-pending'|'submitted-demo'|'verified'|'rejected';kyc?:KycSubmission|null;/** Sent to AqarPro staff, who do not load every company's members. */seats?:number;settings:{approvalRequired:boolean;locale:'en'|'ar';leadNotifications:boolean;/** Shown on the company's public listings; live site only. */publicWhatsapp?:string}};
 export type Membership={id:string;organizationId:string;alias:string;role:Exclude<OrganizationRole,'super-admin'>;status:'invited-demo'|'active-demo'|'suspended-demo';available:boolean;revision:number};
 export const reviewStatuses=['pending-review','approved-demo','changes-requested','rejected','verification-pending'] as const;
 export type ReviewStatus=typeof reviewStatuses[number];
 export type ModerationReview={propertyId:string;propertyRevision:number;status:ReviewStatus;note:string;actor:string;at:string};
 export type AuditEvent={id:string;organizationId:string;actor:string;role:OrganizationRole;action:string;target:string;revision:number|null;at:string;outcome:'applied-demo'|'denied-demo';note:string;details?:{alias?:string;source?:string;assignee?:string}};
-export type PlanTerms=Pick<PlanDefinition,'monthlyQar'|'listingLimit'|'connectorLimit'|'aiCredits'|'seats'|'priceFrom'|'onWebsite'>;
+export type PlanTerms=Pick<PlanDefinition,'monthlyQar'|'annualQar'|'listingLimit'|'connectorLimit'|'aiCredits'|'seats'|'priceFrom'|'onWebsite'>;
 export type OrganizationRepository={version:1;activeOrganizationId?:string;organizations:OrganizationProfile[];members:Membership[];actor:OrganizationRole;reviews:ModerationReview[];audit:AuditEvent[];planOverrides:Partial<Record<PlanId,PlanTerms>>;operational:{maintenance:boolean;reviewNoteRequired:boolean}};
 export type OrganizationHost={organization:OrganizationRepository;plan:PlanId;properties:Record<string,CanonicalProperty>;preparedConnectors:ConnectorId[];jobs:DemoJob[];campaigns:Campaign[];workspaces?:Record<string,{jobs:DemoJob[];preparedConnectors:ConnectorId[];campaigns:Campaign[]}>};
 const now=()=>new Date().toISOString();
@@ -56,7 +56,8 @@ export function allPlans(s:{organization:OrganizationRepository}):PlanDefinition
 /** The plans made for this company's kind of account, and the one it has. */
 export function companyPlans(s:{plan:PlanId;organization:OrganizationRepository}):PlanDefinition[]{
  if(!isFrappeMode)return allPlans(s);
- const type=workspaceOrganization(s.organization)?.type,audience=type==='landlord'?'Owner':type==='broker'?'Freelancer':'Agency';
+ // Owners and freelancers share the freelancer plans (Blueprint v1); developers have Developer Custom.
+ const type=workspaceOrganization(s.organization)?.type,audience=type==='landlord'||type==='broker'?'Freelancer':type==='developer'?'Developer':'Agency';
  return allPlans(s).filter(p=>p.id===s.plan||p.audience===audience);
 }
 export const includesMeta=(s:{plan:PlanId;organization?:OrganizationRepository})=>effectivePlan(s).meta??s.plan!=='starter';
@@ -75,7 +76,7 @@ export type OrganizationCommand=
  |{type:'profile';id:string;revision:number;name:string;nameAr:string;organizationType:OrganizationProfile['type'];country:OrganizationProfile['country'];businessName:string;license:string}
  |{type:'invite';organizationId:string;alias:string;role:Membership['role']}
  |{type:'member';id:string;revision:number;role:Membership['role'];status:Membership['status'];available:boolean}
- |{type:'plan';organizationId:string;plan:PlanId}
+ |{type:'plan';organizationId:string;plan:PlanId;/** Live only: Monthly or Annual. */billingCycle?:'Monthly'|'Annual'}
  |{type:'configure-plan';plan:PlanId;terms:PlanTerms}
  |{type:'branding';id:string;revision:number;brand:string;domain:string;preview:boolean}
  |{type:'settings';id:string;revision:number;settings:OrganizationProfile['settings']}

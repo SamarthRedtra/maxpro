@@ -14,6 +14,7 @@ import {placeName} from '@/lib/place-names';
 import {EnquiryForm} from './enquiry-form';
 import {ListingPhotos} from './listing-photos';
 import {initials, PropertyCard} from './property-card';
+import {PortalBadges} from './portal-badges';
 import {ReportListing} from './report-listing';
 import {SaveHome} from './save-home';
 import {ShareListing} from './share-listing';
@@ -46,7 +47,8 @@ export async function ListingPage({p, similar}: {p: PublicProperty; similar: Pub
     </ol></nav>
     <header className="hd-head">
       <div><h1><bdi>{title}</bdi></h1>{place && <p><MapPin size={18} aria-hidden="true"/><bdi>{place}</bdi></p>}
-        {advertiser && <p className="hd-by">{verified}<span><bdi>{advertiser}</bdi>{verified && ` · ${t('Papers checked', 'أوراقه موثّقة')}`}</span></p>}</div>
+        {advertiser && <p className="hd-by">{verified}<span><bdi>{advertiser}</bdi>{verified && ` · ${t('Papers checked', 'أوراقه موثّقة')}`}</span></p>}
+        <PortalBadges p={p} ar={ar}/></div>
       <div className="hd-offer"><p className="hd-price"><bdi>{propertyPrice(p, ar)}</bdi></p>
         <div><a href="#enquire" className="mk-button mk-primary">{t('Contact advertiser', 'تواصل مع المعلن')}</a>{chat(t('WhatsApp', 'واتساب'))}</div></div>
       <div className="hd-actions"><SaveHome label id={p.id} title={title}/><ShareListing title={title} address={address}/></div>

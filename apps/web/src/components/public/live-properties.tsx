@@ -2,7 +2,7 @@
 import {getLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {MarketingLayout} from '@/components/marketing/marketing-layout';
-import {amenityNames, filterHomes, homesHref, homeTypes, type HomeQuery} from '@/lib/homes';
+import {amenityNames, filterHomes, homesHref, homeTypes, portalNames, type HomeQuery} from '@/lib/homes';
 import type {MarketingLocale} from '@/lib/marketing-content';
 import {placeName} from '@/lib/place-names';
 import type {publicHomes} from '@/lib/server/frappe';
@@ -18,7 +18,7 @@ export async function LivePropertyList({loaded, query}: {loaded: Awaited<ReturnT
   const title = query.purpose === 'rent' ? t('Homes to rent', 'عقارات للإيجار') : query.purpose === 'sale' ? t('Homes for sale', 'عقارات للبيع') : t('Homes in Qatar', 'عقارات في قطر');
   // Chosen on the home page and not part of the search bar, so they are shown and can be removed here.
   const chosen = ([['area', query.area && placeName(query.area, ar)], ['agency', query.agency && (all.find(p => p.organizationId === query.agency)?.advertiser?.name ?? t('One agency', 'وكالة واحدة'))],
-    ['amenity', query.amenity && (amenityNames.get(query.amenity)?.[ar ? 1 : 0] ?? query.amenity)], ['furnished', query.furnished && t('Furnished', 'مفروش')]] as const).filter(([, label]) => label);
+    ['amenity', query.amenity && (amenityNames.get(query.amenity)?.[ar ? 1 : 0] ?? query.amenity)], ['furnished', query.furnished && t('Furnished', 'مفروش')], ['portal', query.portal && portalNames[query.portal]]] as const).filter(([, label]) => label);
   return <MarketingLayout><div className="hx-results container">
     <h1>{title}</h1>
     <p>{t('Published by agencies and owners on AqarPro.', 'تنشرها وكالات وملاك على عقار برو.')}</p>
