@@ -45,7 +45,9 @@ export const connectorCatalog: ConnectorDefinition[] = baseConnectors.map(c=>{
 export type PlanId='starter'|'pro'|'agency'|'agency-starter'|'agency-professional'|'enterprise'|'freelancer-starter'|'freelancer-premium';
 export interface PlanDefinition {id:PlanId;label:string;monthlyQar:number|null;listingLimit:number|null;connectorLimit:number|null;aiCredits:number|null;seats:number|null;audience:string;
  /** Sent by the server only (utils/quotas.plan_dto): the real price list lives there, and staff can change it. */
- priceFrom?:boolean;onWebsite?:boolean;selfService?:boolean;meta?:boolean;}
+ priceFrom?:boolean;onWebsite?:boolean;selfService?:boolean;meta?:boolean;
+ /** A year paid at once (live only; Blueprint v1: ten months). null when the plan has no yearly price. */
+ annualQar?:number|null;}
 /** The browser demo's three example plans. */
 export const geminiPlans:PlanDefinition[]=[
   {id:'starter',label:'Starter',monthlyQar:179,listingLimit:3,connectorLimit:1,aiCredits:5,seats:1,audience:'Private landlord'},

@@ -104,6 +104,11 @@
 @media (prefers-reduced-motion:no-preference) {.hx-areas img {transition:transform 500ms ease;}.hx-areas a:hover img {transform:scale(1.03);}}
 
 /* Areas and advertisers without a tile of their own. */
+.hx-portals {display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-block-end:20px;}
+.hx-portals>span {margin-inline-end:4px;color:var(--muted);}
+.hx-portals>a {display:inline-flex;align-items:center;gap:8px;min-block-size:44px;padding-inline:16px;border:1px solid var(--control-border);border-radius:22px;background:var(--surface);font-size:14px;font-weight:600;}
+.hx-portals>a:hover {border-color:var(--primary);color:var(--primary);}
+.hx-portals b {color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;}
 .hx-more {display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin-block-start:20px;font-size:var(--type-lead);}
 .hx-more span {color:var(--muted);}
 .hx-more a {display:inline-flex;align-items:center;min-block-size:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px;}

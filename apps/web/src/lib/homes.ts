@@ -9,9 +9,10 @@ import {placeName} from './place-names';
 export const homePlaces = (p: PublicProperty): string[] => [...new Set([p.district, p.city].filter(Boolean))];
 
 /** Where the home is on a map, when the advertiser gave a usable point. */
-export function homePoint(p: PublicProperty): [number, number] | null {
+export const homePoint = (p: PublicProperty) => mapPoint(p.latitude, p.longitude);
+export function mapPoint(north?: string | null, east?: string | null): [number, number] | null {
   // An empty position is stored as 0, 0; every listing is in or near Qatar.
-  const latitude = Number(p.latitude || NaN), longitude = Number(p.longitude || NaN);
+  const latitude = Number(north || NaN), longitude = Number(east || NaN);
   return latitude > 24 && latitude < 27 && longitude > 50 && longitude < 52.5 ? [latitude, longitude] : null;
 }
 
@@ -39,10 +40,16 @@ const furnishings: ReadonlyMap<string, string> = new Map([['Furnished', 'مفر�
 /** Empty when the advertiser did not say, so the page never guesses. */
 export const furnishingName = (p: PublicProperty, ar: boolean): string => {const arabic = furnishings.get(p.furnishing ?? ''); return arabic ? (ar ? arabic : p.furnishing!) : '';};
 
-export const homeSorts = ['price-low', 'price-high'] as const;
+/** The property portals, by the names people know them by in both languages. */
+export const portalNames = {'property-finder': 'Property Finder', 'qatar-living': 'Qatar Living', 'bayut-dubizzle': 'Bayut / Dubizzle'} as const;
+export type PortalId = keyof typeof portalNames;
+const portalIds = Object.keys(portalNames) as PortalId[];
+export const homePortals = (p: PublicProperty) => portalIds.flatMap(id => {const found = p.portals?.find(portal => portal.id === id); return found ? [{id, name: portalNames[id], live: found.live}] : [];});
+
+export const homeSorts = ['newest', 'price-low', 'price-high'] as const;
 export type HomeQuery = {
   purpose?: 'rent' | 'sale'; q?: string; type?: string; beds?: number; max?: number; sort?: typeof homeSorts[number];
-  area?: string; agency?: string; amenity?: string; furnished?: boolean;
+  area?: string; agency?: string; amenity?: string; furnished?: boolean; portal?: PortalId;
 };
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -55,6 +62,7 @@ export function readHomeQuery(params: SearchParams): HomeQuery {
     purpose: purpose === 'rent' || purpose === 'sale' ? purpose : undefined, sort: homeSorts.find(value => value === sort),
     q: text('q'), type: text('type'), beds: number('beds'), max: number('max'),
     area: text('area'), agency: text('agency'), amenity: text('amenity'), furnished: text('furnished') === '1' || undefined,
+    portal: portalIds.find(id => id === text('portal')),
   };
 }
 
@@ -94,9 +102,11 @@ export function filterHomes(homes: PublicProperty[], query: HomeQuery): PublicPr
       && (!query.max || (!!price && price <= query.max))
       && (!query.furnished || p.furnishing === 'Furnished')
       && (!query.amenity || !!p.amenities?.some(name => name.toLowerCase().includes(query.amenity!.toLowerCase())))
+      && (!query.portal || homePortals(p).some(portal => portal.id === query.portal))
       && (!query.q || matchesText(p, query.q));
   });
   if (!query.sort) return found;
+  if (query.sort === 'newest') return newestFirst(found);
   // A home without a price goes last in both directions.
   const way = query.sort === 'price-low' ? 1 : -1;
   return found.sort((a, b) => {const x = comparablePrice(a), y = comparablePrice(b); return !x || !y ? Number(!x) - Number(!y) : (x - y) * way;});
@@ -117,6 +127,10 @@ export const homeAreas = (homes: PublicProperty[]) => groupBy(homes, p => p.dist
 export const homeAdvertisers = (homes: PublicProperty[]) => groupBy(homes, p => p.organizationId).map(([id, list]) => ({
   id, name: list[0].advertiser?.name || id, count: list.length, areas: [...new Set(list.map(p => p.district).filter(Boolean))],
 }));
+
+/** The portals that have at least one of these homes. */
+export const portalCounts = (homes: PublicProperty[]) => portalIds
+  .map(id => ({id, name: portalNames[id], count: filterHomes(homes, {portal: id}).length})).filter(portal => portal.count);
 
 /** Amenities as both languages name them. One that is not here keeps the advertiser's words. */
 export const amenityNames: ReadonlyMap<string, Bilingual> = new Map([
@@ -150,3 +164,9 @@ const ideas: {query: HomeQuery; title: Bilingual; body: Bilingual}[] = [
 /** Up to six shortcuts. One that would find nothing is left out. */
 export const quickSearches = (homes: PublicProperty[]) =>
   ideas.map(idea => ({...idea, count: filterHomes(homes, idea.query).length})).filter(idea => idea.count).slice(0, 6);
+
+/** The homes first listed most recently come first; a home without the date goes last (meeting 17.12.26, point 1). */
+export function newestFirst(homes: PublicProperty[]): PublicProperty[] {
+  const at = (p: PublicProperty) => (p.listed_at ? Date.parse(p.listed_at) || 0 : 0);
+  return [...homes].sort((a, b) => at(b) - at(a));
+}

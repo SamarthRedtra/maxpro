@@ -10,7 +10,7 @@ export function HomeSearch({locale, types, query = {purpose: 'rent'}}: {locale: 
   const t = (en: string, ar: string) => pick(locale, [en, ar]), money = (n: number) => n.toLocaleString('en-US');
   const filters = [query.type, query.beds, query.max, query.sort].filter(Boolean).length;
   // Not fields of their own, but a new search keeps them.
-  const kept = {area: query.area, agency: query.agency, amenity: query.amenity, furnished: query.furnished && '1'};
+  const kept = {area: query.area, agency: query.agency, amenity: query.amenity, furnished: query.furnished && '1', portal: query.portal};
   return <Form key={JSON.stringify(query)} action={getPathname({href: '/properties', locale})} className="hx-search" role="search" aria-label={t('Search homes', 'البحث عن عقار')}>
     <fieldset className="hx-tabs"><legend>{t('Rent or buy', 'إيجار أو شراء')}</legend>
       {([['rent', t('Rent', 'إيجار')], ['sale', t('Buy', 'شراء')], ['', t('All homes', 'كل العقارات')]] as const).map(([value, label]) =>
@@ -26,7 +26,7 @@ export function HomeSearch({locale, types, query = {purpose: 'rent'}}: {locale: 
           <label>{t('Bedrooms', 'غرف النوم')}<select className="ui-native-select" name="beds" defaultValue={query.beds ?? ''}><option value="">{t('Any number', 'أي عدد')}</option>
             {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{t(`${n} or more`, `${n} أو أكثر`)}</option>)}</select></label>
           <label>{t('Highest price (QAR)', 'أعلى سعر (ر.ق)')}<input className="ui-input" name="max" inputMode="numeric" defaultValue={query.max && money(query.max)} placeholder={t('Any price', 'أي سعر')}/></label>
-          <label>{t('Order', 'الترتيب')}<select className="ui-native-select" name="sort" defaultValue={query.sort ?? ''}><option value="">{t('Usual order', 'الترتيب المعتاد')}</option>
+          <label>{t('Order', 'الترتيب')}<select className="ui-native-select" name="sort" defaultValue={query.sort ?? ''}><option value="">{t('Usual order', 'الترتيب المعتاد')}</option><option value="newest">{t('Newest first', 'الأحدث أولًا')}</option>
             <option value="price-low">{t('Lowest price first', 'الأقل سعرًا أولًا')}</option><option value="price-high">{t('Highest price first', 'الأعلى سعرًا أولًا')}</option></select></label>
         </div>
       </details>

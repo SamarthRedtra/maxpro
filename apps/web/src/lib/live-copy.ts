@@ -4,20 +4,21 @@ import {isFrappeMode} from './data-mode';
  *  what really happens. Key: the demo's English text. Value: English and Arabic. An empty text hides the line. */
 const live: Readonly<Record<string, readonly [string, string]>> = process.env.NEXT_PUBLIC_MAXPRO_DATA_MODE !== 'frappe' ? {} : {
   // Plans (names and prices come from the server)
-  'Starter': ['Starter', 'المبتدئ'],
-  'Agency Starter': ['Agency Starter', 'وكالة: المبتدئ'],
-  'Agency Professional': ['Agency Professional', 'وكالة: المحترف'],
-  'Agency Business': ['Agency Business', 'وكالة: الأعمال'],
-  'Enterprise': ['Enterprise', 'المؤسسات'],
-  'Freelancer Starter': ['Freelancer Starter', 'وسيط مستقل: المبتدئ'],
-  'Freelancer Pro': ['Freelancer Pro', 'وسيط مستقل: المحترف'],
-  'Freelancer Premium': ['Freelancer Premium', 'وسيط مستقل: المميز'],
+  // Product and Commercial Blueprint v1 (meeting 17.12.26)
+  'Freelancer Free': ['Freelancer Free', 'مستقل: مجانية'],
+  'Freelancer Advance': ['Freelancer Advance', 'مستقل: المتقدمة'],
+  'Freelancer Premium': ['Freelancer Premium', 'مستقل: المميزة'],
+  'Agency Advance': ['Agency Advance', 'وكالة: المتقدمة'],
+  'Agency Premium': ['Agency Premium', 'وكالة: المميزة'],
+  'Agency Custom': ['Agency Custom', 'وكالة: مخصصة'],
+  'Developer Custom': ['Developer Custom', 'مطوّر: مخصصة'],
   'Monthly example': ['Per month', 'شهريًا'],
   'Agency enquiry preview': ['Ask us', 'اسألنا'],
   'Owner': ['For property owners', 'للملاك'],
-  'Freelancer': ['For independent brokers', 'للوسطاء المستقلين'],
+  'Freelancer': ['For owners and freelancers', 'للملاك والمستقلين'],
+  'Developer': ['For developers', 'للمطورين'],
   'Illustrative plans and transparent limits': ['Plans and prices', 'الباقات والأسعار'],
-  'Compare Starter QAR 179, Pro QAR 725 and Agency QAR 1,800+ monthly examples. All prices, quotas and commercial terms await approval.': ['Plans for property owners and agencies in Qatar, with what each one includes.', 'باقات للملاك والوكالات في قطر وما تشمله كل منها.'],
+  'Compare Starter QAR 179, Pro QAR 725 and Agency QAR 1,800+ monthly examples. All prices, quotas and commercial terms await approval.': ['Plans for owners, freelancers, agencies and developers in Qatar, with what each one includes. Pay monthly, or a year at once for ten months.', 'باقات للملاك والوسطاء والوكالات والمطورين في قطر وما تشمله كل منها. ادفع شهريًا، أو سنة كاملة بسعر عشرة أشهر.'],
 
   // Page titles and descriptions, as browsers and search engines show them
   'Draft terms of use': ['Terms of use', 'شروط الاستخدام'],

@@ -14,7 +14,8 @@ const VisitorAssistant=dynamic(()=>import('@/components/assistant/ai-chat').then
 export function PublicAssistant(){
  const path=usePathname();
  // Unmount public memory at the workspace boundary. No DemoProvider is imported.
- return /\/(?:en|ar)\/workspace(?:\/|$)/.test(path)?null:isFrappeMode?<VisitorAssistant/>:<PublicSession/>;
+ // The live account page brings its own assistant, which knows the member's company (account-assistant.tsx).
+ return /\/(?:en|ar)\/workspace(?:\/|$)/.test(path)||(isFrappeMode&&/\/(?:en|ar)\/account\/?$/.test(path))?null:isFrappeMode?<VisitorAssistant/>:<PublicSession/>;
 }
 function PublicSession(){
  const ar=useLocale()==='ar',locale=ar?'ar':'en',t=(en:string,arabic:string)=>modeText(en,arabic,ar);

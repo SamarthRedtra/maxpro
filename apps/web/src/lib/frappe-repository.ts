@@ -6,6 +6,7 @@ import type {CrmCommand} from './lead-crm';
 import type {CanonicalDraft, ConnectorId, PlanId} from './gemini-product';
 import type {OrganizationCommand, OrganizationProfile, PlanTerms} from './organization-engine';
 import type {CommandEnvelope, DataError, DataResult, MaxProRepository, PropertyChanges, PropertyCommand, PublishingCommand} from './prototype-repository';
+import type {Project, ProjectFacts, ProjectRow, UnitFacts, UnitStatus} from './projects';
 import {propertyReference} from './property-storage';
 import {FRAPPE_BASE, FrappeError, newIdempotencyKey, rpc, uploadToMethod} from './frappe/client';
 
@@ -41,13 +42,16 @@ export type SessionInfo = {
   csrfToken: string | null;
 };
 export type FeedInfo = {destination: ConnectorId; formats: string[]; urls: Record<string, string> | null; tokenHint: string; rotatedAt: string | null; lastFetchAt: string | null; fetchCount: number; items: number; recentFetches: {at: string; format: string; status: number; items: number; userAgent: string}[]};
-export type Entitlements = {plan: PlanId; terms: PlanTerms; usage: {listings: number; portals: number; seats: number; credits: number; campaigns: number}; subscription: {status: string | null; periodStart: string | null; periodEnd: string | null; gateway: string | null}; invoices: unknown[]};
-export type ListingCopyProposal = {propertyId: string; propertyRevision: number; provider: string; model: string; proposal: {titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string}; references: string[]; credits: {used: number; limit: number | null}};
+/** The company's shared AI credit pool for this week (renews on Sunday); members only for owners. */
+export type AiUsage = {used: number; limit: number | null; left: number | null; warning: 0 | 75 | 90 | 100; weekStart: string; renewsOn: string; members?: {name: string; credits: number}[]};
+export type BillingCycle = 'Monthly' | 'Annual';
+export type Entitlements = {plan: PlanId; planName: string; terms: PlanTerms; usage: {listings: number; portals: number; seats: number; credits: number; campaigns: number}; ai: AiUsage; assistant: {used: number; limit: number | null}; subscription: {status: string | null; periodStart: string | null; periodEnd: string | null; gateway: string | null; billingCycle: BillingCycle}; invoices: unknown[]};
+export type ListingCopyProposal = {propertyId: string; propertyRevision: number; provider: string; model: string; proposal: {titleEn: string; titleAr: string; descriptionEn: string; descriptionAr: string}; references: string[]; credits: AiUsage};
 export type InviteInfo = {organizationName: string; email: string; role: string; fullName: string; userExists: boolean; signedInAs: string | null};
-export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; furnishing?: string | null; amenities?: string[] | null; latitude?: string | null; longitude?: string | null; permit?: string | null; floor_plans?: string[] | null; advertiser: {name: string; license?: string; verified?: boolean; whatsapp?: string | null}};
+export type PublicProperty = {id: string; organizationId: string; reference: string; title_en: string; title_ar: string; description_en: string; description_ar: string; purpose: string; property_type: string; price_qar: number | null; rental_frequency: string | null; area_sqm: number | null; bedrooms: number; bathrooms: number; city: string; district: string; images: string[]; furnishing?: string | null; amenities?: string[] | null; latitude?: string | null; longitude?: string | null; permit?: string | null; floor_plans?: string[] | null; /** When the home first went out on AqarPro (ISO). */ listed_at?: string | null; /** Portals that have the home; `live` when the portal confirmed it. An older server does not send this. */ portals?: {id: string; live: boolean}[] | null; advertiser: {name: string; license?: string; verified?: boolean; whatsapp?: string | null}};
 export type ReportReason = 'details' | 'unavailable' | 'photos' | 'fraud' | 'other';
 
-export type AccountType = 'seeker' | 'landlord' | 'agency' | 'developer' | 'property-manager';
+export type AccountType = 'seeker' | 'landlord' | 'agency' | 'broker' | 'developer' | 'property-manager';
 export type AuthOptions = {mobile: boolean; providers: ('google' | 'apple')[]; whatsapp: string | null; support: string | null; testCode: string | null};
 export type CodeSent = {channel: 'email' | 'mobile'; identifier: string; masked: string; expiresIn: number; resendIn: number};
 export type TwoFactorSetup = {secret: string; uri: string; qr: string};
@@ -59,12 +63,12 @@ export type AuthStep =
 export type SavedItem = {id: string; kind: 'favourite' | 'search'; reference: string; title: string; details: unknown; alert: boolean};
 export type Account = {
   fullName: string; locale: 'en' | 'ar'; email: string | null; emailVerified: boolean; mobile: string | null; hasPassword: boolean; canSetPassword: boolean; twoFactor: boolean;
-  providers: ('google' | 'apple')[]; choices: {marketing: boolean; whatsapp_contact: boolean}; advertiser: boolean;
+  providers: ('google' | 'apple')[]; choices: {marketing: boolean; whatsapp_contact: boolean}; advertiser: boolean; organization: string | null; canBecomeDeveloper?: boolean;
   enquiries: {id: string; at: string; agency: string; propertyId: string | null; title: string | null; source: string | null}[]; saved: SavedItem[];
 };
 
 export type KycKind = 'cr' | 'computer_card' | 'trade_license' | 'id' | 'ownership';
-export type KycSubmissionArgs = {organization: string; revision: number; business_name?: string; name_ar?: string; cr_number?: string; computer_card_number?: string; trade_license_number?: string; id_number?: string; cr_document?: string; computer_card_document?: string; trade_license_document?: string; id_document?: string; ownership_document?: string; notes?: string};
+export type KycSubmissionArgs = {organization: string; revision: number; business_name?: string; name_ar?: string; cr_number?: string; computer_card_number?: string; trade_license_number?: string; id_number?: string; signatory_name?: string; cr_document?: string; computer_card_document?: string; trade_license_document?: string; id_document?: string; ownership_document?: string; notes?: string};
 
 export type AssistantPage = {property?: string; enquiry?: string; home?: string};
 export type ListingTexts = {titleEn?: string; titleAr?: string; descriptionEn?: string; descriptionAr?: string};
@@ -98,7 +102,7 @@ export const frappeApi = {
   authResume: (ticket: string) => post<AuthStep>('auth.resume', {ticket}),
   authComplete: (args: {ticket: string; full_name: string; account_type: AccountType; organization_name?: string; consents: Record<string, boolean>; locale: string; source_page: string}) => post<AuthStep>('auth.complete', args),
   becomeAdvertiser: (args: {account_type: AccountType; organization_name?: string; source_page: string}) => post<{organizationId: string; home: string}>('auth.become_advertiser', args),
-  socialUrl: (provider: string, next: string, locale: string) => `${FRAPPE_BASE}/api/method/${M}.social.begin?${new URLSearchParams({provider, next, locale})}`,
+  socialUrl: (provider: string, next: string, locale: string, joiningAs = '') => `${FRAPPE_BASE}/api/method/${M}.social.begin?${new URLSearchParams({provider, next, locale, joining_as: joiningAs})}`,
 
   account: () => get<Account>('account.get_account'),
   updateAccount: (full_name: string, locale: string) => post<{ok: boolean}>('account.update_account', {full_name, locale}),
@@ -120,6 +124,7 @@ export const frappeApi = {
   dismissOnboardingChecklist: () => post<{ok: boolean}>('onboarding.dismiss_checklist'),
   provisionConnectors: (organization: string) => post<{created: string[]}>('connectors.provision_connectors', {organization}),
   testConnector: (organization: string, connector_id: string) => post('connectors.test_connector_for_org', {organization, connector_id}),
+  becomeDeveloper: (organization: string, revision: number) => post<{id: string}>('organizations.become_developer', {organization, revision}),
   createOrganization: (args: {name: string; organization_type: string; country: string; name_ar?: string}) => post<{id: string}>('organizations.create_organization', args),
   getInvite: (token: string) => get<InviteInfo>('organizations.get_invite', {token}),
   acceptInvite: (args: {token: string; full_name: string; password: string; consents?: Record<string, boolean>; locale: string}) => post<{ok: boolean; organizationId: string}>('organizations.accept_invite', args),
@@ -139,6 +144,21 @@ export const frappeApi = {
   acceptTexts: (name: string, expected_revision: number, texts: ListingTexts) => post<{id: string}>('property.revise', {name, expected_revision, changes: {facts: texts}, action: 'AqarPro AI text accepted'}),
   generateListingCopy: (property_name: string, expected_revision: number, tone = 'professional') => post<ListingCopyProposal>('ai.generate_listing_copy', {property_name, expected_revision, tone}),
 
+  projects: (organization: string) => get<ProjectRow[]>('project.list_projects', {organization}),
+  project: (name: string) => get<Project>('project.get_project', {name}),
+  createProject: (organization: string, facts: Partial<ProjectFacts>) => post<Project>('project.create', {organization, facts}),
+  updateProject: (name: string, expected_revision: number, facts: Partial<ProjectFacts>) => post<Project>('project.update', {name, expected_revision, facts}),
+  publishProject: (name: string, expected_revision: number) => post<Project>('project.publish', {name, expected_revision}),
+  unpublishProject: (name: string) => post<Project>('project.unpublish', {name}),
+  uploadProjectFile: (name: string, kind: 'photo' | 'brochure', file: File) => uploadToMethod<Project>(`${M}.project.upload_file`, file, {name, kind}),
+  arrangeProjectPhotos: (name: string, expected_revision: number, photos: string[]) => post<Project>('project.arrange_photos', {name, expected_revision, photos}),
+  removeProjectBrochure: (name: string, expected_revision: number) => post<Project>('project.remove_brochure', {name, expected_revision}),
+  // Numbers go as typed: the server reads "1,950,000" and Arabic digits.
+  saveUnit: (name: string, unit: Record<keyof UnitFacts, string>, unit_id?: string) => post<Project>('project.save_unit', {name, unit, unit_id}),
+  setUnitStatus: (unit: string, status: UnitStatus) => post<Project>('project.set_unit_status', {unit, status}),
+  removeUnit: (unit: string) => post<Project>('project.remove_unit', {unit}),
+  importUnits: (name: string, file: File) => uploadToMethod<{added: number; updated: number; project: Project}>(`${M}.project.import_units`, file, {name}),
+
   getPreflight: (name: string, destinations?: ConnectorId[]) =>
     get<Record<string, string[]>>('publishing.get_preflight', destinations?.length ? {name, destinations} : {name}),
   approveAndQueue: (name: string, expected_revision: number, destinations: ConnectorId[], approved: boolean) => post('publishing.approve_and_queue', {name, expected_revision, destinations, approved}),
@@ -154,7 +174,7 @@ export const frappeApi = {
   campaign: (organization: string, command: CampaignCommand & {clientId?: string}) => post<{id: string; leadId?: string}>('campaigns.command', {organization, command}),
 
   entitlements: (organization: string) => get<Entitlements>('billing.get_entitlements', {organization}),
-  applyPlan: (organization: string, plan: PlanId) => post('billing.apply_plan_change', {organization, plan}),
+  applyPlan: (organization: string, plan: PlanId, billing_cycle: BillingCycle = 'Monthly') => post('billing.apply_plan_change', {organization, plan, billing_cycle}),
 
   publicProperties: (organization?: string) => get<PublicProperty[]>('public.list_properties', organization ? {organization} : {}),
   publicProperty: (name: string) => get<PublicProperty>('public.get_property', {name}),
@@ -180,7 +200,7 @@ export async function organizationCommandToServer(c: OrganizationCommand, orgs: 
       const m = members.find(x => x.id === c.id);
       return post('organizations.change_member', {member_id: c.id, revision: m?.revision ?? c.revision, role: c.role, status: c.status, available: c.available});
     }
-    case 'plan': return post('billing.apply_plan_change', {organization: c.organizationId, plan: c.plan});
+    case 'plan': return post('billing.apply_plan_change', {organization: c.organizationId, plan: c.plan, billing_cycle: c.billingCycle ?? 'Monthly'});
     case 'configure-plan': return post('admin.configure_plan', {plan: c.plan, terms: c.terms, reason: 'Updated in MaxPro admin console'});
     case 'organization-status': return post('admin.set_organization_status', {organization: c.id, revision: org(c.id)?.revision ?? c.revision, status: c.status, reason: 'Updated in MaxPro admin console'});
     case 'review': return post('admin.review_property', {property_name: c.propertyId, revision: c.revision, status: c.status, note: c.note});

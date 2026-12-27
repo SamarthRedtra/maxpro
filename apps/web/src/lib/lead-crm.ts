@@ -60,7 +60,9 @@ export type FollowUp = {id:string;date:string;time:string;reason:string;assignee
 export type CanonicalLead = {
   id: string;
   organizationId: string;
+  /** Empty for an enquiry about a developer's project as a whole. */
   propertyId: string;
+  project?: {id: string; en: string; ar: string} | null;
   source: LeadSource;
   sourceEventId: string;
   sourceAt: string;
@@ -552,7 +554,8 @@ export function applyCrmCommand(
   const lead = crm.leads.find(
     (l) => l.id === cmd.leadId && l.organizationId === activeOrganizationId(host.organization),
   );
-  if (!lead || !Object.hasOwn(host.properties, lead.propertyId) || host.properties[lead.propertyId].organizationId !== activeOrganizationId(host.organization))
+  // An enquiry about a project may have no property; the server checks those.
+  if (!lead || !lead.project && (!Object.hasOwn(host.properties, lead.propertyId) || host.properties[lead.propertyId].organizationId !== activeOrganizationId(host.organization)))
     return fail('Lead or canonical property is missing in this organization.');
   if (lead.activity.length >= 500)
     return fail('Local lead history capacity reached.');

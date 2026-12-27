@@ -1,6 +1,6 @@
 'use client';
 /** A person's own page: sign-in details, security, what we may send, saved homes and enquiries. */
-import {Building2, Check, ChevronRight, Heart, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone} from 'lucide-react';
+import {Building2, Check, ChevronRight, HardHat, Heart, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone} from 'lucide-react';
 import {useLocale} from 'next-intl';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link} from '@/i18n/navigation';
@@ -9,6 +9,9 @@ import {frappeApi, type Account, type AccountType, type CodeSent, type TwoFactor
 import {displayMobile, formatIdentifier, readIdentifier} from '@/lib/identifier';
 import {refreshSession, toggleFavourite} from '@/lib/session-store';
 import {AdvertiserType, CodeEntry, QrCode, RecoveryCodes, errorText} from './auth-flow';
+import dynamic from 'next/dynamic';
+
+const AccountAssistant = dynamic(() => import('@/components/assistant/account-assistant').then(m => m.AccountAssistant), {ssr: false});
 
 export function AccountPage() {
   const locale = useLocale();
@@ -40,6 +43,7 @@ export function AccountPage() {
     {account.advertiser
       ? <Link href="/workspace" className="acc-banner"><Building2 size={22} aria-hidden="true"/><span><b>{t('Open your workspace', 'افتح مساحة عملك')}</b><small>{t('Properties, enquiries and publishing', 'العقارات والاستفسارات والنشر')}</small></span><ChevronRight className="auth-arrow" size={20} aria-hidden="true"/></Link>
       : <Advertise/>}
+    {account.canBecomeDeveloper && <Link href="/workspace/organization#developer" className="acc-banner acc-banner-quiet"><HardHat size={22} aria-hidden="true"/><span><b>{t('Switch to a developer account', 'التحويل إلى حساب مطوّر')}</b><small>{t('Add your projects and sell their units', 'أضف مشاريعك وبِع وحداتها')}</small></span><ChevronRight className="auth-arrow" size={20} aria-hidden="true"/></Link>}
     <div className="acc-grid">
       <section className="acc-card" id="saved"><h2><Heart size={18} aria-hidden="true"/>{t('Saved homes', 'العقارات المحفوظة')}</h2>
         {homes.length ? <ul className="acc-list">{homes.map(s => <li key={s.id}><Link href={`/properties/${encodeURIComponent(s.reference)}`} dir="auto">{s.title || s.reference}</Link><button type="button" className="auth-link" onClick={async () => {await toggleFavourite(s.reference, s.title, false).catch(() => undefined); void load();}}>{t('Remove', 'إزالة')}</button></li>)}</ul>
@@ -60,6 +64,7 @@ export function AccountPage() {
       </section>
       <Choices account={account}/></div>
     </div>
+    <AccountAssistant organization={account.organization ?? null}/>
   </main>;
 }
 

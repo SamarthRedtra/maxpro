@@ -2,6 +2,7 @@
 /** AqarPro AI on the live site: one chat for members (their own records) and visitors (published homes). The server reads
  * and writes; this file only shows the answer and the buttons a person decides with. Demo mode keeps maxpro-ai.tsx. */
 import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
+import {pricingVisible} from '@/lib/pricing-visibility';
 import {useLocale} from 'next-intl';
 import {usePathname} from 'next/navigation';
 import {ArrowUp, Check, ChevronRight, Copy, House, RotateCcw, Sparkles, Square, UserRound} from 'lucide-react';
@@ -45,7 +46,7 @@ const pages: Record<string, [string, string, string]> = {
   join: ['Sign in or join', 'الدخول أو التسجيل', '/sign-in'],
   advertise: ['List a property', 'أعلن عن عقار', '/register?as=advertise'],
   'sign-in': ['Sign in', 'الدخول', '/sign-in'],
-  pricing: ['Plans', 'الباقات', '/pricing'],
+  pricing: pricingVisible ? ['Plans', 'الباقات', '/pricing'] : ['Talk to us', 'تواصل معنا', '/contact'],
   'how-it-works': ['How it works', 'كيف تعمل المنصة', '/how-it-works'],
   faq: ['Questions & answers', 'الأسئلة الشائعة', '/faq'],
   contact: ['Contact', 'تواصل معنا', '/contact'],

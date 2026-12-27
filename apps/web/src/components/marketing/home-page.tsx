@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import {pricingVisible} from '@/lib/pricing-visibility';
 import {Globe2, House, Megaphone, MessageCircle, UserCheck} from 'lucide-react';
 import {Link} from '@/i18n/navigation';
 import {isFrappeMode} from '@/lib/data-mode';
@@ -100,11 +101,11 @@ export function MarketingHome({locale}: {locale: MarketingLocale}) {
     </div></section>
 
     <section className="mk-section mx-plans"><div className="container">
-      <div className="mx-section-intro"><SectionHeading title={t('Start with your portfolio.', 'ابدأ بمحفظتك.')} body={pick(locale, commercialNote)}/><TextLink href="/pricing">{t('Compare illustrative plans', 'قارن الباقات التوضيحية')}</TextLink></div>
+      {pricingVisible && <><div className="mx-section-intro"><SectionHeading title={t('Start with your portfolio.', 'ابدأ بمحفظتك.')} body={pick(locale, commercialNote)}/><TextLink href="/pricing">{t('Compare illustrative plans', 'قارن الباقات التوضيحية')}</TextLink></div>
       {isFrappeMode ? <LiveHomePlans locale={locale}/> : <div className="mk-live-grid">{geminiPlans.map(p => <article className="mk-plan mk-live-plan" key={p.id}>
         <h3>{p.id === 'agency' ? t('Agency', 'الوكالة') : p.label}</h3>
         <p className="mk-plan-price"><bdi>QAR {p.monthlyQar?.toLocaleString('en-US')}{p.id === 'agency' ? '+' : ''}</bdi><small>{t('per month', 'شهرياً')}</small></p>
-      </article>)}</div>}
+      </article>)}</div>}</>}
       <div className="mx-next"><p>{t('AqarPro is being built in six areas, in order.', 'نبني عقار برو في ستة مجالات، بالترتيب.')}</p><TextLink href="/roadmap">{t('See what works today', 'شاهد ما يعمل اليوم')}</TextLink></div>
     </div></section>
 

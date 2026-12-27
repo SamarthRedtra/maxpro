@@ -19,7 +19,8 @@ function Waiting() {
   return <p className="auth-waiting" role="status"><LoaderCircle className="auth-spin" size={24} aria-hidden="true"/><span className="sr-only">{useLocale() === 'ar' ? 'جارٍ التحميل…' : 'Loading…'}</span></p>;
 }
 
-const ACCOUNT_TYPES: AccountType[] = ['seeker', 'landlord', 'agency', 'developer', 'property-manager'];
+// Freelancers can join (meeting 17.12.26, point 4), and developers too (openspec 0035).
+const ACCOUNT_TYPES: AccountType[] = ['seeker', 'landlord', 'agency', 'broker', 'developer', 'property-manager'];
 const SOCIAL_ERRORS: Record<string, [string, string]> = {
   cancelled: ['Nothing was shared. Choose another way to continue.', 'لم تتم مشاركة أي شيء. اختر طريقة أخرى للمتابعة.'],
   expired: ['That took too long. Please try again.', 'استغرق ذلك وقتًا طويلًا. حاول مرة أخرى.'],

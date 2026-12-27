@@ -58,7 +58,7 @@ export const roadmapAreas: readonly RoadmapArea[] = [
     body: ['From the first unit list to the last reservation.', 'من أول قائمة وحدات إلى آخر حجز.'],
     items: [
       ['now', 'Developer accounts', 'حسابات المطورين'],
-      ['planned', 'Project pages with available units', 'صفحات المشاريع والوحدات المتاحة'],
+      ['now', 'Project pages with available units', 'صفحات المشاريع والوحدات المتاحة'],
       ['planned', 'Offers, reservations and commissions', 'العروض والحجوزات والعمولات'],
     ],
   },

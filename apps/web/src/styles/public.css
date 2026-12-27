@@ -1560,6 +1560,35 @@ html[dir="rtl"] .px-public-detail-title p {
   color: var(--ink);
 }
 
+/* Portals that have the home. */
+.px-home-portals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+
+.px-home-portals > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.px-home-portals svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.px-home-portals > [data-live] svg {
+  color: var(--success);
+}
+
 .px-home-contact {
   display: flex;
   align-items: center;

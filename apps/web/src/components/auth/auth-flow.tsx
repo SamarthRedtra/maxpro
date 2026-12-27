@@ -3,7 +3,7 @@
  * pop-up that appears when a visitor saves a home (AQP-UJ-001 B1–B6, REG-01–09, REG-21). */
 import {ConsentBoxes, consentPayload, noConsents} from './consent-boxes';
 import {OTPInput, REGEXP_ONLY_DIGITS} from 'input-otp';
-import {ArrowLeft, ArrowRight, Building2, Check, Copy, HardHat, House, KeyRound, Landmark, LoaderCircle, MessageCircle, Search} from 'lucide-react';
+import {ArrowLeft, ArrowRight, BriefcaseBusiness, Building2, Check, Copy, HardHat, House, KeyRound, Landmark, LoaderCircle, MessageCircle, Search} from 'lucide-react';
 import {useLocale} from 'next-intl';
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {FrappeError} from '@/lib/frappe/client';
@@ -25,6 +25,8 @@ export type AuthFlowProps = {
   title?: string;
   intro?: string;
   headingId?: string;
+  /** Called just before the visitor goes to Google or Apple: the page is about to be left. */
+  onLeave?: () => void;
   onDone: (result: Done) => void;
 };
 
@@ -32,11 +34,12 @@ export const errorText = (e: unknown) => (e instanceof Error ? e.message : Strin
 export const ADVERTISER_TYPES: {id: AccountType; label: [string, string]; hint: [string, string]; icon: typeof House}[] = [
   {id: 'landlord', label: ['Property owner', 'مالك عقار'], hint: ['I list my own property', 'أعلن عن عقاري بنفسي'], icon: House},
   {id: 'agency', label: ['Agency', 'وكالة عقارية'], hint: ['A licensed real-estate office', 'مكتب عقاري مرخّص'], icon: Building2},
+  {id: 'broker', label: ['Freelancer', 'مستقل'], hint: ['I work on my own as a broker', 'أعمل وسيطًا بشكل مستقل'], icon: BriefcaseBusiness},
   {id: 'developer', label: ['Developer', 'مطوّر عقاري'], hint: ['We build and sell projects', 'نبني المشاريع ونبيعها'], icon: HardHat},
   {id: 'property-manager', label: ['Property manager', 'مدير عقارات'], hint: ['We manage homes for owners', 'ندير العقارات للملّاك'], icon: Landmark},
 ];
 
-export function AuthFlow({accountType, advertising, initialIdentifier = '', ticket, notice, next = '', title, intro, headingId, onDone}: AuthFlowProps) {
+export function AuthFlow({accountType, advertising, initialIdentifier = '', ticket, notice, next = '', title, intro, headingId, onLeave, onDone}: AuthFlowProps) {
   const locale = useLocale();
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -98,7 +101,7 @@ export function AuthFlow({accountType, advertising, initialIdentifier = '', tick
   if (step.name === 'identify') {
     content = <>
       {head(title ?? t('Welcome to AqarPro', 'مرحبًا بك في عقار برو'), intro ?? t('Use your mobile or email to sign in or create an account.', 'استخدم جوالك أو بريدك لتسجيل الدخول أو إنشاء حساب.'))}
-      <Identify {...{identifier, setIdentifier, withPassword, setWithPassword, busy, options, next}} alert={alert} setError={setError} onCode={sendCode}
+      <Identify {...{identifier, setIdentifier, withPassword, setWithPassword, busy, options, next, onLeave}} joiningAs={accountType ?? (advertising ? 'advertise' : '')} alert={alert} setError={setError} onCode={sendCode}
         onPassword={(value, password) => run(async () => go(await frappeApi.authPassword(value, password)))}/>
     </>;
   } else if (step.name === 'code') {
@@ -128,8 +131,8 @@ function Submit({busy, children}: {busy: boolean; children: React.ReactNode}) {
   return <button className="auth-submit" disabled={busy}>{busy ? <LoaderCircle className="auth-spin" size={18} aria-hidden="true"/> : null}<span>{children}</span>{!busy && <ArrowRight className="auth-arrow" size={18} aria-hidden="true"/>}</button>;
 }
 
-function Identify({identifier, setIdentifier, withPassword, setWithPassword, busy, options, next, alert, setError, onCode, onPassword}: {
-  identifier: string; setIdentifier: (v: string) => void; withPassword: boolean; setWithPassword: (v: boolean) => void; busy: boolean; options: AuthOptions | null; next: string; alert: React.ReactNode;
+function Identify({identifier, setIdentifier, withPassword, setWithPassword, busy, options, next, joiningAs, onLeave, alert, setError, onCode, onPassword}: {
+  identifier: string; setIdentifier: (v: string) => void; withPassword: boolean; setWithPassword: (v: boolean) => void; busy: boolean; options: AuthOptions | null; next: string; joiningAs: string; onLeave?: () => void; alert: React.ReactNode;
   setError: (e: string) => void; onCode: (v: string) => void; onPassword: (v: string, p: string) => void;
 }) {
   const locale = useLocale();
@@ -160,7 +163,7 @@ function Identify({identifier, setIdentifier, withPassword, setWithPassword, bus
     </form>
     {options && (options.providers.length > 0 || options.whatsapp) && <div className="auth-others">
       <p className="auth-or"><span>{t('or', 'أو')}</span></p>
-      {options.providers.map(p => <a key={p} className="auth-other" href={frappeApi.socialUrl(p, next, locale)}>{p === 'google' ? <GoogleMark/> : <AppleMark/>}{p === 'google' ? t('Continue with Google', 'المتابعة عبر Google') : t('Continue with Apple', 'المتابعة عبر Apple')}</a>)}
+      {options.providers.map(p => <a key={p} className="auth-other" href={frappeApi.socialUrl(p, next, locale, joiningAs)} onClick={onLeave}>{p === 'google' ? <GoogleMark/> : <AppleMark/>}{p === 'google' ? t('Continue with Google', 'المتابعة عبر Google') : t('Continue with Apple', 'المتابعة عبر Apple')}</a>)}
       {options.whatsapp && <a className="auth-other" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${options.whatsapp}?text=${encodeURIComponent(t('login', 'دخول'))}`}><MessageCircle size={19} aria-hidden="true" className="auth-wa"/>{t('Get a sign-in link on WhatsApp', 'احصل على رابط دخول عبر واتساب')}</a>}
     </div>}
   </>;
